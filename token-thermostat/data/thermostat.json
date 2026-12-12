@@ -1,0 +1,160 @@
+{
+  "updated": "2026-12-12",
+  "source": {
+    "name": "Artificial Analysis",
+    "url": "https://artificialanalysis.ai/",
+    "indexVersion": 5
+  },
+  "efforts": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "models": [
+    {
+      "id": "claude-haiku-5-5",
+      "family": "haiku",
+      "version": "5.5",
+      "name": "Haiku 5.5",
+      "outputPrice": 0.5,
+      "efforts": {
+        "high": {
+          "aa": 30,
+          "cost": 0.66
+        },
+        "xhigh": {
+          "aa": 35,
+          "cost": 1.09
+        },
+        "low": {
+          "aa": 19,
+          "cost": 0.12
+        },
+        "max": {
+          "aa": 37,
+          "cost": 1.87
+        },
+        "medium": {
+          "aa": 25,
+          "cost": 0.34
+        }
+      }
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "family": "sonnet",
+      "version": "5.5",
+      "name": "Sonnet 5.5",
+      "outputPrice": 10,
+      "efforts": {
+        "medium": {
+          "aa": 31,
+          "cost": 0.78
+        },
+        "high": {
+          "aa": 41,
+          "cost": 1.64
+        },
+        "xhigh": {
+          "aa": 50,
+          "cost": 4.09
+        },
+        "max": {
+          "aa": 55,
+          "cost": 10.02
+        },
+        "low": {
+          "aa": 26,
+          "cost": 0.51
+        }
+      }
+    },
+    {
+      "id": "claude-opus-5-5",
+      "family": "opus",
+      "version": "5.5",
+      "name": "Opus 5.5",
+      "outputPrice": 20,
+      "efforts": {
+        "max": {
+          "aa": 59,
+          "cost": 10.04
+        },
+        "low": {
+          "aa": 35,
+          "cost": 0.98
+        },
+        "xhigh": {
+          "aa": 58,
+          "cost": 6.05
+        },
+        "medium": {
+          "aa": 48,
+          "cost": 2.45
+        },
+        "high": {
+          "aa": 52,
+          "cost": 3.46
+        }
+      }
+    },
+    {
+      "id": "claude-fable-5-2",
+      "family": "fable",
+      "version": "5.2",
+      "name": "Fable 5.2",
+      "outputPrice": 40,
+      "efforts": {
+        "medium": {
+          "aa": 56,
+          "cost": 3.8
+        },
+        "max": {
+          "aa": 65,
+          "cost": 26.54
+        },
+        "xhigh": {
+          "aa": 62,
+          "cost": 14.83
+        },
+        "low": {
+          "aa": 54,
+          "cost": 3.1
+        },
+        "high": {
+          "aa": 62,
+          "cost": 9.08
+        }
+      }
+    }
+  ],
+  "benchleader": {
+    "asOf": "2026-12-12",
+    "name": "BenchLeader Index",
+    "url": "https://www.benchleader.com/",
+    "scores": {
+      "claude-fable-5-2@xhigh": 83.5,
+      "claude-fable-5-2@medium": 80.3,
+      "claude-fable-5-2@max": 78.3,
+      "claude-fable-5-2@high": 78.2,
+      "claude-fable-5-2@low": 77,
+      "claude-opus-5-5@max": 78.7,
+      "claude-opus-5-5@xhigh": 76.3,
+      "claude-opus-5-5@high": 72.8,
+      "claude-opus-5-5@medium": 70.9,
+      "claude-opus-5-5@low": 67.8,
+      "claude-sonnet-5-5@max": 75.1,
+      "claude-sonnet-5-5@high": 68.6,
+      "claude-sonnet-5-5@xhigh": 67.9,
+      "claude-sonnet-5-5@medium": 58.7,
+      "claude-sonnet-5-5@low": 58.2,
+      "claude-haiku-5-5@max": 65.5,
+      "claude-haiku-5-5@xhigh": 64.5,
+      "claude-haiku-5-5@high": 61.4,
+      "claude-haiku-5-5@medium": 57.2,
+      "claude-haiku-5-5@low": 54
+    }
+  }
+}
