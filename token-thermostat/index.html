@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Thermostat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#023852; --panel:#12506D; --panel-2:#0A3F58; --ink:#FFFFFF;
+    --ink-muted:rgba(255,255,255,0.72); --ink-faint:rgba(255,255,255,0.5);
+    --accent:#9FD8C5; --accent-ink:#023852; --line:#1E6485;
+    --ramp-0:#079FA0; --ramp-1:#9FD8C5; --ramp-2:#FAC005; --ramp-3:#DC2E2F; --ramp-4:#023852;
+    --switch:#DC2E2F; --good:#9FD8C5; --ceiling:#FAC005;
+    --shadow:0 1px 2px rgba(0,0,0,0.4),0 12px 32px rgba(0,0,0,0.45);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  [hidden]{ display:none!important; }
+  .mono{ font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .page{ max-width:980px; margin:0 auto; padding:2.75rem 1.5rem 4rem; display:flex; flex-direction:column; gap:2rem; }
+  .masthead{ display:flex; flex-direction:column; gap:0.6rem; }
+  .gauge-bar{ width:64px; height:5px; border-radius:3px; margin-bottom:0.4rem; background:linear-gradient(to right,var(--ramp-0),var(--ramp-1),var(--ramp-2),var(--ramp-3),var(--ramp-4)); }
+  .eyebrow{ margin:0; font-size:0.72rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+  h1{ margin:0; font-size:clamp(2rem,4vw,2.6rem); font-weight:700; letter-spacing:-0.01em; }
+  .dek{ margin:0; max-width:64ch; color:var(--ink-muted); font-size:1.02rem; }
+  .stamp{ font-size:0.8rem; color:var(--ink-faint); margin:0; }
+  .stamp a,footer a{ color:var(--accent); }
+  .controls{ display:flex; flex-wrap:wrap; gap:1.5rem 2.25rem; align-items:flex-end; }
+  .control-group{ display:flex; flex-direction:column; gap:0.5rem; }
+  .control-label{ font-size:0.72rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); }
+  .segmented{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:3px; gap:2px; }
+  .seg-btn{ appearance:none; border:none; background:transparent; color:var(--ink-muted); font-family:inherit; font-size:0.86rem; font-weight:500; padding:0.4rem 0.85rem; border-radius:6px; cursor:pointer; }
+  .seg-btn:hover{ color:var(--ink); }
+  .seg-btn.active{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .seg-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-top-width:3px; border-radius:10px; padding:1.75rem; box-shadow:var(--shadow); }
+  .panel h2{ margin:0 0 0.4rem; font-size:1.08rem; font-weight:600; }
+  .panel-dek{ margin:0 0 1.25rem; max-width:70ch; color:var(--ink-muted); font-size:0.92rem; }
+  .grid-panel{ border-top-color:var(--switch); }
+  .pick-panel{ border-top-color:var(--ramp-0); }
+  .compare-panel{ border-top-color:var(--accent); }
+  .notes-panel{ border-top-color:var(--ceiling); }
+  .grid-scroll{ overflow-x:auto; padding-bottom:0.25rem; }
+  .heatgrid{ display:grid; min-width:640px; grid-template-columns:96px repeat(4,1fr); gap:6px; }
+  .hg-corner{ display:flex; align-items:flex-end; font-size:0.68rem; color:var(--ink-faint); line-height:1.2; padding-bottom:0.4rem; }
+  .hg-colhead{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; text-align:center; padding:0.3rem 0.25rem 0.6rem; border-bottom:2px solid var(--line); }
+  .hg-colhead .name{ font-weight:600; font-size:0.95rem; }
+  .hg-colhead .price{ font-size:0.7rem; color:var(--ink-faint); margin-top:0.15rem; }
+  .hg-rowhead{ display:flex; align-items:center; padding-right:0.5rem; }
+  .effort-chip{ display:inline-flex; align-items:center; justify-content:center; width:100%; padding:0.34rem 0.5rem; border-radius:6px; font-size:0.76rem; font-weight:700; border:1px solid rgba(0,0,0,0.18); }
+  .effort-low{ background:var(--ramp-0); color:#04222E; }
+  .effort-medium{ background:var(--ramp-1); color:#04222E; }
+  .effort-high{ background:var(--ramp-2); color:#3A2B00; }
+  .effort-xhigh{ background:var(--ramp-3); color:#fff; }
+  .effort-max{ color:#fff; border-color:rgba(255,255,255,0.35); background-color:var(--ramp-4); background-image:repeating-linear-gradient(135deg,rgba(220,46,47,0.85) 0 6px,rgba(220,46,47,0) 6px 12px); text-shadow:0 1px 2px rgba(2,26,40,0.9); }
+  .hg-cell{ position:relative; border-radius:7px; min-height:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.2rem; padding:0.4rem; border:1px solid rgba(0,0,0,0.06); overflow:hidden; text-align:center; }
+  .hg-cap{ font-size:1.25rem; font-weight:600; line-height:1.1; position:relative; z-index:1; }
+  .hg-cost{ font-size:0.82rem; position:relative; z-index:1; opacity:0.9; }
+  .hg-badge{ font-size:0.64rem; font-weight:700; padding:0.12rem 0.4rem; border-radius:5px; white-space:nowrap; position:relative; z-index:1; }
+  .hg-cell.is-wasteful::before{ content:""; position:absolute; inset:0; background-image:repeating-linear-gradient(135deg,rgba(255,255,255,0.18) 0 5px,transparent 5px 10px); z-index:0; }
+  .hg-cell.is-wasteful{ border-top:3px dotted var(--switch); }
+  .hg-cell.is-wasteful .hg-badge{ background:var(--switch); color:#fff; font-style:italic; }
+  .hg-cell.is-good{ outline:3px solid #fff; outline-offset:-3px; }
+  .hg-cell.is-good .hg-badge{ background:#fff; color:#023852; }
+  .hg-cell.is-picked{ box-shadow:0 0 0 3px var(--ceiling); }
+  .hg-na{ background:var(--panel-2); color:var(--ink-faint); font-size:0.8rem; }
+  .legend{ margin-top:1.5rem; display:flex; flex-direction:column; gap:1rem; }
+  .ramp-row{ display:flex; align-items:center; gap:0.75rem; }
+  .ramp-bar{ flex:1; height:12px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); }
+  .ramp-end{ font-size:0.78rem; color:var(--ink-faint); white-space:nowrap; }
+  .marker-legend{ display:flex; flex-wrap:wrap; gap:1.25rem; font-size:0.82rem; color:var(--ink-muted); }
+  .marker-legend .item{ display:flex; align-items:center; gap:0.5rem; }
+  .sw{ width:16px; height:16px; border-radius:4px; background:var(--panel-2); border:1px solid var(--line); flex-shrink:0; }
+  .sw-waste{ border-top:3px dotted var(--switch); }
+  .sw-good{ outline:2px solid #fff; outline-offset:-2px; }
+  .sw-pick{ box-shadow:0 0 0 2px var(--ceiling); }
+  .pick-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  @media (max-width:720px){ .pick-grid{ grid-template-columns:1fr; } }
+  .pick-box{ background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:0.7rem; }
+  .pick-box h3{ margin:0; font-size:0.95rem; font-weight:600; }
+  .slider-row{ display:flex; align-items:center; gap:0.8rem; }
+  input[type=range]{ flex:1; accent-color:var(--accent); }
+  .slider-val{ min-width:4.2rem; text-align:right; font-size:1.1rem; font-weight:600; }
+  .pick-result{ border-top:1px solid var(--line); padding-top:0.7rem; font-size:0.95rem; }
+  .pick-result .big{ font-size:1.15rem; font-weight:700; }
+  .pick-result .sub{ color:var(--ink-muted); font-size:0.84rem; margin-top:0.25rem; }
+  .compare-row{ display:grid; grid-template-columns:1fr auto 1fr; gap:1.25rem; align-items:center; }
+  .compare-side{ display:flex; flex-direction:column; gap:0.6rem; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:1rem; }
+  .compare-side label{ display:flex; flex-direction:column; gap:0.3rem; font-size:0.76rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; }
+  select{ font-family:inherit; font-size:0.92rem; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:0.45rem 0.6rem; }
+  select:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .vs{ width:30px; height:30px; border-radius:50%; background:var(--switch); color:#fff; font-size:0.72rem; font-weight:700; text-transform:uppercase; display:flex; align-items:center; justify-content:center; margin:0 auto; }
+  .compare-figures{ display:flex; gap:1.25rem; margin-top:0.35rem; }
+  .figure{ display:flex; flex-direction:column; }
+  .figure .num{ font-size:1.3rem; font-weight:600; }
+  .figure .lbl{ font-size:0.72rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.05em; }
+  .compare-result{ margin-top:1.25rem; padding:0.9rem 1rem 0.9rem 1.1rem; background:var(--panel-2); border-left:3px solid var(--ceiling); border-radius:0 8px 8px 0; font-size:0.95rem; }
+  .compare-result .lead{ font-weight:600; margin-bottom:0.3rem; }
+  .compare-result .sub{ color:var(--ink-muted); }
+  .notes-panel ul{ margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:0.65rem; }
+  .notes-panel li{ font-size:0.95rem; }
+  .hl{ color:var(--accent); font-weight:600; }
+  footer.disclaimer{ font-size:0.8rem; color:var(--ink-faint); max-width:72ch; border-top:1px solid var(--line); padding-top:1.25rem; }
+  @media (max-width:640px){ .compare-row{ grid-template-columns:1fr; } .compare-figures{ flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="gauge-bar" aria-hidden="true"></div>
+    <p class="eyebrow">Claude model + effort planner</p>
+    <h1>Token Thermostat</h1>
+    <p class="dek">Every current Claude model at every thinking level, scored on capability and on what it actually costs to run. Pick the cheapest setting that is strong enough, and skip the ones that cost more for the same or less.</p>
+    <p class="stamp" id="stamp">Loading data&hellip;</p>
+  </header>
+
+  <section class="controls" aria-label="Chart controls">
+    <div class="control-group">
+      <span class="control-label">Capability score from</span>
+      <div class="segmented" role="group" aria-label="Capability source">
+        <button class="seg-btn active" data-source="aa" type="button">Artificial Analysis</button>
+        <button class="seg-btn" data-source="bl" type="button">BenchLeader</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Cell shows</span>
+      <div class="segmented" role="group" aria-label="Cell color">
+        <button class="seg-btn active" data-color="cost" type="button">Color by cost</button>
+        <button class="seg-btn" data-color="cap" type="button">Color by capability</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel grid-panel">
+    <h2>The grid</h2>
+    <p class="panel-dek" id="gridDek"></p>
+    <div class="grid-scroll"><div class="heatgrid" id="heatgrid" role="group" aria-label="Capability and cost per task by model and effort level"></div></div>
+    <div class="legend">
+      <div class="ramp-row">
+        <span class="ramp-end mono" id="rampMin"></span>
+        <div class="ramp-bar" id="rampBar"></div>
+        <span class="ramp-end mono" id="rampMax"></span>
+      </div>
+      <div class="marker-legend">
+        <span class="item"><span class="sw sw-good"></span> White outline &mdash; efficient: nothing else is stronger for the same money or cheaper for the same strength</span>
+        <span class="item"><span class="sw sw-waste"></span> Hatched &mdash; wasteful: another setting is at least as strong and costs less; the arrow names it</span>
+        <span class="item"><span class="sw sw-pick"></span> Gold ring &mdash; your pick from the panel below</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel pick-panel">
+    <h2>Find my setting</h2>
+    <p class="panel-dek">Set either one. The first finds the cheapest setting that is strong enough. The second finds the strongest setting that fits a spending limit.</p>
+    <div class="pick-grid">
+      <div class="pick-box">
+        <h3>I need at least this capability</h3>
+        <div class="slider-row"><input type="range" id="needCap" aria-label="Minimum capability"><span class="slider-val mono" id="needCapVal"></span></div>
+        <div class="pick-result" id="needResult"></div>
+      </div>
+      <div class="pick-box">
+        <h3>I can spend up to this per task</h3>
+        <div class="slider-row"><input type="range" id="maxCost" aria-label="Maximum cost per task"><span class="slider-val mono" id="maxCostVal"></span></div>
+        <div class="pick-result" id="budgetResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel compare-panel">
+    <h2>Compare two settings</h2>
+    <p class="panel-dek">Try your own matchup, for example Sonnet 5.5 High against Haiku 5.5 Max.</p>
+    <div class="compare-row">
+      <div class="compare-side">
+        <label>Model <select id="modelA"></select></label>
+        <label>Effort <select id="effortA"></select></label>
+        <div class="compare-figures">
+          <div class="figure"><span class="num mono" id="capA">&mdash;</span><span class="lbl">capability</span></div>
+          <div class="figure"><span class="num mono" id="costA">&mdash;</span><span class="lbl">cost / task</span></div>
+        </div>
+      </div>
+      <div class="vs">vs</div>
+      <div class="compare-side">
+        <label>Model <select id="modelB"></select></label>
+        <label>Effort <select id="effortB"></select></label>
+        <div class="compare-figures">
+          <div class="figure"><span class="num mono" id="capB">&mdash;</span><span class="lbl">capability</span></div>
+          <div class="figure"><span class="num mono" id="costB">&mdash;</span><span class="lbl">cost / task</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-result"><div class="lead" id="verdictLead">&nbsp;</div><div class="sub" id="verdictSub">&nbsp;</div></div>
+  </section>
+
+  <section class="panel notes-panel">
+    <h2>What today's data says</h2>
+    <ul id="insights"></ul>
+  </section>
+
+  <footer class="disclaimer" id="disclaimer"></footer>
+</div>
+
+<script>
+(function(){
+  var DATA, CELLS = [], state = { source:'aa', color:'cost', pick:null };
+  var EFFORT_LABELS = { low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' };
+  var FAMILY_ORDER = { haiku:0, sonnet:1, opus:2, fable:3 };
+
+  function byId(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmtCost(c){ return '$' + (c < 1 ? c.toFixed(2) : c.toFixed(2)); }
+  function fmtCap(c){ return state.source === 'aa' ? String(Math.round(c)) : c.toFixed(1); }
+  function label(c){ return c.model.name + ' ' + EFFORT_LABELS[c.effort]; }
+
+  // Build the flat list of cells for the chosen capability source.
+  function buildCells(){
+    CELLS = [];
+    DATA.models.forEach(function(m){
+      DATA.efforts.forEach(function(e){
+        var cell = m.efforts[e];
+        var cap = null, cost = null;
+        if (cell){
+          cost = cell.cost;
+          cap = state.source === 'aa' ? cell.aa
+            : (DATA.benchleader && DATA.benchleader.scores[m.id + '@' + e] != null ? DATA.benchleader.scores[m.id + '@' + e] : null);
+        }
+        CELLS.push({ model:m, effort:e, cap:cap, cost:cost, ok: cap != null && cost != null });
+      });
+    });
+    var ok = CELLS.filter(function(c){ return c.ok; });
+    ok.forEach(function(c){
+      // Better = at least as strong AND at least as cheap, strictly better on one.
+      var better = ok.filter(function(d){
+        return d !== c && d.cap >= c.cap && d.cost <= c.cost && (d.cap > c.cap || d.cost < c.cost);
+      });
+      c.wasteful = better.length > 0;
+      c.good = !c.wasteful;
+      if (better.length){
+        better.sort(function(a,b){ return a.cost - b.cost || b.cap - a.cap; });
+        c.target = better[0];
+      }
+    });
+  }
+
+  function cellOf(modelId, effort){
+    for (var i=0;i<CELLS.length;i++) if (CELLS[i].model.id === modelId && CELLS[i].effort === effort) return CELLS[i];
+    return null;
+  }
+
+  /* ---------- color ---------- */
+  function currentRamp(){
+    var cs = getComputedStyle(document.documentElement), s = [];
+    for (var i=0;i<=4;i++) s.push(cs.getPropertyValue('--ramp-'+i).trim());
+    return s;
+  }
+  function hexToRgb(h){ h=h.replace('#',''); var n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+  function rampColor(stops,t){
+    t=Math.max(0,Math.min(1,t)); var n=stops.length-1, i=Math.min(n-1,Math.floor(t*n)), lt=t*n-i;
+    var a=hexToRgb(stops[i]), b=hexToRgb(stops[i+1]);
+    return [0,1,2].map(function(k){ return a[k]+(b[k]-a[k])*lt; });
+  }
+  function lum(c){ return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255; }
+  function css(c){ return 'rgb('+c.map(Math.round).join(',')+')'; }
+
+  /* ---------- grid ---------- */
+  function renderGrid(){
+    var ok = CELLS.filter(function(c){ return c.ok; });
+    var byCost = state.color === 'cost';
+    // Cost spans a wide range, so color on a log scale to keep the cheap cells distinguishable.
+    function metric(c){ return byCost ? Math.log(c.cost) : c.cap; }
+    var vals = ok.map(metric), minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals), span = (maxV-minV)||1;
+    var stops = currentRamp();
+
+    byId('gridDek').textContent = 'Each cell shows capability (' + (state.source==='aa' ? 'Artificial Analysis Intelligence Index' : 'BenchLeader Index') +
+      ', higher is stronger) and the dollars one task costs at that setting. ' + (byCost ? 'Redder means pricier.' : 'Redder means stronger.');
+
+    var g = byId('heatgrid'); g.innerHTML = '';
+    var corner = document.createElement('div'); corner.className='hg-corner'; corner.textContent='Effort ↓  Model →'; g.appendChild(corner);
+    DATA.models.forEach(function(m){
+      var h = document.createElement('div'); h.className='hg-colhead';
+      h.innerHTML = '<span class="name">'+esc(m.name)+'</span><span class="price mono">$'+m.outputPrice+'/MTok out</span>';
+      g.appendChild(h);
+    });
+    DATA.efforts.forEach(function(e){
+      var rh = document.createElement('div'); rh.className='hg-rowhead';
+      rh.innerHTML = '<span class="effort-chip effort-'+e+'">'+EFFORT_LABELS[e]+'</span>';
+      g.appendChild(rh);
+      DATA.models.forEach(function(m){
+        var c = cellOf(m.id, e), d = document.createElement('div');
+        if (!c || !c.ok){
+          d.className='hg-cell hg-na'; d.textContent='no data'; g.appendChild(d); return;
+        }
+        var rgb = rampColor(stops, (metric(c)-minV)/span);
+        d.className = 'hg-cell' + (c.wasteful?' is-wasteful':'') + (c.good?' is-good':'') + (state.pick===c?' is-picked':'');
+        d.style.background = css(rgb); d.style.color = lum(rgb) > 0.5 ? '#0A1B26' : '#FFFFFF';
+        var badge = c.wasteful ? '<span class="hg-badge">&#8594; '+esc(label(c.target))+'</span>' : (c.good ? '<span class="hg-badge">Efficient</span>' : '');
+        d.setAttribute('aria-label', label(c)+': capability '+fmtCap(c.cap)+', '+fmtCost(c.cost)+' per task'+(c.wasteful?'. Wasteful, better: '+label(c.target):'. Efficient'));
+        d.innerHTML = '<span class="hg-cap mono">'+fmtCap(c.cap)+'</span><span class="hg-cost mono">'+fmtCost(c.cost)+'</span>'+badge;
+        g.appendChild(d);
+      });
+    });
+
+    var gs = stops.map(function(s,i){ return s+' '+(i*25)+'%'; }).join(', ');
+    byId('rampBar').style.background = 'linear-gradient(to right,'+gs+')';
+    byId('rampMin').textContent = byCost ? fmtCost(Math.exp(minV))+' cheapest' : fmtCap(minV)+' weakest';
+    byId('rampMax').textContent = byCost ? fmtCost(Math.exp(maxV))+' priciest' : fmtCap(maxV)+' strongest';
+  }
+
+  /* ---------- pickers ---------- */
+  function setupSliders(){
+    var ok = CELLS.filter(function(c){ return c.ok; });
+    var caps = ok.map(function(c){ return c.cap; }), costs = ok.map(function(c){ return c.cost; });
+    var capMin = Math.floor(Math.min.apply(null,caps)), capMax = Math.ceil(Math.max.apply(null,caps));
+    var nc = byId('needCap'); nc.min = capMin; nc.max = capMax; nc.step = 1;
+    if (!nc.value || +nc.value < capMin || +nc.value > capMax) nc.value = Math.round(capMin + (capMax-capMin)*0.45);
+    var mc = byId('maxCost'); mc.min = 0; mc.max = 100; mc.step = 1;
+    // log scale slider: 0..100 maps to cheapest..priciest cost
+    mc.dataset.lo = Math.min.apply(null,costs); mc.dataset.hi = Math.max.apply(null,costs);
+    if (!mc.dataset.set){ mc.value = 45; mc.dataset.set = '1'; }
+  }
+  function budgetFromSlider(){
+    var mc = byId('maxCost'), lo = +mc.dataset.lo, hi = +mc.dataset.hi, t = +mc.value/100;
+    return Math.exp(Math.log(lo) + (Math.log(hi)-Math.log(lo))*t);
+  }
+  function renderPickers(){
+    var ok = CELLS.filter(function(c){ return c.ok; });
+    var need = +byId('needCap').value;
+    byId('needCapVal').textContent = fmtCap(need);
+    var enough = ok.filter(function(c){ return c.cap >= need; }).sort(function(a,b){ return a.cost-b.cost || b.cap-a.cap; });
+    var r = byId('needResult'), pick = null;
+    if (!enough.length){ r.innerHTML = '<div class="big">Nothing reaches that score.</div>'; }
+    else {
+      pick = enough[0];
+      var sub = 'Capability ' + fmtCap(pick.cap) + ' for ' + fmtCost(pick.cost) + ' per task.';
+      var bigger = enough.filter(function(c){ return c.model !== pick.model; })[0];
+      if (bigger) sub += ' Cheapest on a different model: ' + label(bigger) + ' at ' + fmtCost(bigger.cost) + '.';
+      r.innerHTML = '<div class="big">' + esc(label(pick)) + '</div><div class="sub">' + sub + '</div>';
+    }
+    var budget = budgetFromSlider();
+    byId('maxCostVal').textContent = fmtCost(budget);
+    var fits = ok.filter(function(c){ return c.cost <= budget; }).sort(function(a,b){ return b.cap-a.cap || a.cost-b.cost; });
+    var r2 = byId('budgetResult'), pick2 = null;
+    if (!fits.length){ r2.innerHTML = '<div class="big">Nothing fits that budget.</div>'; }
+    else {
+      pick2 = fits[0];
+      r2.innerHTML = '<div class="big">' + esc(label(pick2)) + '</div><div class="sub">Capability ' + fmtCap(pick2.cap) + ' for ' + fmtCost(pick2.cost) + ' per task.</div>';
+    }
+    state.pick = pick;   // gold ring follows the "need" picker
+    renderGrid();
+  }
+
+  /* ---------- compare ---------- */
+  function populateSelects(){
+    ['modelA','modelB'].forEach(function(id){
+      var s = byId(id); s.innerHTML = '';
+      DATA.models.forEach(function(m){ var o=document.createElement('option'); o.value=m.id; o.textContent=m.name; s.appendChild(o); });
+    });
+    ['effortA','effortB'].forEach(function(id){
+      var s = byId(id); s.innerHTML = '';
+      DATA.efforts.forEach(function(e){ var o=document.createElement('option'); o.value=e; o.textContent=EFFORT_LABELS[e]; s.appendChild(o); });
+    });
+    var son = DATA.models.filter(function(m){ return m.family==='sonnet'; })[0] || DATA.models[0];
+    var hai = DATA.models.filter(function(m){ return m.family==='haiku'; })[0] || DATA.models[0];
+    byId('modelA').value = son.id; byId('effortA').value = 'high';
+    byId('modelB').value = hai.id; byId('effortB').value = 'max';
+  }
+  function renderCompare(){
+    var A = cellOf(byId('modelA').value, byId('effortA').value), B = cellOf(byId('modelB').value, byId('effortB').value);
+    function show(c, capId, costId){
+      byId(capId).textContent = c && c.ok ? fmtCap(c.cap) : '—';
+      byId(costId).textContent = c && c.ok ? fmtCost(c.cost) : '—';
+    }
+    show(A,'capA','costA'); show(B,'capB','costB');
+    var lead, sub = '';
+    if (!A || !B || !A.ok || !B.ok){ lead = 'No data for one of these settings.'; }
+    else if (A.cap >= B.cap && A.cost <= B.cost && (A.cap > B.cap || A.cost < B.cost)){
+      lead = label(A) + ' wins on both counts: ' + fmtCap(A.cap) + ' vs ' + fmtCap(B.cap) + ' capability, and ' + fmtCost(A.cost) + ' vs ' + fmtCost(B.cost) + '.';
+      sub = label(B) + ' is the wasteful one of the two.';
+    } else if (B.cap >= A.cap && B.cost <= A.cost && (B.cap > A.cap || B.cost < A.cost)){
+      lead = label(B) + ' wins on both counts: ' + fmtCap(B.cap) + ' vs ' + fmtCap(A.cap) + ' capability, and ' + fmtCost(B.cost) + ' vs ' + fmtCost(A.cost) + '.';
+      sub = label(A) + ' is the wasteful one of the two.';
+    } else {
+      var hi = A.cap > B.cap ? A : B, lo = hi === A ? B : A;
+      var extra = hi.cost - lo.cost, pts = hi.cap - lo.cap;
+      lead = label(hi) + ' is stronger by ' + fmtCap(pts) + ' points but costs ' + fmtCost(extra) + ' more per task.';
+      sub = 'A real tradeoff: ' + (pts > 0 ? fmtCost(extra/pts) + ' for each extra capability point.' : '');
+    }
+    byId('verdictLead').textContent = lead; byId('verdictSub').textContent = sub;
+  }
+
+  /* ---------- insights generated from the data ---------- */
+  function renderInsights(){
+    var ok = CELLS.filter(function(c){ return c.ok; });
+    var good = ok.filter(function(c){ return c.good; }).sort(function(a,b){ return a.cost-b.cost; });
+    var waste = ok.filter(function(c){ return c.wasteful; });
+    var li = [];
+    li.push('<span class="hl">The efficient ladder, cheapest to strongest:</span> ' + good.map(function(c){ return esc(label(c))+' ('+fmtCap(c.cap)+', '+fmtCost(c.cost)+')'; }).join(' &rarr; ') + '. Everything else is beaten by something on this list.');
+    li.push('<span class="hl">' + waste.length + ' of ' + ok.length + ' settings are wasteful.</span> Each has a setting that is at least as strong for less money. Biggest overpays: ' +
+      waste.slice().sort(function(a,b){ return (b.cost-b.target.cost)-(a.cost-a.target.cost); }).slice(0,3).map(function(c){ return esc(label(c))+' costs '+fmtCost(c.cost-c.target.cost)+' more than '+esc(label(c.target)); }).join('; ') + '.');
+    var top = ok.slice().sort(function(a,b){ return b.cap-a.cap; })[0];
+    var topEff = good[good.length-1];
+    li.push('<span class="hl">Maximum capability</span> on this board is ' + esc(label(top)) + ' at ' + fmtCap(top.cap) + ' for ' + fmtCost(top.cost) + ' per task. Keep it for work where being wrong costs more than that.');
+    var ex = ok.filter(function(c){ return c.model.family==='sonnet' && c.effort==='high'; })[0];
+    if (ex){
+      li.push('<span class="hl">Check your own habit:</span> ' + esc(label(ex)) + ' scores ' + fmtCap(ex.cap) + ' for ' + fmtCost(ex.cost) + '. ' + (ex.wasteful ? 'But ' + esc(label(ex.target)) + ' is at least as strong for ' + fmtCost(ex.target.cost) + '.' : 'Nothing beats it on price at that strength, so it is a sound pick.'));
+    }
+    byId('insights').innerHTML = li.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+  }
+
+  function renderFooter(){
+    var aa = DATA.source, bl = DATA.benchleader;
+    byId('stamp').innerHTML = 'Data refreshed ' + esc(DATA.updated) + ' &middot; capability and cost from <a href="' + aa.url + '">Artificial Analysis</a>' +
+      (bl ? ' &middot; BenchLeader scores as of ' + esc(bl.asOf) : '');
+    byId('disclaimer').innerHTML =
+      'Capability (Artificial Analysis) is its Intelligence Index' + (aa.indexVersion ? ' v' + esc(aa.indexVersion) : '') + '. Cost per task is the dollars Artificial Analysis measured to run its index, divided by its tasks, at that model and effort, so it already includes how many thinking tokens each setting burns. ' +
+      'Data: <a href="' + aa.url + '">Artificial Analysis</a>' + (bl ? ' and <a href="' + bl.url + '">BenchLeader</a> (CC BY 4.0)' : '') + '. ' +
+      'The model list and Artificial Analysis figures refresh every morning. The BenchLeader column is a snapshot dated ' + (bl ? esc(bl.asOf) : 'n/a') + ' and is refreshed by hand. These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
+  }
+
+  function recompute(){ buildCells(); setupSliders(); renderPickers(); renderCompare(); renderInsights(); }
+
+  function wire(){
+    document.querySelectorAll('[data-source]').forEach(function(b){ b.addEventListener('click', function(){
+      document.querySelectorAll('[data-source]').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active'); state.source = b.getAttribute('data-source');
+      byId('needCap').value = ''; recompute();
+    }); });
+    document.querySelectorAll('[data-color]').forEach(function(b){ b.addEventListener('click', function(){
+      document.querySelectorAll('[data-color]').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active'); state.color = b.getAttribute('data-color'); renderGrid();
+    }); });
+    byId('needCap').addEventListener('input', renderPickers);
+    byId('maxCost').addEventListener('input', renderPickers);
+    ['modelA','effortA','modelB','effortB'].forEach(function(id){ byId(id).addEventListener('change', renderCompare); });
+  }
+
+  fetch('data/thermostat.json', { cache:'no-cache' })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){
+      d.models.sort(function(a,b){ return FAMILY_ORDER[a.family]-FAMILY_ORDER[b.family]; });
+      DATA = d;
+      if (!d.benchleader) document.querySelector('[data-source="bl"]').hidden = true;
+      populateSelects(); wire(); renderFooter(); recompute();
+    })
+    .catch(function(e){ byId('stamp').textContent = 'Could not load data/thermostat.json (' + e.message + '). Open this page from a web server, not as a local file.'; });
+})();
+</script>
+</body>
+</html>

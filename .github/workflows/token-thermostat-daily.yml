@@ -1,0 +1,25 @@
+name: Token Thermostat daily refresh
+on:
+  schedule:
+    - cron: '23 13 * * *'   # daily, about 5:23 AM Pacific (6:23 AM during daylight time)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Refresh data
+        env:
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+        run: node scripts/update-thermostat.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "thermostat-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add token-thermostat/data/thermostat.json
+          git diff --cached --quiet || (git commit -m "Token Thermostat daily refresh" && git push)
