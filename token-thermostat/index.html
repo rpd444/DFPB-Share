@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Thermostat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#023852; --panel:#12506D; --panel-2:#0A3F58; --ink:#FFFFFF;
+    --ink-muted:rgba(255,255,255,0.68); --ink-faint:rgba(255,255,255,0.46);
+    --accent:#9FD8C5; --accent-ink:#023852; --line:#1E6485;
+    --ramp-0:#079FA0; --ramp-1:#9FD8C5; --ramp-2:#FAC005; --ramp-3:#DC2E2F; --ramp-4:#023852;
+    --switch:#DC2E2F; --switch-ink:#FFFFFF; --ceiling:#FAC005; --ceiling-ink:#023852;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.45);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  [hidden]{ display:none!important; }
+  .mono{ font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .page{ max-width:980px; margin:0 auto; padding:2.75rem 1.5rem 4rem; display:flex; flex-direction:column; gap:2rem; }
+  .masthead{ display:flex; flex-direction:column; gap:0.6rem; }
+  .gauge-bar{ width:64px; height:5px; border-radius:3px; margin-bottom:0.4rem; background:linear-gradient(to right,var(--ramp-0),var(--ramp-1),var(--ramp-2),var(--ramp-3),var(--ramp-4)); }
+  .eyebrow{ margin:0; font-size:0.72rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+  h1{ margin:0; font-size:clamp(2rem,4vw,2.6rem); font-weight:700; letter-spacing:-0.01em; text-wrap:balance; }
+  .dek{ margin:0; max-width:62ch; color:var(--ink-muted); font-size:1.02rem; text-wrap:pretty; }
+  .stamp{ font-size:0.8rem; color:var(--ink-faint); margin:0; }
+  .newmodels{ background:var(--panel-2); border:1px solid var(--ceiling); border-left-width:4px; border-radius:8px; padding:0.8rem 1rem; font-size:0.9rem; color:var(--ink); }
+  .newmodels code{ font-family:'IBM Plex Mono',monospace; color:var(--ceiling); }
+  .controls{ display:flex; flex-wrap:wrap; gap:1.5rem 2.25rem; align-items:flex-end; }
+  .control-group{ display:flex; flex-direction:column; gap:0.5rem; }
+  .control-label{ font-size:0.72rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); }
+  .segmented{ display:inline-flex; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:3px; gap:2px; }
+  .seg-btn{ appearance:none; border:none; background:transparent; color:var(--ink-muted); font-family:inherit; font-size:0.86rem; font-weight:500; padding:0.4rem 0.85rem; border-radius:6px; cursor:pointer; transition:background .15s ease,color .15s ease; }
+  .seg-btn:hover{ color:var(--ink); }
+  .seg-btn.active{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .seg-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .view-caption{ font-size:0.86rem; color:var(--ink-faint); margin:-0.75rem 0 0; }
+  .view-caption strong{ color:var(--ink-muted); font-weight:600; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-top-width:3px; border-radius:10px; padding:1.75rem; box-shadow:var(--shadow); }
+  .panel h2{ margin:0 0 1rem; font-size:1.08rem; font-weight:600; }
+  .grid-panel{ border-top-color:var(--switch); }
+  .compare-panel{ border-top-color:var(--accent); }
+  .notes-panel{ border-top-color:var(--ceiling); }
+  .grid-scroll{ overflow-x:auto; padding-bottom:0.25rem; }
+  .heatgrid{ position:relative; display:grid; min-width:760px; grid-template-columns:96px repeat(5,1fr); gap:6px; }
+  .boundary-overlay{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+  .boundary-seg{ position:absolute; }
+  .boundary-seg.h{ border-top:3px dotted var(--switch); }
+  .boundary-seg.v{ border-left:3px dotted var(--switch); }
+  .hg-corner{ display:flex; align-items:flex-end; font-size:0.68rem; color:var(--ink-faint); line-height:1.2; padding-bottom:0.4rem; }
+  .hg-colhead{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; text-align:center; padding:0.3rem 0.25rem 0.6rem; border-bottom:2px solid var(--line); }
+  .hg-colhead .name{ font-weight:600; font-size:0.92rem; }
+  .hg-colhead .price{ font-size:0.7rem; color:var(--ink-faint); margin-top:0.15rem; }
+  .hg-rowhead{ display:flex; align-items:center; padding-right:0.5rem; }
+  .effort-chip{ display:inline-flex; align-items:center; justify-content:center; width:100%; padding:0.34rem 0.5rem; border-radius:6px; font-size:0.76rem; font-weight:700; letter-spacing:0.02em; border:1px solid rgba(0,0,0,0.18); }
+  .effort-low{ background:var(--ramp-0); color:#04222E; }
+  .effort-medium{ background:var(--ramp-1); color:#04222E; }
+  .effort-high{ background:var(--ramp-2); color:#3A2B00; }
+  .effort-xhigh{ background:var(--ramp-3); color:#FFFFFF; }
+  .effort-max{ color:#FFFFFF; border-color:rgba(255,255,255,0.35); background-color:var(--ramp-4);
+    background-image:repeating-linear-gradient(135deg,rgba(220,46,47,0.85) 0 6px,rgba(220,46,47,0) 6px 12px);
+    text-shadow:0 1px 2px rgba(2,26,40,0.9),0 0 3px rgba(2,26,40,0.8); }
+  .hg-cell{ position:relative; border-radius:7px; min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.32rem; padding:0.4rem; border:1px solid rgba(0,0,0,0.06); overflow:hidden; }
+  .hg-value{ font-size:1.02rem; font-weight:600; line-height:1.15; position:relative; z-index:1; }
+  .hg-cell.is-flagged::before{ content:""; position:absolute; inset:0; background-image:repeating-linear-gradient(135deg,rgba(255,255,255,0.16) 0 5px,transparent 5px 10px); pointer-events:none; z-index:0; }
+  .hg-cell.is-flagged{ border-top:3px dotted var(--switch); }
+  .hg-cell.is-ceiling{ border-top:3px dashed var(--ceiling); }
+  .hg-cell.is-ceiling::before{ content:""; position:absolute; inset:0; background-image:repeating-linear-gradient(135deg,rgba(220,46,47,0.8) 0 6px,rgba(220,46,47,0) 6px 14px); pointer-events:none; z-index:0; }
+  .hg-target,.hg-ceiling-note{ font-size:0.66rem; font-style:italic; font-weight:700; padding:0.15rem 0.4rem; border-radius:5px; white-space:nowrap; position:relative; z-index:1; }
+  .hg-target{ background:var(--switch); color:var(--switch-ink); }
+  .hg-ceiling-note{ background:var(--ceiling); color:var(--ceiling-ink); }
+  .hg-target-arrow{ width:22px; height:22px; padding:0; border-radius:50%; font-style:normal; font-size:0.8rem; display:flex; align-items:center; justify-content:center; }
+  .hg-fixed{ text-align:center; color:var(--ink-muted); }
+  .hg-fixed .hg-value{ color:var(--ink); }
+  .hg-fixed small{ display:block; font-size:0.66rem; letter-spacing:0.02em; margin-top:0.2rem; color:var(--ink-faint); }
+  .hg-fixed .fixed-tag{ font-size:0.66rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-faint); display:block; margin-bottom:0.15rem; }
+  .legend{ margin-top:1.5rem; display:flex; flex-direction:column; gap:1rem; }
+  .ramp-row{ display:flex; align-items:center; gap:0.75rem; }
+  .ramp-bar{ flex:1; height:12px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); }
+  .ramp-end{ font-size:0.78rem; color:var(--ink-faint); white-space:nowrap; }
+  .marker-legend{ display:flex; flex-wrap:wrap; gap:1.25rem; font-size:0.82rem; color:var(--ink-muted); }
+  .marker-legend .item{ display:flex; align-items:center; gap:0.5rem; }
+  .swatch-flag,.swatch-ceiling{ width:16px; height:16px; border-radius:4px; background:var(--panel-2); border:1px solid var(--line); position:relative; flex-shrink:0; }
+  .swatch-flag{ border-top:3px dotted var(--switch); }
+  .swatch-ceiling{ border-top:3px dashed var(--ceiling); }
+  .swatch-line{ width:16px; height:0; border-top:3px dotted var(--switch); flex-shrink:0; }
+  .compare-row{ display:grid; grid-template-columns:1fr auto 1fr; gap:1.25rem; align-items:center; }
+  .compare-side{ display:flex; flex-direction:column; gap:0.6rem; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:1rem; }
+  .compare-side label{ display:flex; flex-direction:column; gap:0.3rem; font-size:0.76rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; }
+  select{ font-family:inherit; font-size:0.92rem; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:0.45rem 0.6rem; }
+  select:disabled{ color:var(--ink-faint); background:var(--panel-2); }
+  select:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .vs{ width:30px; height:30px; border-radius:50%; background:var(--switch); color:var(--switch-ink); font-size:0.72rem; font-weight:700; letter-spacing:0.02em; text-transform:uppercase; display:flex; align-items:center; justify-content:center; margin:0 auto; }
+  .compare-figures{ display:flex; gap:1.25rem; margin-top:0.35rem; }
+  .figure{ display:flex; flex-direction:column; }
+  .figure .num{ font-size:1.3rem; font-weight:600; }
+  .figure .lbl{ font-size:0.72rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.05em; }
+  .compare-result{ margin-top:1.25rem; padding:0.9rem 1rem 0.9rem 1.1rem; background:var(--panel-2); border-left:3px solid var(--ceiling); border-radius:0 8px 8px 0; font-size:0.95rem; color:var(--ink); }
+  .compare-result .lead{ font-weight:600; margin-bottom:0.3rem; }
+  .compare-result .sub{ color:var(--ink-muted); }
+  .start-panel{ border-top-color:var(--ramp-0); }
+  .panel-dek{ margin:-0.35rem 0 1.25rem; max-width:70ch; color:var(--ink-muted); font-size:0.92rem; }
+  .task-chips{ display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1.1rem; }
+  .task-chip{ appearance:none; font-family:inherit; font-size:0.82rem; font-weight:500; color:var(--ink); background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:0.36rem 0.78rem; cursor:pointer; transition:background .15s ease,color .15s ease,border-color .15s ease; }
+  .task-chip:hover{ border-color:var(--accent); }
+  .task-chip.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  .task-chip:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .task-input-wrap{ display:flex; flex-direction:column; gap:0.4rem; margin-bottom:1.4rem; max-width:420px; }
+  #taskInput{ font-family:inherit; font-size:0.92rem; color:var(--ink); background:var(--panel-2); border:1px solid var(--line); border-radius:7px; padding:0.5rem 0.7rem; }
+  #taskInput::placeholder{ color:var(--ink-faint); }
+  #taskInput:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .rec-head{ font-size:0.9rem; color:var(--ink-muted); margin-bottom:0.9rem; }
+  .rec-head strong{ color:var(--ink); font-weight:700; }
+  .rec-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:0.9rem; }
+  .rec-card{ background:var(--panel-2); border:1px solid var(--line); border-top-width:3px; border-radius:9px; padding:0.95rem 1rem 1.05rem; display:flex; flex-direction:column; gap:0.45rem; }
+  .rec-card.tier-start{ border-top-color:var(--ramp-0); }
+  .rec-card.tier-complex{ border-top-color:var(--ramp-2); }
+  .rec-card.tier-critical{ border-top-color:var(--ramp-3); }
+  .rec-tier{ font-size:0.68rem; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:var(--ink-faint); }
+  .rec-model{ font-size:1.06rem; font-weight:700; line-height:1.2; }
+  .rec-setting{ display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; }
+  .rec-cost{ font-size:0.76rem; color:var(--ink-muted); }
+  .rec-why{ font-size:0.84rem; color:var(--ink-muted); line-height:1.45; }
+  @media (max-width:720px){ .rec-grid{ grid-template-columns:1fr; } }
+  .notes-panel ul{ margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:0.65rem; }
+  .notes-panel li{ color:var(--ink); font-size:0.95rem; }
+  .notes-panel li span.hl{ color:var(--accent); font-weight:600; }
+  footer.disclaimer{ font-size:0.8rem; color:var(--ink-faint); max-width:70ch; border-top:1px solid var(--line); padding-top:1.25rem; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none!important; } }
+  @media (max-width:640px){ .compare-row{ grid-template-columns:1fr; } .vs{ padding:0.25rem 0; } .compare-figures{ flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="gauge-bar" aria-hidden="true"></div>
+    <p class="eyebrow">Claude model + effort planner</p>
+    <h1>Token Thermostat</h1>
+    <p class="dek">The same task run at every model and effort combination, mapped by roughly how many tokens it burns. Darker, redder cells cost more. Figures are an illustrative model, not a measurement.</p>
+    <p class="stamp" id="stamp">Loading data&hellip;</p>
+    <div class="newmodels" id="newModels" hidden></div>
+  </header>
+
+  <section class="controls" aria-label="Chart controls">
+    <div class="control-group">
+      <span class="control-label">Reading</span>
+      <div class="segmented" role="group" aria-label="Metric">
+        <button class="seg-btn active" data-metric="tokens" type="button">Tokens</button>
+        <button class="seg-btn" data-metric="cost" type="button">Est. cost</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Task weight</span>
+      <div class="segmented" role="group" aria-label="Task profile">
+        <button class="seg-btn" data-profile="simple" type="button">Simple</button>
+        <button class="seg-btn active" data-profile="moderate" type="button">Moderate</button>
+        <button class="seg-btn" data-profile="complex" type="button">Complex</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="view-caption">Showing: <strong id="captionMetric">tokens per turn</strong> &middot; <strong id="captionProfile">moderate task</strong> &middot; same task assumed across every cell</p>
+
+  <section class="panel grid-panel">
+    <div class="grid-scroll">
+      <div class="heatgrid" id="heatgrid" role="group" aria-label="Approximate token use by model and effort level. Each cell is labelled with its model, effort, and figure."></div>
+    </div>
+    <div class="legend">
+      <div class="ramp-row">
+        <span class="ramp-end mono" id="rampMin">low</span>
+        <div class="ramp-bar" id="rampBar"></div>
+        <span class="ramp-end mono" id="rampMax">high</span>
+      </div>
+      <div class="marker-legend">
+        <span class="item"><span class="swatch-line"></span> Dotted red line &mdash; the switch point for that model</span>
+        <span class="item"><span class="swatch-flag"></span> Hatched cells name the cheaper landing spot, e.g. &#8594; Opus 4.8 Low</span>
+        <span class="item"><span class="swatch-ceiling"></span> Dashed border with &#9670; Ceiling &mdash; the top of the ladder, reserve for correctness-critical work</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel compare-panel">
+    <h2>Compare two settings</h2>
+    <div class="compare-row">
+      <div class="compare-side">
+        <label>Model <select id="modelA"></select></label>
+        <label>Effort <select id="effortA"></select></label>
+        <div class="compare-figures">
+          <div class="figure"><span class="num mono" id="tokensA">&mdash;</span><span class="lbl">tokens</span></div>
+          <div class="figure"><span class="num mono" id="costA">&mdash;</span><span class="lbl">est. cost</span></div>
+        </div>
+      </div>
+      <div class="vs">vs</div>
+      <div class="compare-side">
+        <label>Model <select id="modelB"></select></label>
+        <label>Effort <select id="effortB"></select></label>
+        <div class="compare-figures">
+          <div class="figure"><span class="num mono" id="tokensB">&mdash;</span><span class="lbl">tokens</span></div>
+          <div class="figure"><span class="num mono" id="costB">&mdash;</span><span class="lbl">est. cost</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-result">
+      <div class="lead" id="verdictLead">&nbsp;</div>
+      <div class="sub" id="verdictSub">&nbsp;</div>
+    </div>
+  </section>
+
+  <section class="panel start-panel">
+    <h2>Where to start</h2>
+    <p class="panel-dek">Pick the kind of work you're about to do, or type it in. Each answer gives three settings: a default, a step up when the work is genuinely harder, and a top tier for when being wrong is expensive.</p>
+    <div class="task-chips" id="taskChips" role="group" aria-label="Common tasks"></div>
+    <label class="task-input-wrap">
+      <span class="control-label">Or describe it</span>
+      <input type="text" id="taskInput" placeholder="e.g. summarize a deposition transcript" autocomplete="off">
+    </label>
+    <div class="rec-head" id="recHead">Showing a general default. Pick a task above for something specific.</div>
+    <div class="rec-grid" id="recGrid"></div>
+  </section>
+
+  <section class="panel notes-panel">
+    <h2>How to read this</h2>
+    <ul>
+      <li>Start at the smallest model you'd trust with the task, at <span class="hl">High</span> effort &mdash; High is the default sweet spot on every current model.</li>
+      <li>If High falls short, try <span class="hl">Extra high</span> before switching models. It's built for hard coding and agentic work and usually costs a fraction more, not a full tier jump.</li>
+      <li>Once a model needs <span class="hl">Max</span> just to keep up, that's usually the model talking, not the dial. Moving up a tier at Low or Medium is often cheaper and sharper than maxing out the one below it &mdash; the hatched cells above mark roughly where that trade flips.</li>
+      <li><span class="hl">Sonnet 5 Extra high and Max are dead rungs.</span> Opus 4.8 at Low beats both on tokens <em>and</em> dollars (38K / $0.95 against 65K / $0.97 and 95K / $1.43). Sonnet High is still worth using &mdash; it burns more tokens than Opus 4.8 Low but is the cheapest thing on the board in dollars, at $0.68. So the practical rule is: Sonnet up to High, then jump.</li>
+      <li>Opus 4.8 and Opus 5 cost the same per token, so compare them at the <span class="hl">same effort</span>, not against Opus 5 Low. At Medium they're close enough (58K vs 62K) that Opus 5 is worth it anyway; at High and beyond Opus 5 is flatly cheaper (82K vs 80K, and the gap only grows) &mdash; there's no effort level from Medium up where Opus 4.8 is still the right call.</li>
+      <li>Haiku 4.5 has no effort dial at all. If its answers are thin, the fix is Sonnet, not more patience.</li>
+      <li>Fable 5.1 at Max is a ceiling, not a habit &mdash; save it for work where being wrong costs more than being slow.</li>
+      <li><span class="hl">Fable 5.1 succeeded Fable 5</span> at the same $50/MTok tier. Same ceiling role, same price &mdash; the change is efficiency: this model is modeled here at roughly 10% fewer tokens per turn than Fable 5 across every effort level. Treat that figure as a placeholder, not a benchmark &mdash; see the note below.</li>
+    </ul>
+  </section>
+
+  <footer class="disclaimer">
+    Figures are an illustrative model built from published effort-level guidance, not measured benchmarks. Real token use depends on prompt length, tool calls, and context carried into the turn &mdash; treat this as a way to reason about shape and tradeoffs, not a bill forecast. Fable 5.1 is newly released as of this update; its figures are an estimate carried forward from Fable 5's numbers pending published benchmarks, and should be treated as more speculative than the rest of the grid. The model lineup is checked automatically every day; the figures themselves change only when they are edited by hand.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // Loaded from data/models.json at startup (refreshed daily by a scheduled job).
+  var MODELS, EFFORTS, CROSSOVER, BOUNDARY_SEQUENCE, NEXT_TARGET, CEILING;
+
+  var EFFORT_LABELS = { low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' };
+  var SENSITIVITY = { fixed:0.3, low:0.5, medium:0.8, high:1.0, xhigh:1.3, max:1.6 };
+  var PROFILE_SCORE = { simple:-1, moderate:0, complex:1 };
+  var PROFILE_LABEL = { simple:'simple lookup/extraction task', moderate:'moderate reasoning task', complex:'complex agentic / judgment task' };
+
+  function targetEffortFor(modelId, currentEffort){
+    return NEXT_TARGET[modelId].effort === 'match' ? currentEffort : 'low';
+  }
+
+  var state = { metric:'tokens', profile:'moderate' };
+  var currentTask = null;
+
+  function byId(id){ return document.getElementById(id); }
+
+  function multiplier(effortKey, profile){
+    var score = PROFILE_SCORE[profile];
+    var sens = SENSITIVITY[effortKey] || 1;
+    var m = 1 + score * sens * 0.4;
+    return Math.max(0.25, Math.min(3, m));
+  }
+  function tokensFor(model, effortKey, profile){
+    var key = model.fixed ? 'fixed' : effortKey;
+    var base = model.base[key];
+    if (base == null) return null;
+    return base * multiplier(key, profile);
+  }
+  function costFor(model, effortKey, profile){
+    var t = tokensFor(model, effortKey, profile);
+    if (t == null) return null;
+    return (t * 1000 / 1e6) * model.price;
+  }
+  function fmtTokens(k){ return k < 10 ? k.toFixed(1) + 'K' : Math.round(k) + 'K'; }
+  function fmtCost(c){ return '$' + c.toFixed(2); }
+  function fmtVal(v, metric){ return metric === 'tokens' ? fmtTokens(v) : fmtCost(v); }
+  function valueFor(model, effortKey, profile, metric){
+    return metric === 'tokens' ? tokensFor(model, effortKey, profile) : costFor(model, effortKey, profile);
+  }
+  function isFlagged(modelId, effortKey){
+    var boundary = CROSSOVER[modelId];
+    if (!boundary) return false;
+    return EFFORTS.indexOf(effortKey) >= EFFORTS.indexOf(boundary);
+  }
+  function isCeiling(modelId, effortKey){ return modelId === CEILING.model && effortKey === CEILING.effort; }
+
+  function currentRamp(){
+    var cs = getComputedStyle(document.documentElement);
+    var stops = [];
+    for (var i = 0; i <= 4; i++) stops.push(cs.getPropertyValue('--ramp-' + i).trim());
+    return stops;
+  }
+  function hexToRgb(hex){ hex = hex.replace('#',''); var n = parseInt(hex, 16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+  function lerp(a,b,t){ return a + (b - a) * t; }
+  function rampColor(stops, t){
+    t = Math.max(0, Math.min(1, t));
+    var n = stops.length - 1;
+    var idx = Math.min(n - 1, Math.floor(t * n));
+    var lt = t * n - idx;
+    var c0 = hexToRgb(stops[idx]), c1 = hexToRgb(stops[idx + 1]);
+    return [0,1,2].map(function(i){ return lerp(c0[i], c1[i], lt); });
+  }
+  function luminance(rgb){ return (0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2]) / 255; }
+  function rgbCss(rgb){ return 'rgb(' + rgb.map(function(x){ return Math.round(x); }).join(',') + ')'; }
+
+  function gcell(colStart, rowStart, rowSpan){
+    var d = document.createElement('div');
+    d.style.gridColumn = colStart + ' / span 1';
+    d.style.gridRow = rowStart + ' / span ' + (rowSpan || 1);
+    return d;
+  }
+
+  function render(){
+    var metric = state.metric, profile = state.profile;
+    byId('captionMetric').textContent = metric === 'tokens' ? 'tokens per turn' : 'estimated cost per turn';
+    byId('captionProfile').textContent = PROFILE_LABEL[profile];
+    var stops = currentRamp();
+
+    var values = [];
+    MODELS.forEach(function(m){
+      if (m.fixed) values.push(valueFor(m, null, profile, metric));
+      else EFFORTS.forEach(function(e){ values.push(valueFor(m, e, profile, metric)); });
+    });
+    var minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
+    var span = (maxV - minV) || 1;
+
+    var grid = byId('heatgrid');
+    grid.innerHTML = '';
+
+    var corner = gcell(1,1,1);
+    corner.className = 'hg-corner';
+    corner.textContent = 'Effort ↓  Model →';
+    grid.appendChild(corner);
+
+    MODELS.forEach(function(m, i){
+      var head = gcell(i + 2,1,1);
+      head.className = 'hg-colhead';
+      head.innerHTML = '<span class="name">' + m.name + '</span><span class="price mono">$' + m.price + '/MTok out</span>';
+      grid.appendChild(head);
+    });
+
+    EFFORTS.forEach(function(effortKey, ri){
+      var row = ri + 2;
+      var rh = gcell(1,row,1);
+      rh.className = 'hg-rowhead';
+      rh.innerHTML = '<span class="effort-chip effort-' + effortKey + '">' + EFFORT_LABELS[effortKey] + '</span>';
+      grid.appendChild(rh);
+
+      MODELS.forEach(function(m, ci){
+        var col = ci + 2;
+        if (m.fixed){
+          if (ri === 0){
+            var fcell = gcell(col, 2, EFFORTS.length);
+            fcell.className = 'hg-cell';
+            var v = valueFor(m, null, profile, metric);
+            var rgb = rampColor(stops, (v - minV) / span);
+            fcell.style.background = rgbCss(rgb);
+            fcell.style.color = luminance(rgb) > 0.5 ? '#0A1B26' : '#FFFFFF';
+            fcell.setAttribute('aria-label', m.name + ': fixed, no effort dial, ' + fmtVal(v, metric));
+            fcell.innerHTML = '<div class="hg-fixed"><span class="fixed-tag">Fixed</span><span class="hg-value mono">' + fmtVal(v, metric) + '</span><small>no effort parameter</small></div>';
+            grid.appendChild(fcell);
+          }
+          return;
+        }
+        var cell = gcell(col, row, 1);
+        cell.setAttribute('data-model', m.id);
+        cell.setAttribute('data-effort', effortKey);
+        var val = valueFor(m, effortKey, profile, metric);
+        var rgb2 = rampColor(stops, (val - minV) / span);
+        cell.style.background = rgbCss(rgb2);
+        cell.style.color = luminance(rgb2) > 0.5 ? '#0A1B26' : '#FFFFFF';
+        cell.className = 'hg-cell';
+
+        var flagged = isFlagged(m.id, effortKey);
+        var ceiling = isCeiling(m.id, effortKey);
+        var isFirstFlag = flagged && (effortKey === CROSSOVER[m.id]);
+        var targetHtml = '', note = '';
+        if (flagged){
+          cell.className += ' is-flagged';
+          var tLabel = NEXT_TARGET[m.id].name + ' ' + EFFORT_LABELS[targetEffortFor(m.id, effortKey)];
+          note = ' — cheaper to go to ' + tLabel + ' instead';
+          targetHtml = isFirstFlag
+            ? '<span class="hg-target">&#8594; ' + tLabel + '</span>'
+            : '<span class="hg-target hg-target-arrow" aria-hidden="true">&#8594;</span>';
+        }
+        if (ceiling){ cell.className += ' is-ceiling'; note = ' — practical ceiling'; }
+        cell.setAttribute('aria-label', m.name + ', ' + EFFORT_LABELS[effortKey] + ' effort: ' + fmtVal(val, metric) + note);
+        cell.innerHTML = '<span class="hg-value mono">' + fmtVal(val, metric) + '</span>' + targetHtml +
+          (ceiling ? '<span class="hg-ceiling-note">&#9670; Ceiling</span>' : '');
+        grid.appendChild(cell);
+      });
+    });
+
+    var step = 100 / (stops.length - 1);
+    byId('rampBar').style.background = 'linear-gradient(to right, ' + stops.map(function(s,i){ return s + ' ' + (i * step) + '%'; }).join(', ') + ')';
+    byId('rampMin').textContent = fmtVal(minV, metric) + ' lowest';
+    byId('rampMax').textContent = fmtVal(maxV, metric) + ' highest';
+
+    renderCompare();
+    scheduleBoundary();
+  }
+
+  function scheduleBoundary(){
+    drawBoundary();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(drawBoundary);
+  }
+
+  function drawBoundary(){
+    var grid = byId('heatgrid');
+    var old = grid.querySelector('.boundary-overlay');
+    if (old) old.remove();
+    var gridRect = grid.getBoundingClientRect();
+    var points = BOUNDARY_SEQUENCE.map(function(id){
+      var cell = grid.querySelector('[data-model="' + id + '"][data-effort="' + CROSSOVER[id] + '"]');
+      if (!cell) return null;
+      var r = cell.getBoundingClientRect();
+      return { left: r.left - gridRect.left, top: r.top - gridRect.top, width: r.width };
+    });
+    if (points.some(function(p){ return !p; })) return;
+    var overlay = document.createElement('div');
+    overlay.className = 'boundary-overlay';
+    grid.appendChild(overlay);
+    function hseg(x, y, w){ var d = document.createElement('div'); d.className = 'boundary-seg h'; d.style.left = x+'px'; d.style.top = y+'px'; d.style.width = w+'px'; overlay.appendChild(d); }
+    function vseg(x, y, h){ var d = document.createElement('div'); d.className = 'boundary-seg v'; d.style.left = x+'px'; d.style.top = y+'px'; d.style.height = h+'px'; overlay.appendChild(d); }
+    points.forEach(function(p, i){
+      hseg(p.left, p.top - 2, p.width);
+      if (i < points.length - 1){
+        var next = points[i + 1];
+        var gapMid = p.left + p.width + (next.left - (p.left + p.width)) / 2;
+        vseg(gapMid, Math.min(p.top, next.top) - 2, Math.abs(next.top - p.top) + 4);
+      }
+    });
+  }
+
+  function modelById(id){ for (var i=0;i<MODELS.length;i++) if (MODELS[i].id===id) return MODELS[i]; return MODELS[0]; }
+
+  function populateSelects(){
+    ['modelA','modelB'].forEach(function(id){
+      var sel = byId(id); sel.innerHTML = '';
+      MODELS.forEach(function(m){ var o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); });
+    });
+    ['effortA','effortB'].forEach(function(id){
+      var sel = byId(id); sel.innerHTML = '';
+      EFFORTS.forEach(function(e){ var o = document.createElement('option'); o.value = e; o.textContent = EFFORT_LABELS[e]; sel.appendChild(o); });
+    });
+    byId('modelA').value = 'fable'; byId('effortA').value = 'low';
+    byId('modelB').value = 'opus';  byId('effortB').value = 'high';
+  }
+
+  function syncEffortDisabled(modelSelId, effortSelId){
+    byId(effortSelId).disabled = !!modelById(byId(modelSelId).value).fixed;
+  }
+
+  function sideData(modelSelId, effortSelId){
+    var m = modelById(byId(modelSelId).value);
+    var effortKey = m.fixed ? 'fixed' : byId(effortSelId).value;
+    return {
+      model:m, effortKey:effortKey,
+      label: m.name + (m.fixed ? ' (fixed)' : ' · ' + EFFORT_LABELS[effortKey]),
+      tokens:tokensFor(m, effortKey, state.profile),
+      cost:costFor(m, effortKey, state.profile),
+      flagged: !m.fixed && isFlagged(m.id, effortKey),
+      ceiling: !m.fixed && isCeiling(m.id, effortKey)
+    };
+  }
+
+  function renderCompare(){
+    syncEffortDisabled('modelA','effortA');
+    syncEffortDisabled('modelB','effortB');
+    var A = sideData('modelA','effortA'), B = sideData('modelB','effortB');
+    byId('tokensA').textContent = fmtTokens(A.tokens);
+    byId('costA').textContent = fmtCost(A.cost);
+    byId('tokensB').textContent = fmtTokens(B.tokens);
+    byId('costB').textContent = fmtCost(B.cost);
+
+    var lead, sub;
+    var tokenWinner = A.tokens <= B.tokens ? A : B;
+    var tokenLoser = tokenWinner === A ? B : A;
+    var costWinner = A.cost <= B.cost ? A : B;
+    if (tokenWinner.model.id === costWinner.model.id){
+      lead = tokenWinner.label + ' wins on both counts here: ' + fmtTokens(tokenWinner.tokens) + ' vs ' + fmtTokens(tokenLoser.tokens) + ', and ' + fmtCost(tokenWinner.cost) + ' vs ' + fmtCost(tokenLoser.cost) + '.';
+    } else {
+      lead = tokenWinner.label + ' uses fewer tokens, but ' + costWinner.label + ' costs less at the register — a real tradeoff between raw compute and price per token.';
+    }
+    var flaggedSide = A.flagged ? A : (B.flagged ? B : null);
+    var otherSide = flaggedSide === A ? B : A;
+    var ceilingSide = A.ceiling ? A : (B.ceiling ? B : null);
+    if (flaggedSide && otherSide.model.tier > flaggedSide.model.tier){
+      sub = flaggedSide.label + ' is past the point where more effort keeps paying off. ' + otherSide.label + ' likely reasons better for a similar or smaller spend.';
+    } else if (ceilingSide){
+      sub = ceilingSide.label + ' is a practical ceiling — worth it only when getting it wrong costs more than the extra tokens.';
+    } else {
+      sub = 'Both sit inside their efficient range — the real question is whether the higher tier\'s judgment is actually needed for this task.';
+    }
+    byId('verdictLead').textContent = lead;
+    byId('verdictSub').textContent = sub;
+  }
+
+  var TASKS = [
+    { id:'find-email', label:'Find an email', kw:'find email search inbox locate message thread outlook',
+      start:['haiku',null], complex:['sonnet','low'], critical:['sonnet','high'],
+      why:'Retrieval, not reasoning. Haiku reads a mailbox as well as anything until the query itself gets ambiguous.' },
+    { id:'draft-email', label:'Draft an email', kw:'draft write email reply respond correspondence note',
+      start:['sonnet','low'], complex:['sonnet','high'], critical:['opus','low'],
+      why:'Routine correspondence is assembly work. Move up only when tone is delicate or the content carries legal weight.' },
+    { id:'case-update', label:'Get an update on a case', kw:'update status case matter where things stand briefing sitrep',
+      start:['haiku',null], complex:['sonnet','medium'], critical:['opus','low'],
+      why:'Mostly gathering and summarizing what already exists. Judgment only enters if you need a read on posture or risk.' },
+    { id:'search-file', label:'Search through a case file', kw:'search case file folder documents find within records',
+      start:['haiku',null], complex:['sonnet','medium'], critical:['opus','medium'],
+      why:'Scanning is cheap. Pay more only when the answer has to be synthesized across many documents rather than found in one.' },
+    { id:'summarize-doc', label:'Summarize a long document', kw:'summarize summary transcript deposition long document condense recap',
+      start:['sonnet','low'], complex:['sonnet','high'], critical:['opus','medium'],
+      why:'Summarizing is well within Sonnet. Step up when what matters is what was implied, not what was said.' },
+    { id:'deadlines', label:'Extract deadlines', kw:'deadline dates calendar scheduling order extract due compute',
+      start:['haiku',null], complex:['sonnet','medium'], critical:['opus','medium'],
+      why:'Pulling dates is extraction. But computing deadlines off a rule set is reasoning — go higher when the math matters.' },
+    { id:'index-folder', label:'Organize / index a matter folder', kw:'organize index folder file structure sort catalog matter tidy',
+      start:['haiku',null], complex:['sonnet','low'], critical:['sonnet','high'],
+      why:'File mechanics. There is no version of this that needs a frontier model.' },
+    { id:'billing', label:'Reconstruct billing entries', kw:'billing time entries dragnet bill hours reconstruct timekeeping',
+      start:['sonnet','medium'], complex:['sonnet','xhigh'], critical:['opus','medium'],
+      why:'Sweeping the record is cheap; inferring how long work actually took is not. The judgment is in the sizing.' },
+    { id:'client-letter', label:'Draft a client letter', kw:'client letter correspondence advice write draft engagement',
+      start:['sonnet','high'], complex:['opus','low'], critical:['opus','high'],
+      why:'Goes out over your name. Voice and precision both matter, so this starts higher than an internal email.' },
+    { id:'meeting-prep', label:'Prep for a meeting or consult', kw:'prep prepare meeting consult call pnc intake agenda',
+      start:['sonnet','medium'], complex:['opus','low'], critical:['opus','high'],
+      why:'Assembling background is Sonnet work. Anticipating what the other side will raise is not.' },
+    { id:'statute', label:'Research a statute or rule', kw:'research statute rcw wac rule regulation law authority cite',
+      start:['sonnet','high'], complex:['opus','medium'], critical:['opus','xhigh'],
+      why:'Finding the statute is easy; reading it correctly against your facts is the whole job. Verify currency regardless of tier.' },
+    { id:'memo', label:'Draft a memo', kw:'memo memorandum analysis internal write draft brief summary of law',
+      start:['sonnet','high'], complex:['opus','medium'], critical:['opus','high'],
+      why:'A memo is analysis wearing a format. The floor is higher than it looks because the reasoning is the deliverable.' },
+    { id:'contract', label:'Review / redline a contract', kw:'contract agreement redline review revise terms lease clause negotiate',
+      start:['opus','low'], complex:['opus','high'], critical:['fable','high'],
+      why:'Missing one clause is expensive and silent. This is the classic case for paying up front rather than at the deposition.' },
+    { id:'decision', label:'Analyze a legal decision', kw:'analyze decision opinion case law holding court ruling precedent appellate',
+      start:['opus','medium'], complex:['opus','high'], critical:['fable','high'],
+      why:'Distinguishing holding from dicta and applying it to your facts is the hardest thing on this list. Start at Opus.' },
+    { id:'pleading', label:'Draft a pleading or motion', kw:'pleading motion complaint answer brief filing court draft petition',
+      start:['opus','medium'], complex:['opus','high'], critical:['fable','high'],
+      why:'Filed, adversarial, and on the record. Errors here are public and hard to walk back.' }
+  ];
+
+  var DEFAULT_REC = {
+    label:null,
+    start:['sonnet','high'], complex:['opus','medium'], critical:['opus','high'],
+    why:'A reasonable default for general knowledge work: Sonnet at High handles most of it, with Opus in reserve for the harder and higher-stakes cases.'
+  };
+  var TIERS = [
+    { key:'start',    cls:'tier-start',    name:'Start here' },
+    { key:'complex',  cls:'tier-complex',  name:'If it’s more complex' },
+    { key:'critical', cls:'tier-critical', name:'If it has to be right' }
+  ];
+
+  function recFor(text){
+    var q = (text || '').toLowerCase().trim();
+    if (!q) return null;
+    var best = null, bestScore = 0;
+    TASKS.forEach(function(t){
+      var hay = (t.label + ' ' + t.kw).toLowerCase();
+      var score = 0;
+      q.split(/[^a-z0-9]+/).forEach(function(w){ if (w.length >= 3 && hay.indexOf(w) !== -1) score += w.length; });
+      if (score > bestScore){ bestScore = score; best = t; }
+    });
+    return bestScore >= 3 ? best : null;
+  }
+
+  function renderRecs(task, sourceNote){
+    var rec = task || DEFAULT_REC;
+    var head = byId('recHead');
+    if (task){
+      head.innerHTML = 'Recommended for <strong>' + task.label + '</strong>' + (sourceNote ? ' <span class="rec-cost">(' + sourceNote + ')</span>' : '');
+    } else {
+      head.innerHTML = sourceNote ? '<strong>No close match</strong> — showing a general default. ' + sourceNote : 'Showing a general default. Pick a task above for something specific.';
+    }
+    var grid = byId('recGrid');
+    grid.innerHTML = '';
+    TIERS.forEach(function(tier){
+      var pair = rec[tier.key];
+      var m = modelById(pair[0]);
+      var effortKey = pair[1];
+      var tokens = tokensFor(m, effortKey || 'fixed', state.profile);
+      var cost = costFor(m, effortKey || 'fixed', state.profile);
+      var card = document.createElement('div');
+      card.className = 'rec-card ' + tier.cls;
+      var chip = effortKey
+        ? '<span class="effort-chip effort-' + effortKey + '" style="width:auto">' + EFFORT_LABELS[effortKey] + '</span>'
+        : '<span class="rec-cost">no effort dial</span>';
+      card.innerHTML =
+        '<span class="rec-tier">' + tier.name + '</span>' +
+        '<span class="rec-model">' + m.name + '</span>' +
+        '<span class="rec-setting">' + chip + '<span class="rec-cost mono">~' + fmtTokens(tokens) + ' · ' + fmtCost(cost) + '</span></span>' +
+        (tier.key === 'start' ? '<span class="rec-why">' + rec.why + '</span>' : '');
+      grid.appendChild(card);
+    });
+  }
+
+  function buildTaskChips(){
+    var wrap = byId('taskChips');
+    wrap.innerHTML = '';
+    TASKS.forEach(function(t){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'task-chip';
+      b.setAttribute('data-task', t.id);
+      b.textContent = t.label;
+      b.addEventListener('click', function(){
+        var already = b.classList.contains('active');
+        wrap.querySelectorAll('.task-chip').forEach(function(x){ x.classList.remove('active'); });
+        byId('taskInput').value = '';
+        if (already){ currentTask = null; renderRecs(null); return; }
+        b.classList.add('active');
+        currentTask = t;
+        renderRecs(t);
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function wireControls(){
+    document.querySelectorAll('[data-metric]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('[data-metric]').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.metric = btn.getAttribute('data-metric');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-profile]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        document.querySelectorAll('[data-profile]').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.profile = btn.getAttribute('data-profile');
+        render();
+        renderRecs(currentTask);
+      });
+    });
+    ['modelA','effortA','modelB','effortB'].forEach(function(id){ byId(id).addEventListener('change', renderCompare); });
+
+    var input = byId('taskInput');
+    input.addEventListener('input', function(){
+      var q = input.value.trim();
+      document.querySelectorAll('.task-chip').forEach(function(x){ x.classList.remove('active'); });
+      if (!q){ currentTask = null; renderRecs(null); return; }
+      var match = recFor(q);
+      currentTask = match;
+      if (match){
+        var chip = document.querySelector('.task-chip[data-task="' + match.id + '"]');
+        if (chip) chip.classList.add('active');
+        renderRecs(match, 'matched from what you typed');
+      } else {
+        renderRecs(null, 'Try one of the buttons above, or rephrase.');
+      }
+    });
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function showStamp(data){
+    var lc = data.lastCheck || {};
+    byId('stamp').textContent = 'Lineup last checked ' + (lc.date || data.updated) + ' · ' + (lc.source || 'n/a');
+    if (lc.newModels && lc.newModels.length){
+      var box = byId('newModels');
+      box.hidden = false;
+      box.innerHTML = '<strong>Newer models detected that this grid does not cover yet:</strong> ' +
+        lc.newModels.map(function(id){ return '<code>' + esc(id) + '</code>'; }).join(', ') +
+        '. Figures below do not include them.';
+    }
+  }
+
+  function start(data){
+    MODELS = data.models; EFFORTS = data.efforts; CROSSOVER = data.crossover;
+    BOUNDARY_SEQUENCE = data.boundarySequence; NEXT_TARGET = data.nextTarget; CEILING = data.ceiling;
+    showStamp(data);
+    populateSelects();
+    buildTaskChips();
+    renderRecs(null);
+    wireControls();
+    window.addEventListener('resize', scheduleBoundary);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleBoundary);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) scheduleBoundary(); });
+    render();
+  }
+
+  fetch('data/models.json', { cache:'no-cache' })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(start)
+    .catch(function(e){ byId('stamp').textContent = 'Could not load data/models.json (' + e.message + '). Open this page from a web server, not as a local file.'; });
+})();
+</script>
+</body>
+</html>
