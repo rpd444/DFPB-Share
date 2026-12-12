@@ -64,6 +64,12 @@
   .hg-cell.is-wasteful .hg-badge{ background:var(--switch); color:#fff; font-style:italic; }
   .hg-cell.is-good{ outline:3px solid #fff; outline-offset:-3px; }
   .hg-cell.is-good .hg-badge{ background:#fff; color:#023852; }
+  .hg-delta{ font-size:0.62rem; position:relative; z-index:1; opacity:0.95; }
+  .hg-cell{ cursor:pointer; }
+  .hg-cell.is-open{ outline:3px solid var(--ceiling); outline-offset:-3px; }
+  .detail{ margin-top:1.1rem; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:0.9rem 1.1rem; font-size:0.92rem; display:flex; flex-direction:column; gap:0.35rem; }
+  .detail-title{ font-weight:700; }
+  .detail-why,.detail-hint{ color:var(--ink-muted); font-size:0.84rem; }
   .hg-cell.is-picked{ box-shadow:0 0 0 3px var(--ceiling); }
   .hg-na{ background:var(--panel-2); color:var(--ink-faint); font-size:0.8rem; }
   .legend{ margin-top:1.5rem; display:flex; flex-direction:column; gap:1rem; }
@@ -138,6 +144,7 @@
     <h2>The grid</h2>
     <p class="panel-dek" id="gridDek"></p>
     <div class="grid-scroll"><div class="heatgrid" id="heatgrid" role="group" aria-label="Capability and cost per task by model and effort level"></div></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
     <div class="legend">
       <div class="ramp-row">
         <span class="ramp-end mono" id="rampMin"></span>
@@ -146,7 +153,7 @@
       </div>
       <div class="marker-legend">
         <span class="item"><span class="sw sw-good"></span> White outline &mdash; efficient: nothing else is stronger for the same money or cheaper for the same strength</span>
-        <span class="item"><span class="sw sw-waste"></span> Hatched &mdash; wasteful: another setting is at least as strong and costs less; the arrow names it</span>
+        <span class="item"><span class="sw sw-waste"></span> Hatched &mdash; wasteful: another setting is at least as strong and costs less. The arrow names the nearest efficient step; the small line shows the change in score and dollars</span>
         <span class="item"><span class="sw sw-pick"></span> Gold ring &mdash; your pick from the panel below</span>
       </div>
     </div>
@@ -204,7 +211,7 @@
 
 <script>
 (function(){
-  var DATA, CELLS = [], state = { source:'aa', color:'cost', pick:null };
+  var DATA, CELLS = [], state = { source:'aa', color:'cost', pick:null, detail:null };
   var EFFORT_LABELS = { low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' };
   var FAMILY_ORDER = { haiku:0, sonnet:1, opus:2, fable:3 };
 
@@ -237,12 +244,49 @@
       });
       c.wasteful = better.length > 0;
       c.good = !c.wasteful;
-      if (better.length){
-        better.sort(function(a,b){ return a.cost - b.cost || b.cap - a.cap; });
-        c.target = better[0];
-      }
+      c.better = better;
     });
+    // Alternative = the efficient setting that is the smallest step up in capability (or equal)
+    // and still costs less. Ties go to the cheaper one.
+    ok.forEach(function(c){
+      if (!c.wasteful) return;
+      var eff = c.better.filter(function(d){ return d.good; });
+      eff.sort(function(a,b){ return a.cap - b.cap || a.cost - b.cost; });
+      c.target = eff[0];
+    });
+    // Ladder neighbours for efficient settings: next cheaper step and next stronger step.
+    var ladder = ok.filter(function(c){ return c.good; }).sort(function(a,b){ return a.cost - b.cost || a.cap - b.cap; });
+    ladder.forEach(function(c, i){ c.down = ladder[i-1] || null; c.up = ladder[i+1] || null; });
   }
+
+  function deltaText(from, to){
+    var dp = to.cap - from.cap, dc = from.cost - to.cost;
+    var n = fmtCap(Math.abs(dp));
+    var pts = Math.abs(dp) < 0.05 ? 'same score' : (dp > 0 ? '+' : '−') + n + (n === '1' ? ' pt' : ' pts');
+    var money = dc >= 0 ? 'saves ' + fmtCost(dc) : 'costs ' + fmtCost(-dc) + ' more';
+    // A switch that gains under 1.5 points and saves under 15% is within the noise of the benchmark.
+    var marginal = dc >= 0 && dp < 1.5 && dc / from.cost < 0.15;
+    return pts + ' · ' + money + (marginal ? ' (marginal)' : '');
+  }
+  function renderDetail(){
+    var box = byId('detail'), c = state.detail;
+    if (!c){ box.innerHTML = '<span class="detail-hint">Tap any cell to see exactly what to switch to and why.</span>'; return; }
+    var h = '<div class="detail-title">' + esc(label(c)) + ' &mdash; capability ' + fmtCap(c.cap) + ', ' + fmtCost(c.cost) + ' per task</div>';
+    if (c.wasteful){
+      h += '<div class="detail-line"><strong>Wasteful.</strong> Switch to <strong>' + esc(label(c.target)) + '</strong> (' + fmtCap(c.target.cap) + ', ' + fmtCost(c.target.cost) + '): ' + deltaText(c, c.target) + '.</div>';
+      h += '<div class="detail-line detail-why">Why that one: it is the nearest efficient step. Every setting that is at least as strong as this one for less money was checked, and this is the one that changes strength the least.</div>';
+      var same = ranked().filter(function(x){ return x.model === c.model && x !== c && x.cap >= c.cap && x.cost <= c.cost; });
+      if (!same.length) h += '<div class="detail-line detail-why">Nothing on ' + esc(c.model.name) + ' itself is as strong for less, which is why the alternative is on a different model.</div>';
+    } else {
+      h += '<div class="detail-line"><strong>Efficient.</strong> Nothing is both stronger and cheaper.</div>';
+      if (c.down) h += '<div class="detail-line">Next step cheaper: <strong>' + esc(label(c.down)) + '</strong> (' + fmtCap(c.down.cap) + ', ' + fmtCost(c.down.cost) + '): ' + deltaText(c, c.down) + '.</div>';
+      if (c.up) h += '<div class="detail-line">Next step stronger: <strong>' + esc(label(c.up)) + '</strong> (' + fmtCap(c.up.cap) + ', ' + fmtCost(c.up.cost) + '): ' + deltaText(c, c.up) + '.</div>';
+      if (!c.up) h += '<div class="detail-line detail-why">This is the strongest setting on the board.</div>';
+      if (!c.down) h += '<div class="detail-line detail-why">This is the cheapest setting on the board.</div>';
+    }
+    box.innerHTML = h;
+  }
+  function ranked(){ return CELLS.filter(function(c){ return c.ok; }); }
 
   function cellOf(modelId, effort){
     for (var i=0;i<CELLS.length;i++) if (CELLS[i].model.id === modelId && CELLS[i].effort === effort) return CELLS[i];
@@ -293,14 +337,20 @@
           d.className='hg-cell hg-na'; d.textContent='no data'; g.appendChild(d); return;
         }
         var rgb = rampColor(stops, (metric(c)-minV)/span);
-        d.className = 'hg-cell' + (c.wasteful?' is-wasteful':'') + (c.good?' is-good':'') + (state.pick===c?' is-picked':'');
+        d.tabIndex = 0; d.setAttribute('role','button'); d.dataset.m = m.id; d.dataset.e = e;
+        d.className = 'hg-cell' + (c.wasteful?' is-wasteful':'') + (c.good?' is-good':'') + (state.pick===c?' is-picked':'') + (state.detail===c?' is-open':'');
         d.style.background = css(rgb); d.style.color = lum(rgb) > 0.5 ? '#0A1B26' : '#FFFFFF';
-        var badge = c.wasteful ? '<span class="hg-badge">&#8594; '+esc(label(c.target))+'</span>' : (c.good ? '<span class="hg-badge">Efficient</span>' : '');
+        var badge = c.wasteful
+          ? '<span class="hg-badge">&#8594; '+esc(label(c.target))+'</span><span class="hg-delta mono">'+deltaText(c, c.target)+'</span>'
+          : (c.good ? '<span class="hg-badge">Efficient</span>' : '');
         d.setAttribute('aria-label', label(c)+': capability '+fmtCap(c.cap)+', '+fmtCost(c.cost)+' per task'+(c.wasteful?'. Wasteful, better: '+label(c.target):'. Efficient'));
         d.innerHTML = '<span class="hg-cap mono">'+fmtCap(c.cap)+'</span><span class="hg-cost mono">'+fmtCost(c.cost)+'</span>'+badge;
+        d.addEventListener('click', function(){ state.detail = c; renderGrid(); });
+        d.addEventListener('keydown', function(ev){ if (ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); state.detail = c; renderGrid(); } });
         g.appendChild(d);
       });
     });
+    renderDetail();
 
     var gs = stops.map(function(s,i){ return s+' '+(i*25)+'%'; }).join(', ');
     byId('rampBar').style.background = 'linear-gradient(to right,'+gs+')';
@@ -419,7 +469,7 @@
       'The model list and Artificial Analysis figures refresh every morning. The BenchLeader column is a snapshot dated ' + (bl ? esc(bl.asOf) : 'n/a') + ' and is refreshed by hand. These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
   }
 
-  function recompute(){ buildCells(); setupSliders(); renderPickers(); renderCompare(); renderInsights(); }
+  function recompute(){ state.detail = null; buildCells(); setupSliders(); renderPickers(); renderCompare(); renderInsights(); }
 
   function wire(){
     document.querySelectorAll('[data-source]').forEach(function(b){ b.addEventListener('click', function(){
