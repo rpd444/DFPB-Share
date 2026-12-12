@@ -26,6 +26,12 @@
   h1{ margin:0; font-size:clamp(2rem,4vw,2.6rem); font-weight:700; letter-spacing:-0.01em; }
   .dek{ margin:0; max-width:64ch; color:var(--ink-muted); font-size:1.02rem; }
   .stamp{ font-size:0.8rem; color:var(--ink-faint); margin:0; }
+  .refresh-row{ display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem 1rem; margin-top:0.3rem; }
+  .refresh-btn{ appearance:none; border:none; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:0.9rem; font-weight:700; padding:0.5rem 1.05rem; border-radius:8px; cursor:pointer; }
+  .refresh-btn:hover{ filter:brightness(1.08); }
+  .refresh-btn:disabled{ opacity:0.6; cursor:progress; }
+  .refresh-btn:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .refresh-msg{ margin:0; font-size:0.82rem; color:var(--ink-muted); min-height:1.2em; }
   .stamp a,footer a{ color:var(--accent); }
   .controls{ display:flex; flex-wrap:wrap; gap:1.5rem 2.25rem; align-items:flex-end; }
   .control-group{ display:flex; flex-direction:column; gap:0.5rem; }
@@ -120,7 +126,11 @@
     <p class="eyebrow">Claude model + effort planner</p>
     <h1>Token Thermostat</h1>
     <p class="dek">Every current Claude model at every thinking level, scored on capability and on what it actually costs to run. Pick the cheapest setting that is strong enough, and skip the ones that cost more for the same or less.</p>
-    <p class="stamp" id="stamp">Loading data&hellip;</p>
+    <div class="refresh-row">
+      <button class="refresh-btn" id="refreshBtn" type="button">&#8635; Refresh</button>
+      <p class="stamp" id="stamp">Loading data&hellip;</p>
+    </div>
+    <p class="refresh-msg" id="refreshMsg" role="status" aria-live="polite"></p>
   </header>
 
   <section class="controls" aria-label="Chart controls">
@@ -461,17 +471,37 @@
 
   function renderFooter(){
     var aa = DATA.source, bl = DATA.benchleader;
-    byId('stamp').innerHTML = 'Data refreshed ' + esc(DATA.updated) + ' &middot; capability and cost from <a href="' + aa.url + '">Artificial Analysis</a>' +
+    byId('stamp').innerHTML = (DATA.pulledAt ? 'Live pull ' + esc(new Date(DATA.pulledAt).toLocaleString([], { dateStyle:'medium', timeStyle:'short' })) : 'Daily data ' + esc(DATA.updated)) + ' &middot; capability and cost from <a href="' + aa.url + '">Artificial Analysis</a>' +
       (bl ? ' &middot; BenchLeader scores as of ' + esc(bl.asOf) : '');
     byId('disclaimer').innerHTML =
       'Capability (Artificial Analysis) is its Intelligence Index' + (aa.indexVersion ? ' v' + esc(aa.indexVersion) : '') + '. Cost per task is the dollars Artificial Analysis measured to run its index, divided by its tasks, at that model and effort, so it already includes how many thinking tokens each setting burns. ' +
       'Data: <a href="' + aa.url + '">Artificial Analysis</a>' + (bl ? ' and <a href="' + bl.url + '">BenchLeader</a> (CC BY 4.0)' : '') + '. ' +
-      'The model list and Artificial Analysis figures refresh every morning. The BenchLeader column is a snapshot dated ' + (bl ? esc(bl.asOf) : 'n/a') + ' and is refreshed by hand. These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
+      'The model list and Artificial Analysis figures refresh every morning, or any time you press Refresh (shared pull, renewed at most every 2 hours). The BenchLeader column is a snapshot dated ' + (bl ? esc(bl.asOf) : 'n/a') + ' and is refreshed by hand. These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
   }
 
   function recompute(){ state.detail = null; buildCells(); setupSliders(); renderPickers(); renderCompare(); renderInsights(); }
 
+  function refreshNow(){
+    var btn = byId('refreshBtn'), msg = byId('refreshMsg');
+    btn.disabled = true; btn.textContent = 'Refreshing…'; msg.textContent = '';
+    var before = DATA.pulledAt || null;
+    fetch('/api/refresh', { cache:'no-cache' })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+      .then(function(fresh){
+        DATA.models = fresh.models; DATA.efforts = fresh.efforts; DATA.source = fresh.source;
+        DATA.updated = fresh.updated; DATA.pulledAt = fresh.pulledAt;
+        DATA.models.sort(function(a,b){ return FAMILY_ORDER[a.family]-FAMILY_ORDER[b.family]; });
+        renderFooter(); recompute();
+        var ageMin = Math.round((Date.now() - new Date(fresh.pulledAt).getTime()) / 60000);
+        msg.textContent = ageMin < 2 ? 'Pulled fresh from Artificial Analysis just now.'
+          : 'Pulled ' + ageMin + ' min ago. To protect the free data allowance, the pull is shared and renewed at most every 2 hours.';
+      })
+      .catch(function(e){ msg.textContent = 'Could not refresh (' + e.message + '). Still showing the last data above.'; })
+      .then(function(){ btn.disabled = false; btn.innerHTML = '&#8635; Refresh'; });
+  }
+
   function wire(){
+    byId('refreshBtn').addEventListener('click', refreshNow);
     document.querySelectorAll('[data-source]').forEach(function(b){ b.addEventListener('click', function(){
       document.querySelectorAll('[data-source]').forEach(function(x){ x.classList.remove('active'); });
       b.classList.add('active'); state.source = b.getAttribute('data-source');
