@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#222a2a">
+  <title>Token Thermostat (Claude)</title>
+  <link rel="icon" href="/token-thermostat-claude/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/token-thermostat-claude/style.css">
+  <link rel="stylesheet" href="/token-thermostat-claude/curve.css">
+  <script defer src="/artifacts/token-thermostat/catalog.js"></script>
+  <script defer src="/artifacts/token-thermostat/engine.js"></script>
+  <script type="module" src="/token-thermostat-claude/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="masthead-brand">
+        <img class="mark" src="/token-thermostat-claude/icon.svg" alt="" width="42" height="42">
+        <h1>Token Thermostat (Claude)</h1>
+      </div>
+      <nav aria-label="Related pages">
+        <a class="faq-link" href="/token-thermostat-claude/faq.html">FAQ
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg>
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="control-deck" id="taskControls">
+        <fieldset class="difficulty-control">
+          <legend>Task difficulty</legend>
+          <div class="difficulty-choices" id="difficultyChoices">
+            <div class="difficulty-levels" id="difficultyLevels"></div>
+            <div class="difficulty-preview" id="difficultyPreview" aria-hidden="true" hidden></div>
+          </div>
+          <p class="difficulty-example" id="difficultyExample"></p>
+        </fieldset>
+        <form class="task-search" id="taskSearch" role="search" aria-label="Estimate task difficulty" novalidate>
+          <div class="search-heading">
+            <label for="taskDescription">Describe a task</label>
+            <button type="button" class="browse-tasks" id="browseTasks" aria-haspopup="dialog" aria-controls="taskPicker">Browse tasks
+              <span id="browseCount" class="browse-count"></span>
+            </button>
+          </div>
+          <div class="search-controls">
+            <input id="taskDescription" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="taskSuggestions" aria-describedby="estimateFeedback" autocomplete="off" spellcheck="false" placeholder="e.g. Draft a letter">
+            <button type="submit">Estimate</button>
+          </div>
+          <ul id="taskSuggestions" class="task-suggestions" role="listbox" aria-label="Suggested tasks" hidden></ul>
+          <p class="estimate-feedback" id="estimateFeedback" role="status"></p>
+        </form>
+      </div>
+
+      <section class="instrument" aria-label="Capability target and model recommendation">
+        <div class="target-panel">
+          <div class="section-heading">
+            <h2>Minimum capability</h2>
+            <div class="target-actions">
+              <span class="target-origin" id="targetOrigin">Difficulty preset</span>
+              <button type="button" class="text-button" id="clearTarget">Clear target</button>
+            </div>
+          </div>
+
+          <div class="dial">
+            <svg id="dial" class="dial-face" viewBox="0 0 360 246" aria-hidden="true">
+              <g id="dialTrack"></g>
+              <g id="dialTicks"></g>
+              <g id="dialPointer" hidden>
+                <path id="pointerNotch" class="pointer-notch"></path>
+                <circle id="pointerHalo" class="pointer-halo" r="9"></circle>
+                <circle id="pointerDot" class="pointer-dot" r="4.5"></circle>
+              </g>
+            </svg>
+            <div class="dial-entry">
+              <label class="sr-only" id="targetLabel" for="target">Minimum Artificial Analysis points</label>
+              <input id="target" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="–" aria-describedby="targetError" value="30">
+              <div class="dial-unit" id="dialUnit">AA points</div>
+              <p class="target-error" id="targetError" hidden>Enter a value from 0 to 100.</p>
+            </div>
+          </div>
+          <div class="target-slider">
+            <input id="targetRange" type="range" min="0" max="100" step=".1" value="30" aria-label="Adjust minimum Artificial Analysis points">
+          </div>
+          <fieldset class="metric-control">
+            <legend class="sr-only">Capability index</legend>
+            <div class="segmented">
+              <label><input type="radio" name="metric" value="score" checked><span>Artificial Analysis</span></label>
+              <label><input type="radio" name="metric" value="bl"><span>BenchLeader</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="recommendation-panel">
+          <div class="recommendation-primary">
+            <p class="recommendation-kicker">
+              <span class="recommendation-symbol" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><path d="m5.5 10 3 3 6-6"/></svg>
+              </span>
+              <span id="recommendationLabel">Lowest cost that meets the target</span>
+            </p>
+            <div class="recommended-model" id="mainRecommendation" hidden>
+              <h2><span id="bestName"></span><span class="effort-badge" id="bestEffort"></span></h2>
+              <p class="recommendation-spec"><span class="spec-points" id="bestPoints"></span></p>
+              <p class="hero-cost"><span id="bestCost"></span><span class="cost-unit">/ task</span></p>
+            </div>
+            <p class="recommendation-state" id="recommendationState">Loading benchmark data…</p>
+            <p class="recommendation-detail" id="recommendationDetail" hidden></p>
+          </div>
+          <div class="runner" id="runner">
+            <div class="runner-leading">
+              <p class="runner-label">Next step</p>
+              <p class="runner-name"><span id="runnerName">—</span><span class="runner-effort" id="runnerEffort" hidden></span></p>
+              <p class="runner-spec" id="runnerSpec"></p>
+            </div>
+            <div class="runner-numbers" id="runnerNumbers" hidden>
+              <p class="runner-cost" id="runnerCost"></p>
+              <p class="runner-premium" id="runnerPremium"></p>
+            </div>
+          </div>
+          <p class="sr-only" id="recommendationAnnounce" role="status"></p>
+        </div>
+      </section>
+
+      <section class="source-line" aria-label="Benchmark status">
+        <div class="source-status" id="sourceStatus" role="status"></div>
+        <button type="button" id="refresh">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M15.6 7.8a5.8 5.8 0 1 0-.3 5.1M15.6 3.8v4h-4"/></svg>
+          <span id="refreshLabel">Refresh data</span>
+        </button>
+      </section>
+
+      <section class="ranking" aria-labelledby="rankingHeading">
+        <div class="ranking-header">
+          <div>
+            <h2 id="rankingHeading">Capability ladder</h2>
+            <p id="rankingSummary"></p>
+          </div>
+          <button type="button" class="text-button" id="rankingView" aria-controls="rankingTable">Compare all settings</button>
+        </div>
+        <div class="comparison">
+          <table id="rankingTable" aria-label="Claude model and effort settings by cost">
+            <thead>
+              <tr>
+                <th scope="col" class="rank-col"><span aria-hidden="true">✓</span><span class="sr-only">Compare</span></th>
+                <th scope="col" class="model-col">Model <span>&amp; effort</span></th>
+                <th scope="col" class="points-col" id="pointsHead">AA pts</th>
+                <th scope="col" class="cost-col" aria-sort="ascending">Cost<span> / task</span></th>
+                <th scope="col" class="premium-col">Cost Δ</th>
+              </tr>
+            </thead>
+            <tbody id="rankingRows"></tbody>
+          </table>
+          <p class="empty-table" id="emptyTable" hidden></p>
+        </div>
+      </section>
+      <section id="utility"></section>
+    </main>
+    <dialog id="taskPicker" class="task-picker" aria-labelledby="taskPickerHeading" aria-describedby="libraryCoverage">
+      <header class="picker-header">
+        <div>
+          <h2 id="taskPickerHeading">Browse tasks</h2>
+          <p id="libraryCoverage"></p>
+        </div>
+        <button type="button" id="closeTaskPicker" class="picker-close" aria-label="Close task library">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg>
+        </button>
+      </header>
+      <div class="picker-controls">
+        <div class="picker-search">
+          <label for="librarySearch">Search the task library</label>
+          <input id="librarySearch" type="search" placeholder="e.g. payroll, debugging" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="picker-category-mobile">
+          <label for="libraryCategory">Category</label>
+          <select id="libraryCategory"></select>
+        </div>
+      </div>
+      <div class="picker-body">
+        <aside class="picker-category-rail" aria-label="Task categories">
+          <p class="picker-category-heading">Categories</p>
+          <div id="libraryCategories" role="group" aria-label="Filter by category"></div>
+        </aside>
+        <section class="picker-results" aria-label="Task results">
+          <div class="picker-results-header">
+            <h3 id="libraryGroupHeading">All tasks</h3>
+            <p id="librarySummary" role="status"></p>
+          </div>
+          <div id="libraryResults" class="picker-results-list"></div>
+        </section>
+      </div>
+    </dialog>
+  </div>
+  <template id="rankingRow">
+    <tr>
+      <td class="rank-col"></td>
+      <th scope="row" class="model-col"><span class="model-name"></span><span class="row-tag" hidden></span><span class="row-effort"></span></th>
+      <td class="points-col"></td>
+      <td class="cost-col"></td>
+      <td class="premium-col"><span class="row-premium"></span><span class="relative-bar" aria-hidden="true"><span></span></span></td>
+    </tr>
+  </template>
+  <details id="comparison" hidden open>
+    <summary id="compareTitle"></summary>
+    <button id="clearCompare" type="button">Clear</button>
+    <div id="compareGrid"></div>
+  </details>
+</body>
+</html>

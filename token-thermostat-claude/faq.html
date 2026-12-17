@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#222a2a">
+  <title>How the Claude comparison works · Rob Works</title>
+  <link rel="stylesheet" href="/token-thermostat-claude/faq.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to answers</a>
+  <header class="site-header">
+    <a class="back-link" href="/token-thermostat-claude/" aria-label="Back to the Claude comparison">← <span>Claude comparison</span></a>
+    <span class="wordmark">ROB WORKS <span aria-hidden="true">/</span> TOKEN THERMOSTAT</span>
+  </header>
+
+  <main id="main" class="page">
+    <p class="eyebrow">Method and data</p>
+    <h1>How this comparison works</h1>
+
+    <section aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <details>
+        <summary>How do I compare settings?</summary>
+        <p>Select up to three rows, chart points or effort buttons. The reference stays visible. Bars show capability and the orange line marks your target. Cost and point differences use the cheapest qualifying setting, or the cheapest available setting if none qualifies. The next step is the cheapest increase in capability.</p>
+        <p>The feeds report cost per task without output counts. Enter measured output tokens from comparable runs, including the reference, to see the difference and percentage relative to that run. These counts stay in this tab. Clear them before comparing a different workload. They exclude input usage and cannot predict subscription limits.</p>
+      </details>
+      <details>
+        <summary>Which Claude configurations are compared?</summary>
+        <p>The December 15, 2026 snapshot covers 20 settings. It includes Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 at Low, Medium, High, Extra high (xhigh in Claude Code), and Max. Artificial Analysis labels the Sonnet, Opus and Fable results “Default Fallback.” Provider aliases may resolve differently.</p>
+      </details>
+      <details>
+        <summary>How are task difficulty and score targets estimated?</summary>
+        <p>Choose one of five Artificial Analysis target presets. Simple is 15, Straightforward is 25, Average is 30, Demanding is 45, and Complex is 60. Average is the default. Browse more than 500 activities by category or search locally across coding, HR, intuition and judgment, professional work, creative work, and everyday life. Hover over a difficulty level or focus it with the keyboard to preview examples. Tap a level to select it and see its examples below. Selecting an activity uses its assigned difficulty level. Estimate selects the level and target for your typed description, replacing the current selection. A typed description gives a provisional estimate based on local task matching and intent or risk signals. The description stays in the browser. No AI inference call is made. For Artificial Analysis, choose a level manually or type a score or move the slider. BenchLeader has its own scale and needs a separate manual target.</p>
+      </details>
+      <details>
+        <summary>What qualifies, and which setting is recommended?</summary>
+        <p>A setting qualifies when its selected benchmark score meets or exceeds the target and it has a valid score and positive cost. The threshold is inclusive. The recommendation is the cheapest setting that crosses it. The capability ladder starts at the lowest-cost setting and adds a step only when it buys a higher score. It stops at the highest score with a cost on the selected benchmark. Clear the target to see the full ladder. Compare all settings shows every scored and priced configuration, even below target, in cost order, including those skipped by the ladder.</p>
+      </details>
+      <details>
+        <summary>What does the gold premium mean?</summary>
+        <p>Gold premiums show how much more each qualifying setting costs than the cheapest one. The difference is the setting’s cost minus the lowest qualifying cost.</p>
+      </details>
+      <details>
+        <summary>What do the two chart modes show?</summary>
+        <p>The Efficient path mode traces score gains as cost rises, with model lines showing each effort level’s raw score. The capped utility mode shows the best score available at each budget, capped at your target so scores above it add no extra utility. The horizontal axis uses a logarithmic cost scale. Select a point to inspect its full raw score and cost.</p>
+      </details>
+      <details>
+        <summary>Why is Fable 5.3 unavailable?</summary>
+        <p>The December 15 benchmark captures contain no matching Fable 5.3 observations. The inspector marks it unavailable and the ranking excludes it. This data gap says nothing about future releases or access on your account.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="data-title">
+      <h2 id="data-title">Data and limits</h2>
+      <details>
+        <summary>What does the cost estimate measure?</summary>
+        <p>The Artificial Analysis v5 cost-per-task figure is a benchmark USD cost used as a proxy for comparing resource use. The comparison pairs that AA cost with both Artificial Analysis and BenchLeader scores. It cannot be converted into a percentage of a Claude plan’s included usage. Actual API charges depend on provider pricing, tokens, tools and retries.</p>
+      </details>
+      <details>
+        <summary>Where do the two scores come from?</summary>
+        <p>Artificial Analysis Intelligence scores come from the AA v5 capture. BenchLeader scores come from its Anthropic model-and-effort feed or the public leaderboard when needed. Each index has its own scale and test mix. Compare scores within the same index.</p>
+      </details>
+      <details>
+        <summary>Why might numbers be partial or not live?</summary>
+        <p>The starting observations are dated December 15, 2026. They use AA Intelligence Index v5 and BenchLeader v1.8. The page can use a fresh response, saved browser data, or that bundled snapshot. AA score and cost are accepted together. If either is missing, both snapshot values remain. A provider may return only some configurations. Valid partial rows are used and labeled partial. Unavailable rows retain snapshot values. Status and source dates identify the data in use. Browser benchmark data is cached for up to 12 hours.</p>
+      </details>
+      <details>
+        <summary>What affects Claude plan usage?</summary>
+        <p>Plan usage depends on conversation length and complexity, features used, the selected model and effort level, and your plan’s allowance. Some plans have a separate weekly Fable limit. Run <code>/usage</code> in Claude Code to see plan limits and current rate-limit status. If Claude Code uses an API key, usage is billed per token and <code>/cost</code> shows the current session spend. The benchmark cost is not a plan-usage meter.</p>
+      </details>
+      <details>
+        <summary>Can I use Fable 5.2 in Claude Code?</summary>
+        <p>Fable 5.2 requires Claude Code version 2.1.321 or later. Provider, account and organization settings affect availability. Check <code>/model</code> in your session. Depending on plan and seat tier, Fable may use usage credits instead of included plan usage.</p>
+      </details>
+      <details>
+        <summary>Do these results predict how Claude will do on my task?</summary>
+        <p>Benchmark scores summarize results across tests and average task costs. Small score differences can be uncertain. A benchmark cannot establish whether a model has the tools, context or instructions a particular job needs. Review the actual result for the work you assign.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p>Sources and further reading</p>
+      <ul>
+        <li><a href="https://code.claude.com/docs/en/model-config" target="_blank" rel="noopener noreferrer">Claude Code model configuration</a></li>
+        <li><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener noreferrer">Claude models overview</a></li>
+        <li><a href="https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code" target="_blank" rel="noopener noreferrer">Claude Code models, usage and limits</a></li>
+        <li><a href="https://support.claude.com/en/articles/14553413-claude-code-cheatsheet" target="_blank" rel="noopener noreferrer">Claude Code command cheatsheet</a></li>
+        <li><a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" target="_blank" rel="noopener noreferrer">Claude usage and length limits</a></li>
+        <li><a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer">Artificial Analysis</a></li>
+        <li><a href="https://www.benchleader.com/" target="_blank" rel="noopener noreferrer">BenchLeader</a></li>
+      </ul>
+      <p class="updated">Snapshot reference · December 15, 2026 · AA v5 · BenchLeader v1.8</p>
+    </footer>
+  </main>
+</body>
+</html>

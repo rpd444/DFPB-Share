@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs><linearGradient id="ramp"><stop stop-color="#4fbbbc"/><stop offset=".49" stop-color="#82d4d1"/><stop offset=".77" stop-color="#f39120"/><stop offset="1" stop-color="#ff7950"/></linearGradient></defs>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="#222a2a" stroke="#59615c"/>
+  <path d="M14.1 33.9a14 14 0 1 1 19.8 0" stroke="url(#ramp)" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="m24 26 5.2-7.2M24 12v2m-12 10h2m20 0h2" stroke="#f4efdf" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="24" cy="26" r="2" fill="#f4efdf"/>
+</svg>
