@@ -1,0 +1,142 @@
+{
+ "6fb13851-40ce-4bda-ad3f-6b38e0c5daa7": [
+  "gpt-6-luna@max",
+  "gpt-6-luna",
+  "GPT-6 Luna (Max)"
+ ],
+ "19813eb2-460a-475c-af65-810bb8660fec": [
+  "gpt-6-luna@xhigh",
+  "gpt-6-luna-xhigh",
+  "GPT-6 Luna (Xhigh)"
+ ],
+ "7d1229bc-deea-4717-ba5b-f59a35d991e3": [
+  "gpt-6-luna@high",
+  "gpt-6-luna-high",
+  "GPT-6 Luna (High)"
+ ],
+ "36667da0-9222-4967-adbb-f7efa15ad213": [
+  "gpt-6-luna@medium",
+  "gpt-6-luna-medium",
+  "GPT-6 Luna (Medium)"
+ ],
+ "bf9708d8-933d-44f6-affa-b696a7a650c9": [
+  "gpt-6-luna@low",
+  "gpt-6-luna-low",
+  "GPT-6 Luna (Low)"
+ ],
+ "63cb48ea-0b0c-4e07-8ded-6d28dec4fa28": [
+  "gpt-6-luna@none",
+  "gpt-6-luna-non-reasoning",
+  "GPT-6 Luna (Non-reasoning)"
+ ],
+ "b0c462cf-f2d0-4126-9434-28db9502219f": [
+  "gpt-6-1-terra@max",
+  "gpt-6-1-terra",
+  "GPT-6.1 Terra (Max)"
+ ],
+ "e8d443ba-8aca-4830-a186-ae869bb9c6fe": [
+  "gpt-6-1-terra@xhigh",
+  "gpt-6-1-terra-xhigh",
+  "GPT-6.1 Terra (Xhigh)"
+ ],
+ "ea3e1f50-f62d-41d2-849a-9af0413e4d37": [
+  "gpt-6-1-terra@high",
+  "gpt-6-1-terra-high",
+  "GPT-6.1 Terra (High)"
+ ],
+ "c441e158-a87d-4116-911b-93325e4b4f1c": [
+  "gpt-6-1-terra@medium",
+  "gpt-6-1-terra-medium",
+  "GPT-6.1 Terra (Medium)"
+ ],
+ "c955b262-a17f-4f1a-b097-6860b866295b": [
+  "gpt-6-1-terra@low",
+  "gpt-6-1-terra-low",
+  "GPT-6.1 Terra (Low)"
+ ],
+ "0d3c777f-6817-42d7-9bb9-223314bc5a57": [
+  "gpt-6-1-terra@none",
+  "gpt-6-1-terra-non-reasoning",
+  "GPT-6.1 Terra (Non-reasoning)"
+ ],
+ "a1a84b18-e8c9-48fb-8e04-6003bd9f6ff4": [
+  "gpt-6-2-sol@max",
+  "gpt-6-2-sol",
+  "GPT-6.2 Sol (Max)"
+ ],
+ "27c326a6-ec9b-415f-a29e-b1f4927484dc": [
+  "gpt-6-2-sol@xhigh",
+  "gpt-6-2-sol-xhigh",
+  "GPT-6.2 Sol (Xhigh)"
+ ],
+ "cd85e412-c43f-4535-bf8e-5ba113d97ca3": [
+  "gpt-6-2-sol@high",
+  "gpt-6-2-sol-high",
+  "GPT-6.2 Sol (High)"
+ ],
+ "82b37079-56d9-4451-8a1a-22b0a921f4f8": [
+  "gpt-6-2-sol@medium",
+  "gpt-6-2-sol-medium",
+  "GPT-6.2 Sol (Medium)"
+ ],
+ "a77965fb-2117-4e2c-bd8b-80b5579a7e7e": [
+  "gpt-6-2-sol@low",
+  "gpt-6-2-sol-low",
+  "GPT-6.2 Sol (Low)"
+ ],
+ "75c1b0b8-9db3-4c7e-95be-d74e59defee4": [
+  "gpt-6-2-astra@max",
+  "gpt-6-2-astra",
+  "GPT-6.2 Astra (Max)"
+ ],
+ "592572d5-f789-4106-abbc-fadf2206d10b": [
+  "gpt-6-2-astra@xhigh",
+  "gpt-6-2-astra-xhigh",
+  "GPT-6.2 Astra (Xhigh)"
+ ],
+ "fe959a7a-944c-4ba8-8e41-349712599b39": [
+  "gpt-6-2-astra@high",
+  "gpt-6-2-astra-high",
+  "GPT-6.2 Astra (High)"
+ ],
+ "8cec011f-c959-4726-8668-2ee2409a6bca": [
+  "gpt-6-2-astra@medium",
+  "gpt-6-2-astra-medium",
+  "GPT-6.2 Astra (Medium)"
+ ],
+ "cc93ecfd-845e-455d-9642-6799d7133b7e": [
+  "gpt-6-2-astra@low",
+  "gpt-6-2-astra-low",
+  "GPT-6.2 Astra (Low)"
+ ],
+ "3fcc54ac-145a-4c15-8d8b-59728c07c526": [
+  "gpt-6-3-astra@persistent",
+  "gpt-6-3-astra-persistent",
+  "GPT-6.3 Astra (Persistent)"
+ ],
+ "1bb40beb-8574-4b7a-94ed-501ebca201d2": [
+  "gpt-6-3-astra@max",
+  "gpt-6-3-astra",
+  "GPT-6.3 Astra (Max)"
+ ],
+ "259b56fc-e0f5-47e6-9021-6ee474af7520": [
+  "gpt-6-3-astra@xhigh",
+  "gpt-6-3-astra-xhigh",
+  "GPT-6.3 Astra (Xhigh)"
+ ],
+ "76111b32-7646-4ecc-8b47-441b4cac4103": [
+  "gpt-6-3-astra@high",
+  "gpt-6-3-astra-high",
+  "GPT-6.3 Astra (High)"
+ ],
+ "8bab92b8-d8af-4816-acd1-0e8620b7612c": [
+  "gpt-6-3-astra@medium",
+  "gpt-6-3-astra-medium",
+  "GPT-6.3 Astra (Medium)"
+ ],
+ "0d39b2e4-5c40-4357-a086-3e13895cfadc": [
+  "gpt-6-3-astra@low",
+  "gpt-6-3-astra-low",
+  "GPT-6.3 Astra (Low)"
+ ]
+}
