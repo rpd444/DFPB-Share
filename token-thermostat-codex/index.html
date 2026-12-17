@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Thermostat · ChatGPT &amp; Codex</title>
+<meta name="description" content="Compare GPT models and thinking levels by capability, benchmark cost and token use. Find the lowest-cost setting that meets your target.">
+<link rel="icon" href="/token-thermostat-codex/icon.svg"><link rel="preload" href="/token-thermostat-codex/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/token-thermostat-codex/style.css">
+<script defer src="/token-thermostat-codex/data.js"></script><script defer src="/token-thermostat-codex/app.js"></script><script defer src="/token-thermostat-codex/feeds.js"></script><link rel="stylesheet" href="/token-thermostat-codex/tasks.css"><script defer src="/token-thermostat-codex/catalog.js"></script><script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/pilot.js"></script><script defer src="/token-thermostat-codex/tasks.js"></script><link rel="stylesheet" href="/token-thermostat-codex/dashboard.css"><script defer src="/token-thermostat-codex/guide.js"></script></head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#guide"><img src="/token-thermostat-codex/icon.svg" width="37" height="37" alt="">Token Thermostat</a>
+<span class="product">DFPB Share</span>
+<nav aria-label="Tools">
+<a href="#guide" data-page="guide">Guide</a>
+<a href="#matrix" data-page="matrix"><i data-i="grid"></i>Matrix</a>
+<a href="#tasks" data-page="tasks"><i data-i="target"></i>Tasks</a>
+<a href="#compare" data-page="compare"><i data-i="compare"></i>Compare</a>
+<a href="#sources" data-page="sources"><i data-i="book"></i>Rates &amp; sources</a>
+</nav>
+<button id="theme" aria-label="Switch to light theme" title="Switch to light theme"></button>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1 id="title">Model matrix</h1><p id="subtitle"></p></div>
+<button id="jumpGrid">View matrix <i data-i="down"></i></button>
+<div id="filters">
+<div id="dashSelectors"><label>Model<select id="dashModel" aria-label="Selected model"></select></label>
+<label>Thinking<select id="dashEffort" aria-label="Thinking level"></select></label></div>
+<label class="selector"><span>Benchmark</span><select id="measure" aria-label="Capability benchmark"><option value="score">AA Intelligence</option><option value="bl">BenchLeader</option><option value="legal">Legal</option><option value="engineering">Engineering</option><option value="strategyAndOps">Strategy &amp; ops</option><option value="financeAndAccounting">Finance</option></select></label>
+<div class="toggle" role="group" aria-label="Optimize for"><button data-mode="cost" aria-pressed="true">Cost / task</button><button data-mode="out" aria-pressed="false">Output tokens</button></div>
+</div></div>
+<section id="guide" aria-label="Model and thinking level guide" hidden>
+<template id="guideTemplate">
+<link rel="stylesheet" href="/token-thermostat-codex/guide.css">
+<link rel="stylesheet" href="/token-thermostat-codex/console.css">
+<div class="guideBody">
+<section id="efficiency" aria-labelledby="efficiencyTitle">
+<article class="efficiencyCard">
+<div class="efficiencyHeading"><div><h1 id="efficiencyTitle">Token efficiency pathway</h1><p>Find your target score. Follow the row to the setting that uses the fewest output tokens.</p></div><a href="#guide-task">Describe a task →</a></div>
+<div id="efficiencyPath"></div>
+<p class="efficiencyNote" id="pathNote"></p>
+</article>
+<article class="efficiencyCard discouragedCard">
+<h2>Settings to skip</h2>
+<p>Another setting scores at least as high, uses fewer output tokens, and costs the same or less on the benchmark.</p>
+<details id="skipDetails"><summary id="skipSummary">Show discouraged settings</summary><div id="skipList"></div></details>
+<p class="efficiencyNote">Scores and usage are benchmark averages across the five standard thinking levels. Check tool access and availability. Runtime is outside this comparison.</p>
+</article>
+</section>
+<div id="taskGuide" class="console">
+<div class="guideHead"><label for="guideObjective">Describe a task</label><a href="#guide-efficiency">Token pathway</a><div class="priority"><select id="goal" aria-label="Minimize"><option value="cost">Lowest cost</option><option value="out">Fewest tokens</option></select></div></div>
+<article class="consoleBody">
+<div class="taskDeck">
+<form id="guideAssess" class="guideAssess">
+<textarea id="guideObjective" rows="2" maxlength="2000" placeholder="Example: Compare two contracts and flag conflicting deadlines"></textarea>
+<button id="clearDescription" type="button" hidden>Clear to choose manually</button>
+</form>
+<div class="guideLevels">
+<span id="guideComplexityLabel">Task complexity</span>
+<div class="seg" role="group" aria-labelledby="guideComplexityLabel">
+<button type="button" aria-label="Level 1, Simple">1 <span>Simple</span></button>
+<button type="button" aria-label="Level 2, Straightforward">2</button>
+<button type="button" aria-label="Level 3, Average">3 <span>Average</span></button>
+<button type="button" aria-label="Level 4, Demanding">4</button>
+<button type="button" aria-label="Level 5, Complex">5 <span>Complex</span></button>
+</div></div>
+<p id="guideEstimate" role="status"></p>
+<details id="guidePresets"><summary>Browse task examples</summary><label>Activity<select id="job"><option value="">General task</option></select></label></details>
+</div>
+<section class="consoleInstrument" aria-label="Capability and recommendation">
+<div class="consoleMeter"><div class="meterHeader"><h2>Capability by model</h2><span>AA score · Low to Max</span></div>
+<div class="meterScroll" role="region" aria-label="Model spectrum" tabindex="0"><div id="meterBanks" class="meterBanks"></div></div>
+<p id="meterLegend"></p></div>
+<div class="consoleReadout">
+<div class="targetModule"><label for="guideTarget">Minimum capability</label>
+<div class="targetDial" id="targetDial"><span class="dialFace"><output id="targetValue" for="guideTarget"></output><small>AA points</small></span></div>
+<input id="guideTarget" type="range" min="0" max="80" step="1" value="40" aria-describedby="targetHelp">
+<p id="targetHelp">Adjust the task minimum.</p></div>
+<section class="consoleRecommendation" aria-live="polite"><div class="headline"><div><div id="verb"></div><h1 id="answer"></h1></div><div class="numbers" id="numbers"></div></div><p id="benefit"></p><p id="why"></p></section>
+</div></section>
+<p class="consoleSource">Artificial Analysis benchmark · Estimates per attempt · <a href="#sources">Rates &amp; sources</a></p>
+<h2 id="curveTitle">Capability vs. Cost</h2>
+<div class="chartbar"><div class="legend"><span id="key">Capability score</span><span id="minLine"></span></div><button id="overlay" aria-pressed="false" aria-controls="explore graph">Show model lines</button></div>
+<div class="inspectBar" id="modelBar" hidden><label for="focusModel">Label thinking levels for</label><select aria-label="Inspect model" id="focusModel"></select></div><div id="plot"><svg id="graph" role="group" aria-label="Diminishing returns curve"></svg><div id="detail" hidden></div></div><p id="axis"></p><p id="shortKey" hidden>L · Low &nbsp; M · Medium &nbsp; H · High &nbsp; X · Extra high &nbsp; Mx · Max</p>
+<section id="explore" hidden><div class="row"><strong id="inspectTitle"></strong><button id="returnModel">Show recommendation</button></div>
+<div id="levelList"></div><p id="inspection" aria-live="polite"></p></section>
+<details><summary>How to read the chart</summary><p id="method"></p><p>The spectrum-colored curve connects settings that give the highest score so far as cost or token use rises. The teal dashed line marks the task minimum. The highlighted ring marks the first setting that meets it. Only the dots represent available choices.</p><p>In the simple view the settings are evenly spaced. Show model lines to plot each model from Low through Max. The horizontal axis then tracks output tokens on a linear scale or dollars on a logarithmic scale. A flat line means extra thinking used more resources without raising the benchmark score.</p><p>Output totals include thinking tokens. Select a model name to label its five thinking levels. A setting qualifies if its score reaches the estimated minimum. The recommendation minimizes your chosen resource across all models. Inspecting a point keeps the recommendation in place.</p><p id="check"></p></details>
+<section class="taskLadder" aria-labelledby="taskLadderTitle"><div class="consoleRankingHead"><h2 id="taskLadderTitle">Efficiency ladder</h2><button id="rankingMode" type="button" aria-pressed="false">Compare all settings</button></div><p id="taskLadderNote"></p><ol id="taskLadder"></ol></section>
+<details id="guideComparison"><summary>Compare with the recommendation</summary>
+<div class="row"><label>Alternative setting<select id="current"></select></label></div>
+<div id="comparisonResult" role="status"></div><p id="alt"></p><p id="step"></p>
+</details>
+<button id="openPlanner">Adjust task assumptions and budgets →</button></article>
+</div><footer>Task descriptions are assessed in this browser. Task minimums are estimates. Costs and output tokens are benchmark averages per attempt. Token counts use the December 14 snapshot. Your usage may vary.</footer>
+</div>
+</template>
+</section>
+<section id="matrix" hidden>
+<div class="summaryGrid">
+<section class="panel" id="currentSummary" aria-label="Selected setting"></section>
+<aside class="panel" id="advisor" aria-live="polite" aria-atomic="true"></aside>
+</div>
+<div class="summaryGrid chartRow">
+<article class="panel" id="byEffort"></article>
+<article class="panel" id="tokenMix"></article>
+</div>
+<div id="gridStart">
+
+<div class="matrixNav">
+<h2>Model matrix</h2><label for="quickTask">Task</label>
+<select id="quickTask" aria-label="Select a task above the matrix"></select>
+<a href="#tasks" class="describeLink">Describe a task</a><button id="jumpSummary">Dashboard ↑</button>
+</div>
+<div id="pinned" hidden></div>
+
+<article class="board panel">
+<div class="boardtop"><div class="key"><span class="currentKey">Selected</span><span><b class="bigKey">51.4</b> Score</span><span><b>$0.41</b> <span id="reading">Cost per task</span></span></div><button id="matrixChoice" type="button"></button><button id="levels" aria-expanded="false"></button></div>
+<button hidden id="undo"></button><div id="table"></div>
+<div class="legend"><div class="scale"><span id="lo">Lower cost</span><span class="ramp"></span><span id="hi">Higher cost</span></div><div class="marks"><span><i data-i="check"></i>Selected</span><span><i data-i="star"></i>Recommended</span><span><b class="demoDest">Use</b> Jump to setting</span></div></div>
+</article>
+</div>
+<div class="note"><i data-i="info"></i><span id="help"></span></div>
+<section id="target" class="panel">
+<div class="targetHead"><h2><i data-i="target"></i>Find a setting</h2><span>Start with a score or a budget.</span></div>
+<div class="choices"><div><div class="label"><label for="floor">Minimum score</label><output id="floorVal" for="floor"></output></div><input type="range" id="floor" step="0.1"><div id="minResult"></div></div>
+<div><div class="label"><label for="ceiling" id="limitLabel">Maximum cost per task</label><output id="ceilVal" for="ceiling"></output></div><input type="range" id="ceiling" step="1"><div id="maxResult"></div></div></div>
+</section>
+</section>
+<section id="tasks" hidden>
+<div class="taskTabs"><button data-pane="plan">Navigator</button><button data-pane="list">Library <span>40</span></button><button data-pane="study">Pilot results</button></div>
+<div id="plan">
+<article class="panel questions">
+<div class="askRow">
+<label>Choose a task<select id="whichTask"></select></label>
+<span>or</span>
+<form id="ask"><label for="request">Describe your work</label><div><input type="search" id="request" autocomplete="off" maxlength="1000" placeholder="Review a 40-page contract and draft a client letter"><button class="primary" type="submit">Find task</button></div></form>
+</div>
+<div class="tryRow"><span>Descriptions stay in this browser.</span><button id="tryLetter">Try a complex letter →</button></div><div id="suggestions" hidden></div>
+<div class="scopeRow">
+<label>Complexity<select id="complexity"><option>Simple</option><option>Moderate</option><option>Complex</option></select></label>
+<label>Consequences of error<select id="stakes"><option>Low</option><option>Significant</option><option>Critical</option></select></label>
+<label>Material to review<select id="volume"><option>Small</option><option>Typical</option><option>Extensive</option></select></label>
+<label>Optimize for<select id="objective"><option value="balance">Balanced</option><option value="cost">Lowest cost</option><option value="out">Fewest tokens</option></select></label>
+</div>
+</article>
+<div class="plannerLayout">
+<div class="panel chartPanel">
+<div class="taskTop"><h2 id="workName"></h2><span class="estimate" id="taskStatus"></span></div>
+<p id="workGoal"></p>
+<div class="rangeGroup">
+<div><label for="threshold">Capability target <output id="goal" for="threshold"></output></label><input id="threshold" type="range" min="1" max="85" step="1"></div>
+<div><label for="tolerance">Tolerance <output id="allowance" for="tolerance"></output></label><input id="tolerance" type="range" min="0" max="8" step="1"></div>
+</div>
+<div class="chartLabel"><span id="thresholdNote"></span><button id="resetTask">Reset assumptions</button></div>
+<div id="curve"></div><div id="chartRead" aria-live="polite"></div>
+<p id="curveText"></p>
+</div>
+<aside id="recommendation" class="panel" aria-live="polite"></aside>
+</div>
+<div id="tierList" class="panel"></div>
+<details class="panel settingPanel" id="adjust"><summary>Budgets, retries &amp; real task results</summary>
+<p>Set optional limits per satisfactory completion. Without your own data, the planner uses benchmark averages for one attempt and adds no retry penalty.</p>
+<div class="caps"><label>Cost limit ($)<input id="budget" type="number" min="0" max="100000" step="any" placeholder="No limit"></label><label>Output token limit<input id="tokenBudget" type="number" min="0" max="100000000" step="1" placeholder="No limit"></label><label class="checkLabel"><input type="checkbox" id="observed">Require recorded results</label></div>
+<h3>Calibrate a setting</h3><p id="trialHint"></p>
+<form id="trialForm"><div class="trialFields">
+<label>Model and effort<select id="trialSetting"></select></label><label>Attempts<input type="number" id="tried" min="1" max="100000" required value="10"></label><label>Accepted first try<input type="number" id="passed" min="0" max="10" required></label>
+<label>Avg. cost per attempt ($)<input id="trialCost" type="number" step="any" min="0.000001" max="100000" placeholder="Benchmark"></label><label>Avg. output tokens<input id="trialTokens" type="number" min="1" max="100000000" placeholder="Benchmark"></label><label>Correction per failure ($)<input id="correction" type="number" min="0" max="100000" step="any" placeholder="0"></label>
+</div><p id="trialMath" role="status"></p><button type="submit" class="primary">Apply results</button> <button type="button" class="secondary" id="forget" hidden>Clear this setting</button></form>
+<div id="trialRows"></div>
+</details>
+<details class="panel settingPanel" id="method"><summary>How we estimated this task</summary><div id="why"></div></details>
+<details class="panel settingPanel" id="allOptions"><summary>Compare all settings for this task</summary><div id="rankings"></div></details>
+</div>
+<div id="list" hidden><div class="libraryTools"><input type="search" placeholder="Search all 40 tasks" id="findLibrary" aria-label="Search the task library"><select id="category" aria-label="Filter by category"></select><select id="sortLibrary" aria-label="Sort task list"><option value="group">By category</option><option value="alpha">By name</option><option value="target">By target score</option><option value="cost">By recommended cost</option></select></div>
+<p id="listCount"></p><div class="panel" id="libraryTable"></div></div>
+<div id="study" hidden></div>
+</section>
+<section id="compare" hidden><div id="pair"></div><div id="verdict" class="panel" aria-live="polite"></div><article id="compareChart" class="panel"></article></section>
+<section id="sources" hidden>
+<article class="panel copy" id="feeds"><h2>Data connections</h2>
+<p>Rob Works includes benchmark snapshots. BenchLeader updates from its public API. Artificial Analysis uses a separate server connection when configured. This browser checks for fresh data after 12 hours and keeps the last successful results if a provider is unavailable.</p>
+<div class="feed"><h3>Artificial Analysis</h3><p id="aaStatus" role="status">Checking connection…</p>
+<a hidden id="aaOriginal" class="secondary" href="https://token-thermostat.dfpb-5269.chatgpt.site/#sources" target="_blank" rel="noopener noreferrer">Open ChatGPT data connections ↗</a>
+<button class="secondary" id="aaRefresh">Refresh scores and costs</button></div>
+<div class="feed"><h3>BenchLeader</h3><p id="blStatus" role="status">Checking connection…</p><button class="secondary" id="blRefresh">Refresh scores</button></div>
+</article>
+<article class="panel copy"><h2>Benchmark data</h2><p>We captured the <a target="_blank" rel="noopener" href="https://artificialanalysis.ai/">Artificial Analysis</a> figures on December 14, 2026. Select a model below to inspect its source. The Artificial Analysis API snapshot includes overall scores and per-task costs for all 28 settings. The API rounds some figures more than the model pages do. Subject scores, token counts and token rates stay at the December 14 snapshot.</p><div id="links"></div>
+<h3>Two score scales</h3><p>The <a target="_blank" rel="noopener" href="https://www.benchleader.com/mcp">BenchLeader API</a> supplies scores by model and effort. Its initial source date is December 15, one day ahead of the local capture date. It combines tests available at each effort level, so coverage can vary. We only compare scores within one index. Costs and output tokens always come from Artificial Analysis.</p><h3>What each cell means</h3><p>The larger number is the Artificial Analysis Intelligence Index or the selected alternative index, rounded to one decimal. Higher scores indicate stronger benchmark results. Small differences may reflect measurement noise. Scores are neither percentages nor predictions about a particular task.</p>
+<p>The smaller number is the average cost in US dollars or output tokens per Intelligence Index task. Output includes reasoning and answer tokens. The measured cost includes input and caching costs, too. A subject filter changes only the score. The resource estimates still cover the overall test.</p>
+<h3>How the recommendation works</h3><p>Click a score to inspect the tradeoff. Click the model and effort printed below it to select that destination. These controls change only the planner. Among visible settings that match or exceed your score, the advisor selects the one with the lowest cost or fewest output tokens. Ties favor the higher score. When your selection is already efficient, you can compare it with the least expensive stronger setting. The color scale runs from the lowest to highest resource use on a logarithmic scale.</p><p>The matrix starts with five common thinking levels. “More levels” adds measured non-reasoning and Persistent settings. A dash means there is no matching observation here. Check your model picker for access. Some products and plans offer different choices.</p></article>
+<article class="panel copy"><h2>Token rates</h2><p>Rates per million text tokens at standard speed. Higher effort can use more tokens at the same unit price. The API columns show short-context dollars. The credit columns apply to eligible credit-based use in ChatGPT Work and Codex.</p>
+<div class="scroll"><table id="rates"></table></div>
+<p>Included usage, tools, context length, speed and caching can change what you pay. Benchmark cost is separate from subscription usage. These figures exclude any plan allowance and do not measure your account.</p><p><a href="https://developers.openai.com/api/docs/pricing/" target="_blank" rel="noopener">OpenAI API pricing</a> · <a href="https://learn.chatgpt.com/docs/pricing?codex-pricing-plans=individual" target="_blank" rel="noopener">Work and Codex credits</a> · <a href="https://developers.openai.com/api/docs/guides/deployment-checklist" target="_blank" rel="noopener">API reasoning levels</a></p></article>
+</section>
+<footer><span>DFPB Share</span> <span id="dataStamp">Dec 14, 2026 snapshot</span> <a href="#sources">Data connections &amp; sources</a></footer>
+</main>
+</body></html>

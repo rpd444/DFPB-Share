@@ -1,0 +1,91 @@
+
+.matrixNav,.pinBar,.taskTabs,.taskTop,.actions,.pathHead,.chartLabel,.eyebrow,#ask>div,.libraryTools,.taskStats{display:flex;align-items:center;gap:12px}
+.matrixNav{margin:-6px 0 18px;flex-wrap:wrap;font-size:.88rem}
+.matrixNav label,.tiers b{display:flex;align-items:center;gap:9px;font-weight:600}
+.matrixNav label i,.eyebrow,.pass,.pinBar button:last-child,#resetTask,.taskScroll button{color:var(--mint)}
+.matrixNav select{height:38px;font-size:.87rem;max-width:100%}
+#pinned{padding:14px 18px;background:var(--accent);border-radius:13px;margin-bottom:18px}
+.pinBar{flex-wrap:wrap;font-size:.85rem}.pinBar button:last-child{margin-left:auto}
+.pinTag,.cell .pinTag{font-size:11px;height:17px;width:17px;display:grid;place-items:center;border-radius:50%;color:#112329;background:var(--green);opacity:1;font-weight:750}
+.cell .pinTag{position:absolute;left:5px;top:5px}.pinTag.pt1{background:#9ec7ff}.pinTag.pt2{background:#f7c77b}
+#pinned p{font-size:.8rem;color:var(--muted);margin-top:8px}
+.taskTabs{border-bottom:1px solid var(--border);gap:24px;margin-bottom:18px}
+.taskTabs button{padding:0 0 13px;font-size:.97rem;font-weight:560;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted)}
+.taskTabs span{background:var(--surface);border-radius:6px;font-size:.74rem;padding:1px 6px}
+.taskTabs [aria-pressed=true]{color:var(--mint);border-color:currentColor}
+#tasks .panel{padding:clamp(18px,1.65vw,26px);min-width:0}
+#tasks label,#tasks p,.askRow>span,#tasks small{color:var(--muted);font-size:.88rem;line-height:1.55}
+#tasks label{display:block;font-size:.81rem;font-weight:540;min-width:0}
+#tasks select,#tasks input:not([type=range],[type=checkbox]){display:block;width:100%;background-color:var(--bg);font-size:.91rem;color:var(--text);font-weight:480;margin-top:6px;min-width:0;height:43px}
+#tasks input:not([type=range],[type=checkbox]){border-radius:10px;border:1px solid var(--border);cursor:text;padding:0 12px}
+.askRow,.scopeRow,.plannerLayout,.rangeGroup,.tiers,.caps,.trialFields,.factors,.libHeader,.libRow,#answerGrid{display:grid;gap:16px;align-items:end}
+.askRow{grid-template-columns:minmax(0,1fr) auto minmax(0,2fr)}.askRow>span{padding-bottom:11px}
+#ask{min-width:0}#ask>div{gap:10px;align-items:end}#ask button{white-space:nowrap;min-height:43px}
+#suggestions,.match,#trialRows{font-size:.85rem}#suggestions{margin-top:16px}
+.match{background:var(--surface);padding:7px 10px;border-radius:8px;margin:8px 8px 0 0}
+.match[aria-pressed=true],.match:hover{color:var(--mint);background:var(--accent)}
+.scopeRow,.factors{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+.plannerLayout{grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);margin-block:18px;align-items:stretch;gap:18px}
+.taskTop,.chartLabel,.pathHead{justify-content:space-between;flex-wrap:wrap}
+#tasks h2{font-size:1.22rem;line-height:1.3;font-weight:635;letter-spacing:-.04em}
+.estimate{font-size:.755rem;background:var(--surface);color:var(--muted);border-radius:7px;padding:4px 9px;font-weight:550}
+#workGoal{margin-top:6px}
+.rangeGroup{grid-template-columns:1fr 1fr;margin:20px 0 8px;gap:30px}
+#tasks .rangeGroup label{font-size:.9rem;display:flex;justify-content:space-between;align-items:center;color:var(--text)}
+.rangeGroup output{color:var(--mint);font-size:1.15rem;font-weight:680;font-variant-numeric:tabular-nums}
+#tasks input[type=range]{margin:11px 0}
+.chartLabel,#chartRead,#tasks #curveText{font-size:.82rem;color:var(--muted)}
+#curve{margin:17px 0 7px;padding:6px 0;border-top:1px solid var(--border)}
+#curve>svg{display:block;width:100%;max-height:270px;font:14px Inter,system-ui}
+#curve g{cursor:pointer}#curve g:hover circle:last-child,#curve g:focus circle:last-child{fill:var(--mint);stroke:var(--text)}
+#chartRead{font-weight:580;color:var(--text);text-align:center;background:var(--surface);border-radius:8px;padding:8px}
+#tasks #curveText{margin-top:10px}.emptyChart{padding:50px 0;text-align:center}
+#tasks #recommendation{display:flex;flex-direction:column;align-items:start;gap:16px;background:linear-gradient(154deg,var(--accent),var(--panel) 52%);border-color:color-mix(in srgb,var(--mint) 32%,var(--border))}
+.eyebrow{font-size:.75rem;letter-spacing:.065em;text-transform:uppercase;font-weight:660;gap:7px}
+#tasks #recommendation h2{font-size:clamp(1.3rem,1.75vw,1.78rem);gap:12px;flex-wrap:wrap}
+#recommendation h2 .model{height:36px;width:36px}
+.taskStats{width:100%;justify-content:space-between;gap:6px;padding:17px 0;border-block:1px solid var(--border);flex-wrap:wrap}
+.taskStats strong,.taskStats span{display:block}.taskStats strong{font-weight:630;font-size:clamp(1.15rem,1.65vw,1.52rem);letter-spacing:-.04em}.taskStats span{font-size:.8rem;color:var(--muted)}
+#recommendation b{font-weight:610;font-size:.96rem}#recommendation b+p{margin-top:4px}
+.actions{margin-top:auto;flex-wrap:wrap}
+#tasks .secondary{margin:0;min-height:45px}
+.tiers,.trialFields,.caps{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin-top:16px}
+.tiers button,.noTier{border:1px solid var(--border);background:var(--bg);padding:16px;border-radius:12px;width:100%;height:100%;display:flex;flex-direction:column;align-items:start;justify-content:start;text-align:left;gap:6px}
+.tiers button:hover,.libRow:hover{background:var(--surface)}
+.tiers button>span,.noTier{font-size:.82rem;color:var(--muted)}
+.tiers>div:first-child button>span{color:var(--mint)}.tiers b{font-size:1rem}
+#tasks .tiers small,#tasks .libRow small{font-size:.79rem}
+.settingPanel{margin-top:14px}
+#tasks summary{cursor:pointer;font-weight:580}
+#tasks .settingPanel p,#tasks .settingPanel h3,#tasks .settingPanel form{margin:14px 0}
+#tasks .settingPanel h3{font-size:1.03rem;margin-top:22px}
+#tasks .checkLabel{display:flex;align-items:center;gap:6px;margin-top:20px}
+#tasks input[type=checkbox]{accent-color:var(--mint);height:17px;width:17px}
+.factors>span{padding:10px 12px;background:var(--surface);border-radius:8px;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:.84rem}
+.factors b{color:var(--mint)}
+.taskScroll{overflow:auto;margin-top:12px}
+.taskScroll table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:.89rem}
+.taskScroll td,.taskScroll th{border-bottom:1px solid var(--border);padding:11px 12px}
+.taskScroll th{color:var(--muted);font-size:.8rem;font-weight:530}
+#tasks .libraryTools>*{flex:1}#tasks .libraryTools input{flex:1.8}
+#listCount{margin:14px 0}
+#tasks #libraryTable{padding:0;overflow:hidden}
+.libHeader,.libRow{grid-template-columns:2fr .45fr repeat(3,1.03fr);padding:16px 20px;align-items:center;text-align:left;font-size:.88rem;width:100%}
+.libHeader{color:var(--muted);background:var(--surface);font-weight:550}
+.libRow{border-top:1px solid var(--border)}
+.libRow>span{display:grid;gap:3px}
+.libRow>span:first-child>span{font-size:.82rem;color:var(--muted)}
+.libRow>span:nth-child(3){color:var(--mint)}
+.libRow b{font-weight:600;font-size:1rem}
+.libRow .mob{display:none}
+#libraryTable p{padding:25px}
+#answerGrid{grid-template-columns:1fr 1fr;align-items:stretch}
+#answerGrid article{background:var(--bg);padding:16px;border-radius:12px;font-size:.9rem}
+#answerGrid article span{float:right;margin-left:8px;font-weight:550}
+.miss{color:#ffa473}.light .miss{color:#ac4509}
+@media(max-width:1100px){.product{display:none}.libHeader,.libRow{grid-template-columns:1.6fr .4fr repeat(3,1fr);gap:12px;padding:12px}.plannerLayout{grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}}
+@media(max-width:940px){.bar nav{gap:14px}.bar nav i{display:none}.plannerLayout{grid-template-columns:1fr}.askRow{grid-template-columns:1fr;gap:12px}.askRow>span{display:none}.scopeRow,.factors{grid-template-columns:1fr 1fr}.tiers,.trialFields,.caps{gap:10px}.tiers b{flex-wrap:wrap}.libHeader{display:none}.libRow{grid-template-columns:.45fr repeat(3,1fr);align-items:start;padding:18px}.libRow>span:first-child{grid-column:1/-1}.libRow .mob{display:block}}
+@media(max-width:700px){.bar nav{gap:0}.bar nav a{font-size:.84rem}.matrixNav{gap:8px;font-size:.8rem}.matrixNav select{order:3;width:100%}.describeLink{margin-left:auto}.tiers,.trialFields,.caps,#answerGrid{grid-template-columns:1fr}.taskTabs{gap:18px}.taskTabs button{font-size:.87rem}.libraryTools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.libraryTools input{grid-column:1/-1}.scopeRow,.rangeGroup,.factors{gap:12px}#tasks .rangeGroup label{font-size:.78rem;flex-wrap:wrap;gap:4px}.rangeGroup output{font-size:.96rem}#tasks .checkLabel{margin-top:6px}.libRow{grid-template-columns:1fr 1fr}.cell .pinTag{left:1px;top:1px;height:12px;width:12px;font-size:9px}#curve>svg{font-size:19px}#tasks .panel{padding:16px}#tasks .scopeRow select{font-size:.83rem;padding-left:8px;padding-right:22px;background-position:right 4px center}.scopeRow{align-items:end}.pathHead,.taskTop{gap:6px}.chartLabel{gap:4px}#tasks h2{font-size:1.12rem}.actions{gap:8px}.actions button{font-size:.83rem}#tasks .settingPanel p{font-size:.84rem}.matrixNav{margin-top:0}.pinBar{gap:10px}#tasks .factors span{padding:8px;font-size:.78rem}}
+@media(max-width:380px){.bar nav a{font-size:.77rem}.taskTabs{gap:10px}.taskTabs button{font-size:.81rem}#tasks .scopeRow{grid-template-columns:1fr}.actions button{padding:9px}.matrixNav label{gap:3px}}
+
+.tryRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:9px;gap:6px}.tryRow button{color:var(--mint)}

@@ -1,0 +1,519 @@
+:host {
+  --face: #eaecf0;
+  --well: #f6f7f9;
+  --edge: #fff;
+  --low: #25293238;
+  --gridline: #b7bec8;
+  --curve-start: #7843ac;
+  --curve-end: #007eae;
+  --spectrum: #252730;
+  font-family: Inter, system-ui, sans-serif;
+}
+:host(.dark) {
+  --paper: #23252a;
+  --ink: #e8ecf2;
+  --muted: #8a8f99;
+  --border: #343741;
+  --seg: #1c1e23;
+  --chosen: #30343c;
+  --weak: #252831;
+  --blue: #c4cbd7;
+  --stroke: #6e8bff;
+  --efficient: #6e8bff;
+  --green: #72d8ca;
+  --task: #72d8ca;
+  --m0: #ff9966;
+  --m1: #ff5c98;
+  --m2: #b45cff;
+  --m3: #6e8bff;
+  --m4: #36c5ff;
+  --face: #2a2d34;
+  --well: #16171b;
+  --edge: #ffffff12;
+  --low: #090a0db3;
+  --gridline: #484c56;
+  --curve-start: var(--m2);
+  --curve-end: var(--m4);
+  --spectrum: var(--well);
+}
+.console {
+  --signal: var(--m2);
+}
+.consoleBody {
+  padding: clamp(12px, 2.4vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: inset 0 1px var(--edge), 0 10px 25px #0b0c101f;
+}
+.guideHead > a,
+.consoleSource a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.guideHead > a:hover,
+.consoleSource a:hover {
+  text-decoration: underline;
+}
+.guideHead > a {
+  font-size: 14px;
+}
+.taskDeck {
+  padding: 2px 0 12px;
+}
+.console .guideAssess textarea,
+.console .guideLevels .seg {
+  background: var(--well);
+  border-color: transparent;
+  box-shadow: inset 0 2px 5px var(--low), 0 1px var(--edge);
+}
+.console .guideLevels .seg {
+  padding: 4px;
+}
+.console .seg button,
+.console .guideAssess button,
+.console #goal,
+.console #returnModel {
+  background: var(--face);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px var(--edge), 0 2px 3px var(--low);
+}
+.console .seg button[aria-pressed='true'],
+.console .seg button:active {
+  background: var(--well);
+  box-shadow: inset 0 2px 6px var(--low);
+}
+.console .seg button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--signal) 50%, var(--border));
+}
+.console :is(button, a, input, select, summary, textarea, .meterScroll):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.consoleInstrument {
+  border-radius: 13px;
+  background: var(--face);
+  box-shadow: inset 0 1px var(--edge), 0 3px 8px var(--low);
+}
+.consoleMeter {
+  padding: clamp(10px, 2vw, 18px);
+}
+.meterHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0 0 12px;
+}
+.meterHeader h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.meterHeader span,
+#meterLegend {
+  color: var(--muted);
+  font-size: 12px;
+}
+#meterLegend {
+  margin-bottom: 0;
+}
+.meterScroll {
+  overflow-x: auto;
+  scrollbar-color: var(--muted) var(--seg);
+}
+.meterBanks {
+  --plot-height: clamp(128px, 17vw, 188px);
+  --key-space: 44px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(138px, 1fr));
+  min-width: 690px;
+}
+.meterBanks::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--key-space);
+  border-radius: 7px;
+  background: var(--spectrum);
+  box-shadow: inset 0 4px 10px #050608c7, 0 1px var(--edge);
+}
+.meterBank {
+  min-width: 0;
+}
+.meterBank h3 {
+  margin: 0;
+  padding-block: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e8ecf2;
+  text-align: center;
+}
+.meterPlot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--plot-height) + var(--key-space));
+  padding-inline: 3px;
+}
+.meterReference {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 var(--key-space);
+  color: #e8ecf2;
+  pointer-events: none;
+}
+.meterReference::before,
+.meterReference span {
+  position: absolute;
+  top: var(--target-top);
+}
+.meterReference::before {
+  content: '';
+  inset-inline: 0;
+  border-top: 1px solid #e8ecf2b3;
+}
+.meterReference span {
+  left: 50%;
+  min-width: 25px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #23252af0;
+  box-shadow: inset 0 1px #ffffff2e, 0 2px 5px #0008;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  text-align: center;
+}
+.meterBar {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+.meterColumn {
+  position: absolute;
+  inset: 0 0 var(--key-space);
+}
+.meterColumn i {
+  position: absolute;
+  inset-inline: 2px;
+  bottom: 0;
+  height: var(--score);
+  background: linear-gradient(to bottom, var(--bank), color-mix(in srgb, var(--bank) 28%, var(--spectrum)));
+  box-shadow: inset 0 2px color-mix(in srgb, var(--bank) 62%, white);
+  mask-image: linear-gradient(to right, #000 0 30%, transparent 30% 35%, #000 35% 65%, transparent 65% 70%, #000 70%);
+}
+.meterBar small {
+  position: absolute;
+  inset: auto 2px 6px;
+  min-height: 29px;
+  display: grid;
+  place-content: center;
+  border-radius: 4px;
+  background: var(--face);
+  color: var(--muted);
+  box-shadow: inset 0 1px var(--edge), 0 2px 3px var(--low);
+  font-size: 10px;
+  font-weight: 650;
+}
+.meterBar:hover small {
+  color: var(--ink);
+}
+.meterBar:is([aria-pressed='true'], [data-recommended='true']) small {
+  color: var(--bank);
+  background: var(--well);
+  box-shadow: inset 0 2px 4px var(--low), inset 0 -2px var(--bank);
+}
+.meterBar[aria-pressed='true'] small {
+  text-shadow: 0 0 9px color-mix(in srgb, var(--bank) 45%, transparent);
+}
+.console .meterBar:focus-visible {
+  z-index: 2;
+  outline-offset: -2px;
+}
+.consoleReadout {
+  display: grid;
+  grid-template-columns: minmax(155px, 0.7fr) minmax(0, 2fr);
+  border-top: 1px solid var(--border);
+  box-shadow: inset 0 1px var(--edge);
+}
+.targetModule {
+  padding: 14px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.targetModule label {
+  color: var(--ink);
+  font-weight: 650;
+}
+.targetDial {
+  --dial-progress: 135deg;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 10px auto 5px;
+  background: conic-gradient(from 225deg, var(--signal) var(--dial-progress), var(--border) 0 270deg, var(--well) 0);
+  box-shadow: 0 4px 8px var(--low), inset 0 0 0 4px var(--well);
+}
+.dialFace {
+  display: grid;
+  place-content: center;
+  width: 82px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(at 32% 17%, var(--face), var(--well));
+  box-shadow: 0 2px 7px var(--low), inset 0 1px var(--edge);
+}
+.dialFace output {
+  font-size: 30px;
+  font-weight: 630;
+  line-height: 1;
+}
+.dialFace small,
+#targetHelp {
+  font-size: 12px;
+}
+#guideTarget {
+  width: min(100%, 150px);
+  accent-color: var(--signal);
+  height: 26px;
+}
+.consoleRecommendation {
+  padding: 15px clamp(12px, 2vw, 20px);
+  align-self: center;
+}
+.consoleRecommendation .headline {
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.consoleRecommendation .numbers:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.statReadout {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  min-width: 0;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--well);
+  box-shadow: inset 0 2px 6px var(--low), 0 1px var(--edge);
+}
+.statValue small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.statValue b {
+  color: var(--ink);
+  font-size: clamp(16px, 2.4vw, 23px);
+}
+.arcReadout {
+  place-items: center;
+  text-align: center;
+}
+.scoreArc {
+  grid-area: 1 / 1;
+  width: 70px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 225deg, var(--signal) var(--progress), var(--border) 0 270deg, transparent 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+}
+.arcReadout .statValue {
+  grid-area: 1 / 1;
+}
+.ledReadout {
+  grid-template-columns: 11px auto;
+}
+.ledStack {
+  height: 60px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.ledStack i {
+  flex: 1;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--signal) calc(min(1, var(--lit) * 3) * 100%), var(--border));
+}
+.consoleRecommendation #why {
+  margin-top: 12px;
+}
+.consoleSource {
+  font-size: 13px;
+  margin-block: 10px 16px;
+}
+.console details > summary::after {
+  content: '';
+  flex: 0 0 24px;
+  height: 20px;
+  border-radius: 5px;
+  background:
+    linear-gradient(45deg, transparent 46%, var(--muted) 48% 62%, transparent 64%) 7px 8px / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 46%, var(--muted) 48% 62%, transparent 64%) 12px 8px / 5px 5px no-repeat,
+    var(--well);
+  box-shadow: inset 0 2px 4px var(--low), 0 1px var(--edge);
+}
+.console details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.consoleRankingHead {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+}
+.console :is(#rankingMode, #overlay) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 11px 4px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--ink);
+  font: 550 13px/1.2 Inter, system-ui, sans-serif;
+  box-shadow: inset 0 2px 5px var(--low), 0 1px var(--edge);
+  cursor: pointer;
+  text-decoration: none;
+}
+.console :is(#rankingMode, #overlay)::before {
+  content: '';
+  box-sizing: border-box;
+  flex: 0 0 28px;
+  height: 18px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 8px 50%, var(--muted) 0 3px, transparent 4px), var(--face);
+  box-shadow: inset 0 1px var(--edge), 0 1px 2px var(--low);
+}
+.console :is(#rankingMode, #overlay)[aria-pressed='true']::before {
+  background: radial-gradient(circle at 20px 50%, var(--signal) 0 3px, transparent 4px), var(--face);
+  box-shadow: inset 0 1px var(--edge), 0 0 6px color-mix(in srgb, var(--signal) 40%, transparent);
+}
+.console .ladderChoice {
+  background: none;
+}
+.console .ladderScore {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  white-space: nowrap;
+}
+.ladderDelta {
+  font-size: 12px;
+  font-weight: 650;
+}
+.ladderDelta[data-direction='up'] {
+  color: #21734b;
+}
+.ladderDelta[data-direction='down'] {
+  color: #b33c48;
+}
+:host(.dark) .ladderDelta[data-direction='up'] {
+  color: #82d6a2;
+}
+:host(.dark) .ladderDelta[data-direction='down'] {
+  color: #ff919a;
+}
+.console .ladderPick {
+  padding-inline: 12px;
+}
+.console .ladderPick:hover {
+  background: var(--face);
+}
+.console .ladderChoice .ladderPick,
+.console .ladderPick[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--well);
+  box-shadow: inset 2px 0 var(--signal), inset 0 2px 6px var(--low), 0 1px var(--edge);
+}
+.console .ladderPick[aria-pressed='true'] .ladderStatus {
+  font-weight: 650;
+  color: var(--ink);
+}
+#curveTitle {
+  margin: 16px 0 8px;
+  font-size: 18px;
+}
+.console #plot {
+  margin-top: 8px;
+  background: var(--well);
+  box-shadow: inset 0 3px 10px var(--low), 0 1px var(--edge);
+  border-radius: 9px;
+}
+.console #plot text {
+  font-family: Inter, system-ui, sans-serif;
+}
+.console #plot text.strong {
+  fill: var(--ink);
+  stroke: var(--well);
+}
+.console #plot .hit[data-active='true'] .dot {
+  filter: drop-shadow(0 0 3px var(--point));
+}
+.console .legend {
+  color: var(--muted);
+}
+.console .legend span:first-child::before {
+  height: 2px;
+  border: 0;
+  background: linear-gradient(to right, var(--curve-start), var(--curve-end));
+}
+.console #detail {
+  color: var(--ink);
+  background: var(--face);
+  box-shadow: inset 0 1px var(--edge), 0 3px 12px var(--low);
+}
+@media (max-width: 550px) {
+  .console .ladderScore {
+    flex-direction: column;
+  }
+}
+@media (max-width: 640px) {
+  .consoleInstrument {
+    display: flex;
+    flex-direction: column;
+  }
+  .consoleReadout {
+    order: -1;
+    grid-template-columns: 1fr;
+    border-top: 0;
+  }
+  .targetModule {
+    order: 1;
+    border-right: 0;
+    border-block: 1px solid var(--border);
+  }
+  .guideHead > a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .consoleRecommendation .numbers:not([hidden]) {
+    gap: 5px;
+  }
+  .statReadout {
+    padding-inline: 4px;
+    gap: 4px;
+  }
+}
