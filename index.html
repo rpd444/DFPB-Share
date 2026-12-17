@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DFPB Share</title>
+  <style>
+    :root {
+      --bg: #0f171a;
+      --panel: #162227;
+      --border: rgba(255, 255, 255, 0.12);
+      --ink: #f3f6f7;
+      --muted: #9eb0b7;
+      --accent: #7fd4b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 3rem 1.5rem;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; font-weight: 700; }
+    .dek { margin: 0 0 2rem; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .card h2 { margin: 0; font-size: 1.12rem; }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .go { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">DFPB Law</p>
+    <h1>DFPB Share</h1>
+    <p class="dek">Publicly shareable tools and resources.</p>
+    <div class="grid">
+      <a class="card" href="/token-thermostat-claude/">
+        <div>
+          <p class="tag">Claude Code · 500+ activities</p>
+          <h2>Token Thermostat (Claude)</h2>
+          <p>Compare Claude model and effort settings to find the least costly option that meets your capability target.</p>
+        </div>
+        <span class="go">Open Claude thermostat &rarr;</span>
+      </a>
+      <a class="card" href="/token-thermostat-codex/">
+        <div>
+          <p class="tag">ChatGPT / Codex · 40 tasks</p>
+          <h2>Token Thermostat</h2>
+          <p>Find the model and thinking level that meet your quality target at the lowest cost.</p>
+        </div>
+        <span class="go">Open thermostat &rarr;</span>
+      </a>
+      <a class="card" href="/token-thermostat/">
+        <div>
+          <p class="tag">Artificial Analysis &amp; BenchLeader</p>
+          <h2>Token Thermostat (Classic)</h2>
+          <p>Original standalone benchmark comparison across models and effort levels.</p>
+        </div>
+        <span class="go">Open classic thermostat &rarr;</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
