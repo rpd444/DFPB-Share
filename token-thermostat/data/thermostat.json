@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "source": {
     "name": "Artificial Analysis",
     "url": "https://artificialanalysis.ai/",
-    "indexVersion": 5
+    "indexVersion": 5.1
   },
   "efforts": [
     "low",
@@ -21,24 +21,24 @@
       "outputPrice": 0.5,
       "efforts": {
         "high": {
-          "aa": 30,
-          "cost": 0.66
+          "aa": 26,
+          "cost": 0.84
         },
         "xhigh": {
-          "aa": 35,
-          "cost": 1.09
+          "aa": 31,
+          "cost": 1.33
         },
         "low": {
-          "aa": 19,
-          "cost": 0.12
+          "aa": 17,
+          "cost": 0.18
         },
         "max": {
-          "aa": 37,
-          "cost": 1.87
+          "aa": 34,
+          "cost": 2.28
         },
         "medium": {
-          "aa": 25,
-          "cost": 0.34
+          "aa": 22,
+          "cost": 0.46
         }
       }
     },
@@ -50,24 +50,24 @@
       "outputPrice": 10,
       "efforts": {
         "medium": {
-          "aa": 31,
-          "cost": 0.78
+          "aa": 28,
+          "cost": 0.94
         },
         "high": {
-          "aa": 41,
-          "cost": 1.64
+          "aa": 38,
+          "cost": 1.98
         },
         "xhigh": {
-          "aa": 50,
-          "cost": 4.09
+          "aa": 46,
+          "cost": 4.96
         },
         "max": {
-          "aa": 55,
-          "cost": 10.02
+          "aa": 52,
+          "cost": 12.25
         },
         "low": {
-          "aa": 26,
-          "cost": 0.51
+          "aa": 23,
+          "cost": 0.63
         }
       }
     },
@@ -79,24 +79,24 @@
       "outputPrice": 20,
       "efforts": {
         "max": {
-          "aa": 59,
-          "cost": 10.04
+          "aa": 55,
+          "cost": 12.22
         },
         "low": {
-          "aa": 35,
-          "cost": 0.98
+          "aa": 32,
+          "cost": 1.16
         },
         "xhigh": {
-          "aa": 58,
-          "cost": 6.05
+          "aa": 54,
+          "cost": 7.4
         },
         "medium": {
-          "aa": 48,
-          "cost": 2.45
+          "aa": 45,
+          "cost": 2.91
         },
         "high": {
-          "aa": 52,
-          "cost": 3.46
+          "aa": 48,
+          "cost": 4.17
         }
       }
     },
@@ -108,24 +108,24 @@
       "outputPrice": 40,
       "efforts": {
         "medium": {
-          "aa": 56,
-          "cost": 3.8
+          "aa": 54,
+          "cost": 4.61
         },
         "max": {
-          "aa": 65,
-          "cost": 26.54
+          "aa": 62,
+          "cost": 32.63
         },
         "xhigh": {
-          "aa": 62,
-          "cost": 14.83
+          "aa": 59,
+          "cost": 18.26
         },
         "low": {
-          "aa": 54,
-          "cost": 3.1
+          "aa": 51,
+          "cost": 3.74
         },
         "high": {
-          "aa": 62,
-          "cost": 9.08
+          "aa": 58,
+          "cost": 11
         }
       }
     }
