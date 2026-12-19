@@ -8,6 +8,7 @@
   <link rel="icon" href="/token-thermostat-claude/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/token-thermostat-claude/style.css">
   <link rel="stylesheet" href="/token-thermostat-claude/curve.css">
+  <link rel="stylesheet" href="/token-thermostat-claude/matrix.css">
   <script defer src="/token-thermostat-codex/catalog.js"></script>
   <script defer src="/token-thermostat-codex/engine.js"></script>
   <script defer src="/token-thermostat-codex/spectrum.js"></script>
@@ -20,7 +21,9 @@
         <img class="mark" src="/token-thermostat-claude/icon.svg" alt="" width="42" height="42">
         <h1>Token Thermostat (Claude)</h1>
       </div>
-      <nav aria-label="Related pages">
+      <nav aria-label="Thermostat views and related pages">
+        <a class="thermo-view" href="#guide" id="guideLink" aria-current="page">Guide</a>
+        <a class="thermo-view" href="#matrix" id="matrixLink">Matrix</a>
         <a class="faq-link" href="/token-thermostat-claude/faq.html">FAQ
           <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg>
         </a>
@@ -28,6 +31,7 @@
     </header>
 
     <main>
+      <div id="guideView">
       <div class="control-deck" id="taskControls">
         <fieldset class="difficulty-control">
           <legend>Task difficulty</legend>
@@ -167,6 +171,35 @@
         </div>
       </section>
       <section id="utility"></section>
+      </div>
+      <section class="claude-matrix" id="matrixView" aria-labelledby="matrixHeading" hidden>
+        <div class="matrix-heading">
+          <div>
+            <h2 id="matrixHeading">Model matrix</h2>
+            <p>Compare capability and resource use across model and effort settings.</p>
+          </div>
+          <div class="matrix-controls">
+            <label>Benchmark<select id="matrixMetric"><option value="score">Artificial Analysis</option><option value="bl">BenchLeader</option></select></label>
+            <label>Minimum points<input id="matrixTarget" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="No target"></label>
+            <div class="matrix-mode segmented" role="group" aria-label="Resource measure">
+              <button type="button" data-matrix-mode="cost" aria-pressed="true">Cost / task</button>
+              <button type="button" data-matrix-mode="tokens" aria-pressed="false">Measured tokens</button>
+            </div>
+          </div>
+        </div>
+        <div class="matrix-summary" aria-live="polite" id="matrixSummary"></div>
+        <div class="matrix-board">
+          <div class="matrix-scroll" role="region" tabindex="0" aria-label="Model matrix, scroll to compare all models">
+            <table id="matrixTable" aria-label="Claude model and thinking level matrix"></table>
+          </div>
+          <div class="matrix-legend">
+            <div class="matrix-ramp" id="matrixRamp"><span>Lower resource use</span><i aria-hidden="true"></i><span>Higher resource use</span></div>
+            <div class="matrix-key"><span><i class="matrix-key-recommended"></i> Recommended (cost)</span><span><i class="matrix-key-below"></i> Below target</span><span><i class="matrix-key-selected"></i> Selected</span></div>
+          </div>
+          <p class="matrix-note" id="matrixNote"></p>
+        </div>
+        <div class="matrix-source-line"><p id="matrixSource"></p><button id="matrixRefresh" type="button" class="text-button">Refresh data</button></div>
+      </section>
     </main>
     <dialog id="taskPicker" class="task-picker" aria-labelledby="taskPickerHeading" aria-describedby="libraryCoverage">
       <header class="picker-header">

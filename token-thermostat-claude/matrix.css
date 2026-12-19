@@ -1,0 +1,60 @@
+/* The matrix is an additional view of the Claude instrument, not a redesign of the guide. */
+.masthead nav .thermo-view { color: var(--muted); padding: 9px 2px; border-bottom: 2px solid transparent; font-weight: 600; }
+.masthead nav .thermo-view[aria-current="page"] { color: var(--cream); border-bottom-color: var(--heat); }
+.claude-matrix { padding-top: 25px; }
+.matrix-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.matrix-heading h2 { color: var(--cream); font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 750; letter-spacing: -.045em; }
+.matrix-heading p { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.matrix-controls { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+.matrix-controls label { display: grid; gap: 5px; color: var(--muted); font-size: .75rem; }
+.matrix-controls select, .matrix-controls input { border: 1px solid #59615c; background: var(--deep); border-radius: 7px; min-height: 39px; color: var(--text); padding: 6px 10px; box-shadow: inset 1px 2px 4px #0007; }
+.matrix-controls input { width: 110px; }
+.matrix-mode.segmented { display: flex; width: auto; min-height: 39px; padding: 3px; border: 1px solid #59615c; border-radius: 8px; background: var(--deep); }
+.matrix-mode button { color: var(--muted); border: 0; border-radius: 5px; padding: 6px 10px; background: transparent; font-size: .8rem; }
+.matrix-mode button[aria-pressed="true"] { background: linear-gradient(#cfe3d2,#adccbd); color: #172522; box-shadow: inset 0 1px #fff8,0 2px 3px #0008; }
+.matrix-summary { font-size: .85rem; color: var(--text); min-height: 24px; margin: 0 2px 10px; }
+.matrix-board { border: 1px solid #59615c; border-radius: 12px; padding: 16px; background: var(--surface); box-shadow: inset 0 1px #ffffff14,0 2px #111514,0 8px 20px #0003; }
+.matrix-scroll { overflow-x: auto; scrollbar-color: #727971 var(--deep); padding: 2px; }
+#matrixTable { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 7px; min-width: 555px; color: var(--text); }
+#matrixTable th, #matrixTable td { padding: 0; border: 0; text-align: center; vertical-align: middle; }
+#matrixTable thead th { font-size: .88rem; height: 44px; color: var(--cream); }
+#matrixTable thead th:first-child { width: 108px; text-align: left; }
+#matrixTable tbody th { font-size: .85rem; text-align: left; color: var(--muted); font-weight: 620; }
+#matrixTable th .matrix-model-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--identity); }
+.matrix-cell { position: relative; min-height: 94px; border-radius: 8px; border: 1px solid #ffffff14; background: var(--cell,#222a2a); box-shadow: inset 0 1px #ffffff24,0 3px 5px #15191688; overflow: hidden; display: grid; grid-template-rows: 1fr auto; }
+.matrix-cell[data-color="0"] { --cell: #265954; }
+.matrix-cell[data-color="1"] { --cell: #3d6357; }
+.matrix-cell[data-color="2"] { --cell: #706146; }
+.matrix-cell[data-color="3"] { --cell: #895432; }
+.matrix-cell[data-color="4"] { --cell: #793d32; }
+.matrix-cell[data-below="true"] { background: color-mix(in srgb,var(--cell,#222a2a) 43%,#252a28); }
+.matrix-cell[data-recommended="true"] { border: 2px solid var(--aqua); box-shadow: 0 0 0 1px #101716,inset 0 0 0 1px #82d4d14a; }
+.matrix-cell[data-selected="true"] { outline: 2px solid var(--cream); outline-offset: -3px; }
+.matrix-cell[data-missing="true"] { display: grid; place-items: center; color: var(--muted); font-size: .75rem; }
+.matrix-cell button { width: 100%; border: 0; color: inherit; background: none; position: relative; }
+.matrix-cell button:hover { background: #ffffff0b; }
+.matrix-cell button:focus-visible { outline-offset: -3px; }
+.matrix-select { min-height: 70px; display: grid; align-content: center; gap: 2px; justify-items: center; padding: 10px 2px; }
+.matrix-select strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.05; font-weight: 720; }
+.matrix-select small { white-space: nowrap; font-size: .78rem; color: #f4efdf; }
+.matrix-marker { position: absolute; top: 4px; right: 7px; font-size: .73rem; color: var(--cream); }
+.matrix-switch { border-top: 1px solid #ffffff20 !important; padding: 3px 2px; background: #131a1945 !important; color: var(--cream) !important; font-size: .68rem; line-height: 1.25; min-height: 25px; }
+.matrix-legend { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 10px 5px 0; font-size: .72rem; color: var(--muted); }
+.matrix-ramp, .matrix-key, .matrix-key span { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.matrix-ramp i { width: 112px; height: 9px; background: linear-gradient(90deg,#265954,#3d6357,#706146,#895432,#793d32); border-radius: 4px; }
+.matrix-key i { width: 12px; height: 12px; border: 2px solid var(--aqua); border-radius: 3px; }
+.matrix-key .matrix-key-below { background: #343c37; border-color: #59615c; }
+.matrix-key .matrix-key-selected { border-color: var(--cream); }
+.matrix-note, .matrix-source-line { color: var(--muted); font-size: .78rem; margin: 12px 5px 2px; }
+.matrix-source-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+@media(max-width: 625px) {
+  .masthead { flex-wrap: wrap; padding: 9px 0 10px; gap: 4px; }
+  .masthead nav { gap: 15px; margin-left: 43px; flex-wrap: wrap; }
+  .masthead nav .thermo-view { padding: 5px 1px; }
+  .matrix-board { padding: 8px; }
+  .claude-matrix { padding-top: 17px; }
+  .matrix-controls { gap: 8px; }
+  #matrixTable { border-spacing: 4px; }
+  #matrixTable thead th:first-child { width: 80px; }
+  .matrix-key { gap: 8px; }
+}

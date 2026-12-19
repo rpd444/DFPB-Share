@@ -1,6 +1,7 @@
 import { snapshot, loadBenchmarks } from './data.js';
 import { capabilityLadder, rank } from './rank.js';
 import { renderCurve } from './curve.js';
+import { buildMatrix } from './matrix.js';
 import { activities, levels, estimateTask, searchActivities, suggestTasks } from './estimate.js';
 
 const element = (id) => document.getElementById(id);
@@ -43,6 +44,7 @@ let suggestions = [];
 let highlightedSuggestion = -1;
 let selectedCategory = '';
 let compareAllSettings = false;
+let matrixMode = 'cost';
 
 const groupPriority = (group) => {
   if (/coding|software engineering|programming/i.test(group)) return 0;
@@ -307,6 +309,122 @@ element('claudeSpectrum').addEventListener('click', event => {
   if (button && !button.disabled) togglePin(button.dataset.meter);
 });
 
+const matrixTable = element('matrixTable');
+const matrixTarget = element('matrixTarget');
+const modelIdentity = ['#e2dac2', '#4fbbbc', '#f39120', '#ff7950'];
+
+function makeMatrixNode(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function syncMatrixPins() {
+  for (const btn of matrixTable.querySelectorAll('[data-matrix-id]')) {
+    const selected = pins.has(btn.dataset.matrixId);
+    btn.setAttribute('aria-pressed', String(selected));
+    btn.closest('.matrix-cell').dataset.selected = String(selected);
+    btn.querySelector('.matrix-marker').textContent = selected ? '✓' :
+      btn.closest('.matrix-cell').dataset.recommended === 'true' ? '★' : '';
+  }
+}
+
+function renderMatrix() {
+  const target = activeTarget();
+  const best = target === null ? null : rank(rows, target, metric).best;
+  const units = benchmarkNames[metric].units;
+  const data = buildMatrix(rows, metric, target, best?.id, usage, matrixMode);
+  element('matrixMetric').value = metric;
+  if (document.activeElement !== matrixTarget) matrixTarget.value = target ?? '';
+  for (const button of document.querySelectorAll('[data-matrix-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.matrixMode === matrixMode));
+  }
+  setText('matrixSummary', best ? 'Recommended · ' + setting(best) + ' · ' + digits.format(best[metric]) + ' ' + units + ' · ' + currency.format(best.cost) + ' / benchmark task' :
+    target === null ? 'No minimum selected · All measured configurations shown' : 'No setting qualifies at ' + digits.format(target) + ' ' + units);
+  const head = makeMatrixNode('thead');
+  const header = makeMatrixNode('tr');
+  const effortHead = makeMatrixNode('th', 'Effort'); effortHead.scope = 'col'; header.append(effortHead);
+  for (const [i, name] of data.models.entries()) {
+    const th = makeMatrixNode('th'); th.scope = 'col';
+    const dot = makeMatrixNode('i', undefined, 'matrix-model-dot');
+    dot.style.setProperty('--identity', modelIdentity[i % modelIdentity.length]);
+    dot.setAttribute('aria-hidden', 'true');
+    th.append(dot, name); header.append(th);
+  }
+  head.append(header);
+  const body = makeMatrixNode('tbody');
+  for (const group of data.cells) {
+    const tr = makeMatrixNode('tr');
+    const th = makeMatrixNode('th', group.label); th.scope = 'row'; tr.append(th);
+    for (const cell of group.cells) {
+      const td = makeMatrixNode('td');
+      const card = makeMatrixNode('div', undefined, 'matrix-cell');
+      td.append(card); tr.append(td);
+      if (cell.missing) {
+        card.dataset.missing = 'true';
+        card.textContent = 'Not available';
+        continue;
+      }
+      if (cell.color !== null) card.dataset.color = cell.color;
+      card.dataset.below = String(cell.below);
+      card.dataset.recommended = String(cell.recommended);
+      const btn = makeMatrixNode('button', undefined, 'matrix-select');
+      btn.type = 'button'; btn.dataset.matrixId = cell.id;
+      const resource = cell.value === null ? 'Not recorded' : matrixMode === 'cost' ? currency.format(cell.value) : digits.format(cell.value) + ' tokens';
+      btn.setAttribute('aria-label', setting(cell) + ', ' + digits.format(cell.points) + ' ' + units + ', ' + resource +
+        (cell.below ? ', below target' : cell.recommended ? ', recommended by cost' : '') + '. Select to compare.');
+      const marker = makeMatrixNode('span', '', 'matrix-marker'); marker.setAttribute('aria-hidden', 'true');
+      btn.append(marker, makeMatrixNode('strong', digits.format(cell.points)), makeMatrixNode('small', resource));
+      card.append(btn);
+      if (cell.alternative) {
+        const link = makeMatrixNode('button', 'Use ' + cell.alternative.name.split(' ')[0] + ' · ' + formatEffort(cell.alternative), 'matrix-switch');
+        link.type = 'button'; link.dataset.matrixSwitch = cell.alternative.id;
+        link.setAttribute('aria-label', 'Compare cheaper equal-or-higher capability: ' + setting(cell.alternative));
+        card.append(link);
+      }
+    }
+    body.append(tr);
+  }
+  matrixTable.replaceChildren(head, body);
+  setText('matrixNote', matrixMode === 'cost'
+    ? 'Larger numbers are ' + units + '; smaller numbers are Artificial Analysis USD per benchmark task. Colors represent relative cost on a logarithmic scale. “Use” identifies a lower-cost setting with equal or higher capability. Select a cell to compare.'
+    : 'Output tokens are your own measurements for this task, not estimates from the benchmark feed. Select a setting and enter the observed output tokens in the comparison panel. No value is invented for an unmeasured setting.');
+  element('matrixRamp').hidden = matrixMode === 'tokens' && ![...usage.values()].some(n => n > 0);
+  syncMatrixPins();
+}
+
+matrixTable.addEventListener('click', event => {
+  const btn = event.target.closest('button[data-matrix-id],button[data-matrix-switch]');
+  if (btn) togglePin(btn.dataset.matrixId || btn.dataset.matrixSwitch);
+});
+document.querySelectorAll('[data-matrix-mode]').forEach(btn => btn.addEventListener('click', () => {
+  matrixMode = btn.dataset.matrixMode;
+  renderMatrix();
+}));
+element('matrixMetric').addEventListener('change', event => {
+  const radio = [...document.querySelectorAll('input[name="metric"]')].find(input => input.value === event.target.value);
+  if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
+});
+matrixTarget.addEventListener('change', () => {
+  if (matrixTarget.validity.valid && !matrixTarget.validity.badInput) {
+    applyManual(matrixTarget.value === '' ? null : matrixTarget.valueAsNumber, false);
+  } else matrixTarget.value = activeTarget() ?? '';
+});
+element('matrixRefresh').addEventListener('click', () => { void reload('refresh'); });
+
+function syncView() {
+  const matrix = location.hash === '#matrix';
+  element('guideView').hidden = matrix;
+  element('matrixView').hidden = !matrix;
+  for (const [id, active] of [['guideLink', !matrix], ['matrixLink', matrix]]) {
+    if (active) element(id).setAttribute('aria-current', 'page');
+    else element(id).removeAttribute('aria-current');
+  }
+  if (matrix) renderMatrix();
+}
+window.addEventListener('hashchange', syncView);
+
 function drawComparison() {
   const { all, best, target, next } = comparison;
   for (const button of element('claudeSpectrum').querySelectorAll('[data-meter]')) {
@@ -318,6 +436,7 @@ function drawComparison() {
   for (const button of document.querySelectorAll('.utility-levels button')) {
     button.classList.toggle('pinned', pins.has(button.dataset.id));
   }
+  syncMatrixPins();
   panel.hidden = !pins.size;
   if (!pins.size) return;
   const base = best ?? all[0];
@@ -352,6 +471,7 @@ function drawComparison() {
       if (Number.isSafeInteger(input.valueAsNumber) && input.valueAsNumber > 0) usage.set(row.id, input.valueAsNumber);
       else usage.delete(row.id);
       showUsage();
+      if (matrixMode === 'tokens') renderMatrix();
     };
     if (pins.has(row.id)) {
       const remove = document.createElement('button');
@@ -371,7 +491,7 @@ function drawComparison() {
   }
   showUsage();
 }
-element('clearCompare').onclick = () => { pins.clear(); usage.clear(); drawComparison(); };
+element('clearCompare').onclick = () => { pins.clear(); usage.clear(); drawComparison(); renderMatrix(); };
 new ResizeObserver(() => {
   document.body.style.paddingBottom = panel.offsetHeight + 'px';
   document.documentElement.style.scrollPaddingBottom = panel.offsetHeight + 'px';
@@ -452,6 +572,7 @@ function render({ preserveEntry = false } = {}) {
   renderRecommendation(ladder, value, emptyMessage, emptyDetail);
   renderRanking(result, ladder, value, emptyDetail);
   renderSpectrum(value, result.best);
+  renderMatrix();
   renderCurve(utility, rows, value, metric, togglePin, pins);
 }
 
@@ -702,11 +823,13 @@ function updateSourceStatus() {
     item.append(dot, label + ' · ' + (state || 'Unavailable') + (Number.isNaN(date.valueOf()) ? '' : ' · ' + dateFormat.format(date)));
     status.append(item);
   }
+  setText('matrixSource', [...status.children].map(item => item.textContent).join('  ·  '));
 }
 
 async function reload(action) {
   const refresh = element('refresh');
   refresh.disabled = true;
+  element('matrixRefresh').disabled = true;
   setText('refreshLabel', action === 'refresh' ? 'Refreshing…' : 'Checking…');
   try {
     const loaded = await loadBenchmarks(action);
@@ -716,6 +839,7 @@ async function reload(action) {
     updateSourceStatus();
   } finally {
     refresh.disabled = false;
+    element('matrixRefresh').disabled = false;
     setText('refreshLabel', 'Refresh data');
   }
 }
@@ -808,5 +932,6 @@ targetInput.addEventListener('blur', () => {
 element('refresh').addEventListener('click', () => { void reload('refresh'); });
 buildDial();
 render();
+syncView();
 updateSourceStatus();
 void reload('check');
