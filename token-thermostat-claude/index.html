@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/token-thermostat-claude/curve.css">
   <script defer src="/token-thermostat-codex/catalog.js"></script>
   <script defer src="/token-thermostat-codex/engine.js"></script>
+  <script defer src="/token-thermostat-codex/spectrum.js"></script>
   <script type="module" src="/token-thermostat-claude/app.js"></script>
 </head>
 <body>
@@ -128,6 +129,17 @@
           <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M15.6 7.8a5.8 5.8 0 1 0-.3 5.1M15.6 3.8v4h-4"/></svg>
           <span id="refreshLabel">Refresh data</span>
         </button>
+      </section>
+
+      <section class="claude-spectrum" aria-labelledby="spectrumTitle">
+        <div class="spectrum-heading">
+          <h2 id="spectrumTitle">Capability by model</h2>
+          <span id="spectrumMetric"></span>
+        </div>
+        <div class="spectrum-scroll" role="region" tabindex="0" aria-label="Capability spectrum; scroll to compare all models">
+          <div id="claudeSpectrum" class="meterBanks"></div>
+        </div>
+        <p id="spectrumLegend" class="spectrum-legend"></p>
       </section>
 
       <section class="ranking" aria-labelledby="rankingHeading">

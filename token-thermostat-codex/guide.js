@@ -387,55 +387,14 @@
     put('targetHelp', target.disabled ? 'Target set by your task description.' : 'Adjust the task minimum.');
     $('targetDial').style.setProperty?.('--dial-progress', (min / 80) * 270 + 'deg');
     put('meterLegend', 'Reference line · ' + min + ' point minimum. Select a bar to compare settings.');
-    $('meterBanks').style.setProperty('--target-top', (1 - min / 80) * 100 + '%');
-    $('meterBanks').innerHTML = shortNames
-      .map((name, index) => {
-        const bars = choices
-          .filter((row) => row.i === index)
-          .map((row) => {
-            const recommended = row.id === best?.id;
-            const isSelected = row.id === selected;
-            const status = recommended ? ', recommended' : '';
-            return (
-              '<button type="button" class="meterBar" data-meter="' +
-              row.id +
-              '" aria-pressed="' +
-              isSelected +
-              '" data-recommended="' +
-              recommended +
-              '" aria-label="' +
-              row.name +
-              ', ' +
-              row.score +
-              ' points' +
-              status +
-              '" title="' +
-              row.name +
-              ' · ' +
-              row.score +
-              ' points' +
-              status +
-              '"><span class="meterColumn" aria-hidden="true" style="--score:' +
-              (row.score / 80) * 100 +
-              '%"><i></i></span><small>' +
-              { low: 'L', medium: 'M', high: 'H', xhigh: 'XH', max: 'Max' }[row.e] +
-              '</small></button>'
-            );
-          })
-          .join('');
-        return (
-          '<section class="meterBank" style="--bank:var(--m' +
-          index +
-          ')"><h3>' +
-          name +
-          '</h3><div class="meterPlot"><div class="meterReference" aria-hidden="true"><span>' +
-          min +
-          '</span></div>' +
-          bars +
-          '</div></section>'
-        );
-      })
-      .join('');
+    globalThis.ThermostatSpectrum.render($('meterBanks'), {
+      groups: shortNames.map((name, index) => ({
+        name, rows: choices.filter(row => row.i === index).map(row => ({
+          id: row.id, effort: row.e, score: row.score,
+        })),
+      })),
+      target: min, max: 80, bestId: best?.id, selectedIds: selected ? [selected] : [],
+    });
   }
 
   $('meterBanks').onclick = (event) => {

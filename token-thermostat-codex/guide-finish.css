@@ -1,0 +1,104 @@
+/* Layout shared in spirit with the Claude instrument; this finish is ChatGPT-only. */
+.guideBody { max-width: 1160px; margin: 21px auto 0; }
+.guideHead { margin: 0 3px 12px; gap: 14px; flex-wrap: wrap; }
+.guideHead h1 { font-size: clamp(19px,2.15vw,26px); font-weight: 650; margin: 0; letter-spacing: -.045em; }
+.guideHeadActions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.guideHeadActions a { color:var(--blue); font-size:.82rem; text-decoration:none; }
+.guideHeadActions a:hover { text-decoration:underline; }
+.guideHeadActions select { border-radius:9px; padding:0 10px; min-height:40px; }
+.consoleBody { padding:clamp(12px,2.2vw,24px); }
+.taskDeck { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:12px 24px; align-items:start; padding:0 0 12px; }
+.guideLevels { display:block; margin:0; min-width:0; }
+.guideLevels > span,.guideTaskInput > label { display:block; color:var(--muted); font-size:.83rem; font-weight:600; margin:0 0 7px 2px; }
+.guideLevels .seg { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.guideLevels .seg button { display:flex; flex-direction:column; min-width:0; min-height:54px; gap:3px; font-size:16px; padding:5px 2px; line-height:1.12; }
+.guideLevels .seg button span { font-size:clamp(8px,.9vw,11px); font-weight:500; white-space:normal; overflow-wrap:anywhere; }
+.guideTaskInput { min-width:0; }
+.guideAssess textarea { min-height:62px; padding:9px 12px; line-height:1.4; font-size:.92rem; }
+#guideEstimate { margin:6px 2px 0; font-size:.79rem; line-height:1.4; }
+#guidePresets { margin:3px 0 0; }
+#guidePresets summary { min-height:30px; }
+#guidePresets select { max-width:100%; width:100%; }
+.consoleInstrument { display:flex; flex-direction:column; background:none; box-shadow:none; gap:14px; }
+.consoleReadout { order:0; display:grid; grid-template-columns:minmax(220px,.75fr) minmax(0,1.5fr); border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--face); box-shadow:inset 0 1px var(--edge),0 4px 10px var(--low); }
+.targetModule { order:0; min-width:0; padding:15px clamp(12px,2vw,25px); border-block:0; border-right:1px solid var(--border); }
+.targetDial { width:clamp(136px,15vw,162px); margin:10px auto 6px; }
+.dialFace { width:78%; }
+.dialFace output { font-size:clamp(37px,4.7vw,56px); font-weight:650; letter-spacing:-.065em; }
+.dialFace small { margin-top:3px; font-size:12px; }
+#guideTarget { width:min(100%,200px); }
+.consoleRecommendation { min-width:0; padding:16px clamp(16px,3vw,34px); }
+.consoleRecommendation #answer { font-size:clamp(24px,3.6vw,39px); letter-spacing:-.06em; line-height:1.15; margin:8px 0 13px; font-weight:650; overflow-wrap:anywhere; }
+.consoleRecommendation #verb { font-size:.81rem; font-weight:650; }
+.consoleRecommendation .numbers:not([hidden]) { gap:9px; margin-top:8px; }
+.consoleRecommendation #why { border-top:1px solid var(--border); padding-top:12px; margin:12px 0 0; font-size:.88rem; }
+.consoleMeter { min-width:0; padding:16px 18px 12px; border:1px solid var(--border); border-radius:15px; background:var(--face); }
+.consoleMeter .meterHeader h2 { margin:0; font-size:17px; font-weight:640; }
+.meterBanks { --plot-height:clamp(110px,12vw,140px); }
+#meterLegend { margin:7px 0 0; }
+.consoleSource { margin:9px 1px 18px; }
+.taskLadder { margin-top:8px; padding:12px 0 8px; }
+#curveTitle { margin-top:22px; }
+:host(.dark) {
+  --paper:#292d32; --ink:#eef5f6; --muted:#b2bfc6; --border:#3b4249;
+  --seg:#20252a; --chosen:#333b42; --weak:#24434b; --blue:#71ddea;
+  --stroke:#60d4e5; --efficient:#69d9c8; --green:#72dfca; --task:#72dfca;
+  --m0:#9b8acd; --m1:#457b9d; --m2:#a8dadc; --m3:#f1faee; --m4:#ee6c4d;
+  --face:#2d3237; --well:#202428; --edge:#ffffff12; --low:#121519a6;
+  --gridline:#49545b; --spectrum:#1c2024; --curve-start:#98c1d9; --curve-end:#e0fbfc;
+  --raised:linear-gradient(145deg,#343a40,#292e33 76%);
+  --recess:inset 4px 4px 8px #14171bc0,inset -3px -3px 7px #43494e55;
+  --lift:4px 6px 12px #15181c9c,-3px -3px 9px #41474c52;
+  --highlight:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #00000033;
+  --cyan:#60daeb;
+}
+:host(.dark) .consoleBody, :host(.dark) .efficiencyCard { background:var(--raised); border:1px solid #3c4349; box-shadow:var(--highlight),var(--lift); }
+:host(.dark) .console .guideLevels .seg, :host(.dark) .console .guideAssess textarea { box-shadow:var(--recess); border:1px solid #22272b; border-radius:11px; }
+:host(.dark) .console :where(.seg button,#goal,#returnModel,.guideAssess button) { background:var(--raised); color:var(--ink); box-shadow:var(--highlight),2px 3px 6px #14171b85; border:1px solid #3c454b; border-radius:8px; }
+:host(.dark) .console .seg button[aria-pressed='true'] { color:#8ef1f6; background:#253c42; border-color:#509ba5; box-shadow:var(--recess),inset 0 -2px var(--cyan); }
+:host(.dark) .consoleReadout { background:var(--raised); border-color:#3d454b; box-shadow:var(--highlight),var(--lift); }
+:host(.dark) .targetModule { background:radial-gradient(ellipse at 50% 45%,#30383d 0%,#2b3034 70%); }
+:host(.dark) .targetDial { background:conic-gradient(from 225deg,#258bbf 0deg,#5cdeed var(--dial-progress),#182024 0 270deg,transparent 0), var(--well); box-shadow:var(--recess),0 4px 15px #111a,0 0 0 5px #252a30; position:relative; }
+:host(.dark) .targetDial::after { content:''; position:absolute; inset:4px; border-radius:50%; border:1px solid #ffffff12; pointer-events:none; }
+:host(.dark) .dialFace { background:radial-gradient(at 39% 25%,#353b40,#262b30 73%); box-shadow:inset 0 1px 1px #ffffff20,0 2px 10px #11191cf0; border:1px solid #303a40; }
+:host(.dark) .dialFace output { color:#f3fbfc; text-shadow:0 1px 2px #1119; }
+:host(.dark) .dialFace small { color:#93d8e1; }
+:host(.dark) #guideTarget { accent-color:var(--cyan); }
+:host(.dark) #guideTarget:not(:disabled) { cursor:pointer; }
+:host(.dark) .consoleRecommendation #verb { color:#72e1dd; }
+:host(.dark) .statReadout { border:1px solid #242a2f; background:#23282d; border-radius:10px; box-shadow:var(--recess); }
+:host(.dark) .consoleMeter { background:#282d32; box-shadow:var(--highlight),3px 4px 9px #1117; border-color:#3c464c; }
+:host(.dark) .meterBanks::before { background:var(--spectrum); border-radius:10px; box-shadow:var(--recess); }
+:host(.dark) .meterBank h3 { color:#e1ebef; font-size:12px; }
+:host(.dark) .meterColumn i { inset-inline:3px; border-radius:4px 4px 1px 1px; mask-image:none; background:linear-gradient(90deg,color-mix(in srgb,var(--bank) 48%,#252c31),var(--bank) 56%,color-mix(in srgb,var(--bank) 82%,#e0fbff)); box-shadow:inset 0 1px #e0fbff65,1px 0 3px #0007; }
+:host(.dark) .meterBar[data-qualification='below'] .meterColumn { opacity:.44; }
+:host(.dark) .meterBar[data-recommended='true'] .meterColumn i { outline:1px solid #e2fcff; outline-offset:-1px; box-shadow:0 0 6px color-mix(in srgb,var(--bank) 50%,transparent); }
+:host(.dark) .meterReference::before { border-top:1px dashed #79eaf0; }
+:host(.dark) .meterReference span { color:#baf6fc; background:#243b42; border:1px solid #4a929c; box-shadow:0 1px 4px #1119; }
+:host(.dark) .meterBar small { background:var(--raised); box-shadow:var(--highlight),1px 2px 5px #15191c9f; }
+:host(.dark) .meterBar:is([aria-pressed='true'],[data-recommended='true']) small { background:#233239; box-shadow:var(--recess),inset 0 -2px var(--bank); color:color-mix(in srgb,var(--bank) 65%,#fff); }
+:host(.dark) #graph .modelName[data-model="1"] text { fill:#98c1d9; }
+:host(.dark) .console #plot { border-radius:12px; border:1px solid #272e33; box-shadow:var(--recess); }
+:host(.dark) .console :is(#rankingMode,#overlay) { box-shadow:var(--recess); border:1px solid #2d353a; }
+:host(.dark) .console :is(#rankingMode,#overlay)[aria-pressed='true']::before { background:radial-gradient(circle at 20px 50%,#83f2f8 0 3px,transparent 4px),#29434b; box-shadow:inset 0 1px #fff2; }
+:host(.dark) .console :is(.ladderPick[aria-pressed='true'],.ladderChoice .ladderPick) { background:#222b30; box-shadow:var(--recess),inset 2px 0 var(--cyan); }
+:host(.dark) .console :is(button,a,input,select,summary,textarea,.meterScroll):focus-visible { outline:2px solid #94edf3; outline-offset:3px; }
+@media (max-width:760px) {
+ .guideBody { margin-top:16px; }
+ .taskDeck { grid-template-columns:1fr; gap:12px; }
+ .consoleReadout { grid-template-columns:minmax(165px,.85fr) minmax(0,1.5fr); }
+ .targetDial { width:140px; }
+ .consoleRecommendation { padding:18px 14px; }
+ .guideLevels .seg button span { font-size:11px; }
+}
+@media (max-width:540px) {
+ .guideHead { align-items:start; gap:8px; }
+ .guideHeadActions { width:100%; justify-content:space-between; }
+ .consoleReadout { grid-template-columns:1fr; }
+ .targetModule { border-right:0; border-bottom:1px solid var(--border); }
+ .consoleRecommendation { padding:17px 13px; }
+ .consoleMeter { padding:12px 8px 10px; }
+ .guideLevels .seg button span { font-size:9px; }
+ .guideAssess { flex-direction:row; }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }

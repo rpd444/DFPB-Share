@@ -1,0 +1,40 @@
+/* Midnight instrument finish, scoped to ChatGPT. Existing light theme and data colors remain available. */
+:root:not(.light) {
+  --bg:#23262a; --panel:#292d32; --surface:#30353b; --border:#383f45;
+  --text:#edf4f5; --muted:#b2bec5; --sub:#a9b5bd; --mint:#67e1d1;
+  --turquoise:#57d6e4; --green:#65e2c1; --accent:#24494b; --axis:#52606a; --violet:#9b8acd;
+  --finish-raised:linear-gradient(145deg,#32373c,#272b30 72%);
+  --finish-well:#1e2226;
+  --finish-edge:inset 0 1px 0 #ffffff0b, inset 0 -1px 0 #00000030;
+  --finish-shadow:5px 6px 13px #14171b75,-4px -4px 10px #42484d50;
+  --finish-inset:inset 4px 4px 8px #14171bc0,inset -3px -3px 7px #43494e55;
+}
+:root:not(.light) body { background: radial-gradient(ellipse at 48% 0%,#31373c 0%,var(--bg) 42rem); }
+:root:not(.light) header .bar { background: var(--finish-raised); border:1px solid #3b4248; border-radius:14px; box-shadow:var(--finish-edge),var(--finish-shadow); }
+:root:not(.light) .bar nav a[aria-current] { color:#81e9ee; border-color:#58d6e3; }
+:root:not(.light) #theme { border:1px solid #40484f; border-radius:50%; height:36px; width:36px; padding:0; background:var(--finish-raised); box-shadow:var(--finish-shadow); }
+:root:not(.light) :is(.panel,.intro,.libraryTools,.taskTabs) { background-color:var(--panel); border:1px solid #3a4146; border-radius:14px; box-shadow:var(--finish-edge), 3px 5px 10px #1316196b; }
+:root:not(.light) :is(select,#tasks select,#tasks input:not([type=range],[type=checkbox]),.inputs select,.selector select,.toggle) { background-color:var(--finish-well); border:1px solid #2c3238; border-radius:8px; box-shadow:var(--finish-inset); }
+:root:not(.light) :is(.primary,.secondary,.toggle button,.taskTabs button) { border-radius:8px; }
+:root:not(.light) :is(.primary,.toggle button[aria-pressed=true],.taskTabs button[aria-pressed=true]) { color:#092f37; background:linear-gradient(120deg,#34adcb,#5bdce5 90%); box-shadow:inset 0 1px 1px #d5ffff60,0 3px 7px #10171c88; font-weight:650; }
+:root:not(.light) .secondary { background:var(--finish-raised); border:1px solid #414a51; box-shadow:var(--finish-edge), 2px 3px 5px #151a1e80; color:var(--text); }
+:root:not(.light) .heat .box { border-radius:7px; box-shadow:inset 0 1px 0 #ffffff14,0 2px 5px #1115; }
+:root:not(.light) .heat .box:is(.best,.selected) { box-shadow:inset 0 0 0 1.5px var(--edge),0 2px 5px #1116; }
+:root:not(.light) :is(.heat .ramp,.demoDest) { border-radius:5px; }
+:root:not(.light) :is(input,button,select,a):focus-visible { outline:2px solid #80e9f2; outline-offset:3px; }
+@media (max-width:600px) { :root:not(.light) header .bar { border-radius:11px; } }
+body[data-view=guide] .bar { max-width:1160px; }
+
+/* Distinct model identity colors; resource heatmaps keep semantic warning colors. */
+:root:not(.light) :is(.m0,.heat .m0) { color:#9b8acd; }
+:root:not(.light) :is(.m1,.heat .m1) { color:#457b9d; }
+:root:not(.light) :is(.m2,.heat .m2) { color:#a8dadc; }
+:root:not(.light) :is(.m3,.heat .m3) { color:#f1faee; }
+:root:not(.light) :is(.m4,.heat .m4) { color:#ee6c4d; }
+:root:not(.light) #gridStart {
+  --level0:#205b40; --level1:#24624d; --level2:#28685b;
+  --level3:#2a6a65; --level4:#2b6670; --level5:#2c627b;
+  --level6:#305c83; --level7:#32648e; --level8:#346f99;
+  --matrix-selected:#286f82;
+}
+:root:not(.light) #gridStart .pinTag.pt2 { background:#70d9bc; }

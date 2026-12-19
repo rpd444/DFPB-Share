@@ -129,8 +129,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(5, minmax(138px, 1fr));
-  min-width: 690px;
+  grid-template-columns: repeat(var(--bank-count, 5), minmax(138px, 1fr));
+  min-width: calc(var(--bank-count, 5) * 138px);
 }
 .meterBanks::before {
   content: '';

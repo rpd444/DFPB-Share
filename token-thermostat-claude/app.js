@@ -286,8 +286,32 @@ function updateComparison(all, best, target, next) {
   drawComparison();
 }
 
+function renderSpectrum(target, best) {
+  const groups = [...new Set(rows.map(row => row.name))].map(name => ({
+    name, rows: rows.filter(row => row.name === name).map(row => ({
+      id: row.id, effort: row.effort, score: row[metric],
+      selectable: Number.isFinite(row.cost) && row.cost > 0,
+    })),
+  }));
+  const units = benchmarkNames[metric].units;
+  globalThis.ThermostatSpectrum.render(element('claudeSpectrum'), {
+    groups, target, max: 100, bestId: target === null ? null : best?.id,
+    selectedIds: pins, units,
+  });
+  setText('spectrumMetric', benchmarkNames[metric].title + ' · Low to Max');
+  setText('spectrumLegend', (target === null ? 'No target set.' : 'Reference line · ' + digits.format(target) + ' ' + units + ' minimum.') + ' Select a bar to compare settings.');
+}
+
+element('claudeSpectrum').addEventListener('click', event => {
+  const button = event.target.closest('button[data-meter]');
+  if (button && !button.disabled) togglePin(button.dataset.meter);
+});
+
 function drawComparison() {
   const { all, best, target, next } = comparison;
+  for (const button of element('claudeSpectrum').querySelectorAll('[data-meter]')) {
+    button.setAttribute('aria-pressed', String(pins.has(button.dataset.meter)));
+  }
   for (const row of document.querySelectorAll('[data-pick]')) {
     row.querySelector('input').checked = pins.has(row.dataset.pick);
   }
@@ -427,6 +451,7 @@ function render({ preserveEntry = false } = {}) {
   updateDial(value, preserveEntry);
   renderRecommendation(ladder, value, emptyMessage, emptyDetail);
   renderRanking(result, ladder, value, emptyDetail);
+  renderSpectrum(value, result.best);
   renderCurve(utility, rows, value, metric, togglePin, pins);
 }
 
