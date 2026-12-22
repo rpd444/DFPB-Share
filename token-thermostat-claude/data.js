@@ -1,38 +1,38 @@
-// Captured December 15, 2026 from the Artificial Analysis Intelligence Index
-// v5 API (overall score and USD per benchmark task) and the BenchLeader v1.8
-// Anthropic configurations feed (index by exact model and effort).
-const snapshotDate = '2026-12-15';
+// Captured December 22, 2026 (UTC) from Artificial Analysis Intelligence Index
+// v5.1 free API (score, USD per benchmark task, exact model UUID) and
+// BenchLeader v1.9 public per-effort model tables (https://www.benchleader.com).
+export const snapshotDate = '2026-12-22';
 
 export const snapshot = Object.freeze([
-  { id: 'claude-haiku-5-5@low', name: 'Haiku 5.5', effort: 'low', score: 19, cost: 0.12, bl: 54.1 },
-  { id: 'claude-haiku-5-5@medium', name: 'Haiku 5.5', effort: 'medium', score: 25, cost: 0.34, bl: 57.3 },
-  { id: 'claude-haiku-5-5@high', name: 'Haiku 5.5', effort: 'high', score: 30, cost: 0.66, bl: 61.4 },
-  { id: 'claude-haiku-5-5@xhigh', name: 'Haiku 5.5', effort: 'xhigh', score: 35, cost: 1.09, bl: 64.7 },
-  { id: 'claude-haiku-5-5@max', name: 'Haiku 5.5', effort: 'max', score: 37, cost: 1.87, bl: 65.6 },
-  { id: 'claude-sonnet-5-5@low', name: 'Sonnet 5.5', effort: 'low', score: 26, cost: 0.51, bl: 58.4 },
-  { id: 'claude-sonnet-5-5@medium', name: 'Sonnet 5.5', effort: 'medium', score: 31, cost: 0.78, bl: 58.8 },
-  { id: 'claude-sonnet-5-5@high', name: 'Sonnet 5.5', effort: 'high', score: 41, cost: 1.64, bl: 68.7 },
-  { id: 'claude-sonnet-5-5@xhigh', name: 'Sonnet 5.5', effort: 'xhigh', score: 50, cost: 4.09, bl: 67.9 },
-  { id: 'claude-sonnet-5-5@max', name: 'Sonnet 5.5', effort: 'max', score: 55, cost: 10.02, bl: 75.1 },
-  { id: 'claude-opus-5-5@low', name: 'Opus 5.5', effort: 'low', score: 35, cost: 0.98, bl: 67.9 },
-  { id: 'claude-opus-5-5@medium', name: 'Opus 5.5', effort: 'medium', score: 48, cost: 2.45, bl: 71.1 },
-  { id: 'claude-opus-5-5@high', name: 'Opus 5.5', effort: 'high', score: 52, cost: 3.46, bl: 72.8 },
-  { id: 'claude-opus-5-5@xhigh', name: 'Opus 5.5', effort: 'xhigh', score: 58, cost: 6.05, bl: 76.4 },
-  { id: 'claude-opus-5-5@max', name: 'Opus 5.5', effort: 'max', score: 59, cost: 10.04, bl: 78.8 },
-  { id: 'claude-fable-5-2@low', name: 'Fable 5.2', effort: 'low', score: 54, cost: 3.1, bl: 77.2 },
-  { id: 'claude-fable-5-2@medium', name: 'Fable 5.2', effort: 'medium', score: 56, cost: 3.8, bl: 80.5 },
-  { id: 'claude-fable-5-2@high', name: 'Fable 5.2', effort: 'high', score: 62, cost: 9.08, bl: 78.3 },
-  { id: 'claude-fable-5-2@xhigh', name: 'Fable 5.2', effort: 'xhigh', score: 62, cost: 14.83, bl: 83.6 },
-  { id: 'claude-fable-5-2@max', name: 'Fable 5.2', effort: 'max', score: 65, cost: 26.54, bl: 78.3 },
+  { id: 'claude-haiku-5-5@low', name: 'Haiku 5.5', effort: 'low', score: 17, cost: 0.18, bl: 52.6 },
+  { id: 'claude-haiku-5-5@medium', name: 'Haiku 5.5', effort: 'medium', score: 22, cost: 0.46, bl: 55 },
+  { id: 'claude-haiku-5-5@high', name: 'Haiku 5.5', effort: 'high', score: 26, cost: 0.84, bl: 59.7 },
+  { id: 'claude-haiku-5-5@xhigh', name: 'Haiku 5.5', effort: 'xhigh', score: 31, cost: 1.33, bl: 61.7 },
+  { id: 'claude-haiku-5-5@max', name: 'Haiku 5.5', effort: 'max', score: 34, cost: 2.28, bl: 63 },
+  { id: 'claude-sonnet-5-6@low', name: 'Sonnet 5.6', effort: 'low', score: 46, cost: 0.56, bl: 76.5 },
+  { id: 'claude-sonnet-5-6@medium', name: 'Sonnet 5.6', effort: 'medium', score: 49, cost: 0.74, bl: 79.5 },
+  { id: 'claude-sonnet-5-6@high', name: 'Sonnet 5.6', effort: 'high', score: 54, cost: 1.42, bl: 83 },
+  { id: 'claude-sonnet-5-6@xhigh', name: 'Sonnet 5.6', effort: 'xhigh', score: 57, cost: 2.83, bl: 84.6 },
+  { id: 'claude-sonnet-5-6@max', name: 'Sonnet 5.6', effort: 'max', score: 59, cost: 7.89, bl: 80.6 },
+  { id: 'claude-opus-5-6@low', name: 'Opus 5.6', effort: 'low', score: 59, cost: 1.44, bl: 86.3 },
+  { id: 'claude-opus-5-6@medium', name: 'Opus 5.6', effort: 'medium', score: 59, cost: 1.62, bl: 86.7 },
+  { id: 'claude-opus-5-6@high', name: 'Opus 5.6', effort: 'high', score: 61, cost: 2.2, bl: 86.8 },
+  { id: 'claude-opus-5-6@xhigh', name: 'Opus 5.6', effort: 'xhigh', score: 62, cost: 3.48, bl: 87.6 },
+  { id: 'claude-opus-5-6@max', name: 'Opus 5.6', effort: 'max', score: 65, cost: 11.56, bl: 86 },
+  { id: 'claude-fable-5-2@low', name: 'Fable 5.2', effort: 'low', score: 51, cost: 3.74, bl: 76.8 },
+  { id: 'claude-fable-5-2@medium', name: 'Fable 5.2', effort: 'medium', score: 54, cost: 4.61, bl: 79.3 },
+  { id: 'claude-fable-5-2@high', name: 'Fable 5.2', effort: 'high', score: 58, cost: 11, bl: 78.7 },
+  { id: 'claude-fable-5-2@xhigh', name: 'Fable 5.2', effort: 'xhigh', score: 59, cost: 18.26, bl: 84.6 },
+  { id: 'claude-fable-5-2@max', name: 'Fable 5.2', effort: 'max', score: 62, cost: 32.63, bl: 77.3 },
 ].map(Object.freeze));
 
 const ttl = 12 * 60 * 60 * 1000;
-const cachePrefix = 'rw.thermostat-claude.benchmark.v2.';
+const cachePrefix = 'rw.thermostat-claude.benchmark.v3.';
 const memory = new Map();
 
 function normalizeFeed(source, data) {
   if (!data?.rows || !Number.isFinite(data.updated) || data.updated <= 0 ||
-    typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return null;
+    typeof data.date !== 'string' || data.date < snapshotDate || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return null;
   const sourceDate = new Date(data.date);
   if (!Number.isFinite(sourceDate.getTime()) || sourceDate.toISOString().slice(0, 10) !== data.date) return null;
 

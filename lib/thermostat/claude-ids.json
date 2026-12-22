@@ -1,28 +1,28 @@
 {
-  "042e8a37-fcd0-40f4-8f41-99215fb68eda": [
-    "claude-sonnet-5-5@medium",
-    "claude-sonnet-5-5-medium",
-    "Claude Sonnet 5.5 (Medium, Default Fallback)"
-  ],
   "0c9b4e05-9259-42cc-b40e-d6acbbeaa7e8": [
     "claude-fable-5-2@medium",
     "claude-fable-5-2-medium",
     "Claude Fable 5.2 (Medium, Default Fallback)"
+  ],
+  "16a28c51-9618-4dda-9924-da1c3a9aa219": [
+    "claude-sonnet-5-6@low",
+    "claude-sonnet-5-6-low",
+    "Claude Sonnet 5.6 (Low, Default Fallback)"
+  ],
+  "1eb28e69-c8b9-46bb-b40e-0faf2b8c8ed9": [
+    "claude-opus-5-6@medium",
+    "claude-opus-5-6-medium",
+    "Claude Opus 5.6 (Medium, Default Fallback)"
   ],
   "20829974-af06-497e-9f42-77fb958d43b9": [
     "claude-haiku-5-5@high",
     "claude-haiku-5-5-high",
     "Claude Haiku 5.5 (High)"
   ],
-  "268525e2-f873-4178-bc07-e6a0ee1f002d": [
-    "claude-sonnet-5-5@high",
-    "claude-sonnet-5-5-high",
-    "Claude Sonnet 5.5 (High, Default Fallback)"
-  ],
-  "2f3c4dc9-a450-4303-8697-0237257cf08f": [
-    "claude-opus-5-5@max",
-    "claude-opus-5-5",
-    "Claude Opus 5.5 (Max, Default Fallback)"
+  "33fa44c1-6be4-4eb6-9543-bca3a6f6a132": [
+    "claude-sonnet-5-6@max",
+    "claude-sonnet-5-6",
+    "Claude Sonnet 5.6 (Max, Default Fallback)"
   ],
   "41b5bf5e-daf6-42d9-b8d1-60e340a3028d": [
     "claude-haiku-5-5@xhigh",
@@ -34,10 +34,20 @@
     "claude-haiku-5-5-low",
     "Claude Haiku 5.5 (Low)"
   ],
-  "4416ca93-fde6-4b7b-abbc-3a6be109cc3d": [
-    "claude-opus-5-5@low",
-    "claude-opus-5-5-low",
-    "Claude Opus 5.5 (Low, Default Fallback)"
+  "48835014-e7ce-46c1-b892-c0c32a1cb157": [
+    "claude-sonnet-5-6@xhigh",
+    "claude-sonnet-5-6-xhigh",
+    "Claude Sonnet 5.6 (Xhigh, Default Fallback)"
+  ],
+  "4e04b9e9-385d-4660-8645-a29301d6eca6": [
+    "claude-sonnet-5-6@high",
+    "claude-sonnet-5-6-high",
+    "Claude Sonnet 5.6 (High, Default Fallback)"
+  ],
+  "54a371c8-20a4-4ea9-a615-61d0cc549c63": [
+    "claude-opus-5-6@xhigh",
+    "claude-opus-5-6-xhigh",
+    "Claude Opus 5.6 (Xhigh, Default Fallback)"
   ],
   "593f2d23-247b-41c9-a679-cebd225f0a9a": [
     "claude-fable-5-2@max",
@@ -54,45 +64,35 @@
     "claude-haiku-5-5",
     "Claude Haiku 5.5 (Max)"
   ],
-  "975aeaef-50bd-4a65-9c73-f1015adcd4d4": [
-    "claude-sonnet-5-5@xhigh",
-    "claude-sonnet-5-5-xhigh",
-    "Claude Sonnet 5.5 (Xhigh, Default Fallback)"
+  "8dbfd68d-413f-4bfa-85e2-f862679a7268": [
+    "claude-opus-5-6@high",
+    "claude-opus-5-6-high",
+    "Claude Opus 5.6 (High, Default Fallback)"
+  ],
+  "a2357475-4e83-47bf-91a7-bf69f9c24c90": [
+    "claude-opus-5-6@max",
+    "claude-opus-5-6",
+    "Claude Opus 5.6 (Max, Default Fallback)"
+  ],
+  "a4420f12-6102-455f-a699-d3fd4487be86": [
+    "claude-opus-5-6@low",
+    "claude-opus-5-6-low",
+    "Claude Opus 5.6 (Low, Default Fallback)"
   ],
   "af26fff4-8120-41be-a5f0-86aaea023f20": [
     "claude-haiku-5-5@medium",
     "claude-haiku-5-5-medium",
     "Claude Haiku 5.5 (Medium)"
   ],
-  "b171d979-5ec1-45de-b8b9-db1ee65e77ec": [
-    "claude-sonnet-5-5@max",
-    "claude-sonnet-5-5",
-    "Claude Sonnet 5.5 (Max, Default Fallback)"
-  ],
-  "bbc2ffea-cf6b-43be-8c41-1769347e234d": [
-    "claude-sonnet-5-5@low",
-    "claude-sonnet-5-5-low",
-    "Claude Sonnet 5.5 (Low, Default Fallback)"
+  "ba23f5c7-86e7-4292-913b-f6602720d8cd": [
+    "claude-sonnet-5-6@medium",
+    "claude-sonnet-5-6-medium",
+    "Claude Sonnet 5.6 (Medium, Default Fallback)"
   ],
   "cfc7acb1-d903-4858-9b6c-6c7776caf8f9": [
     "claude-fable-5-2@low",
     "claude-fable-5-2-low",
     "Claude Fable 5.2 (Low, Default Fallback)"
-  ],
-  "df5bf99d-d228-4715-b41b-19ca86118777": [
-    "claude-opus-5-5@xhigh",
-    "claude-opus-5-5-xhigh",
-    "Claude Opus 5.5 (Xhigh, Default Fallback)"
-  ],
-  "ea9e0da6-169f-43c6-92f5-730a10d6ff8d": [
-    "claude-opus-5-5@medium",
-    "claude-opus-5-5-medium",
-    "Claude Opus 5.5 (Medium, Default Fallback)"
-  ],
-  "f314eade-2232-44bf-a3ab-9b326bc67de6": [
-    "claude-opus-5-5@high",
-    "claude-opus-5-5-high",
-    "Claude Opus 5.5 (High, Default Fallback)"
   ],
   "fdc1913b-9497-45ef-83f7-17dae756f37e": [
     "claude-fable-5-2@high",

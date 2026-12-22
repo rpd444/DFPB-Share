@@ -1,4 +1,4 @@
-import { snapshot, loadBenchmarks } from './data.js';
+import { snapshot, snapshotDate, loadBenchmarks } from './data.js';
 import { capabilityLadder, rank } from './rank.js';
 import { renderCurve } from './curve.js';
 import { buildMatrix } from './matrix.js';
@@ -32,7 +32,6 @@ const utility = element('utility');
 const svg = 'http://www.w3.org/2000/svg';
 
 let rows = snapshot;
-const snapshotDate = '2026-12-15';
 let sourceStatus = { aa: { state: 'snapshot', date: snapshotDate }, bl: { state: 'snapshot', date: snapshotDate } };
 let metric = 'score';
 let difficulty = levels.find(({ level }) => level === 3);
@@ -411,7 +410,6 @@ matrixTarget.addEventListener('change', () => {
     applyManual(matrixTarget.value === '' ? null : matrixTarget.valueAsNumber, false);
   } else matrixTarget.value = activeTarget() ?? '';
 });
-element('matrixRefresh').addEventListener('click', () => { void reload('refresh'); });
 
 function syncView() {
   const matrix = location.hash === '#matrix';
@@ -823,13 +821,11 @@ function updateSourceStatus() {
     item.append(dot, label + ' · ' + (state || 'Unavailable') + (Number.isNaN(date.valueOf()) ? '' : ' · ' + dateFormat.format(date)));
     status.append(item);
   }
-  setText('matrixSource', [...status.children].map(item => item.textContent).join('  ·  '));
 }
 
 async function reload(action) {
   const refresh = element('refresh');
   refresh.disabled = true;
-  element('matrixRefresh').disabled = true;
   setText('refreshLabel', action === 'refresh' ? 'Refreshing…' : 'Checking…');
   try {
     const loaded = await loadBenchmarks(action);
@@ -839,7 +835,6 @@ async function reload(action) {
     updateSourceStatus();
   } finally {
     refresh.disabled = false;
-    element('matrixRefresh').disabled = false;
     setText('refreshLabel', 'Refresh data');
   }
 }

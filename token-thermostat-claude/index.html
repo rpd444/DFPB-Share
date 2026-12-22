@@ -31,6 +31,14 @@
     </header>
 
     <main>
+      <section class="source-line" aria-label="Benchmark status">
+        <div class="source-status" id="sourceStatus" role="status"></div>
+        <button type="button" id="refresh">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M15.6 7.8a5.8 5.8 0 1 0-.3 5.1M15.6 3.8v4h-4"/></svg>
+          <span id="refreshLabel">Refresh data</span>
+        </button>
+      </section>
+
       <div id="guideView">
       <div class="control-deck" id="taskControls">
         <fieldset class="difficulty-control">
@@ -127,14 +135,6 @@
         </div>
       </section>
 
-      <section class="source-line" aria-label="Benchmark status">
-        <div class="source-status" id="sourceStatus" role="status"></div>
-        <button type="button" id="refresh">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M15.6 7.8a5.8 5.8 0 1 0-.3 5.1M15.6 3.8v4h-4"/></svg>
-          <span id="refreshLabel">Refresh data</span>
-        </button>
-      </section>
-
       <section class="claude-spectrum" aria-labelledby="spectrumTitle">
         <div class="spectrum-heading">
           <h2 id="spectrumTitle">Capability by model</h2>
@@ -198,7 +198,6 @@
           </div>
           <p class="matrix-note" id="matrixNote"></p>
         </div>
-        <div class="matrix-source-line"><p id="matrixSource"></p><button id="matrixRefresh" type="button" class="text-button">Refresh data</button></div>
       </section>
     </main>
     <dialog id="taskPicker" class="task-picker" aria-labelledby="taskPickerHeading" aria-describedby="libraryCoverage">

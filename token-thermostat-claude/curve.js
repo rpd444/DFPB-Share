@@ -3,8 +3,8 @@ import { rank } from './rank.js';
 const effortLabels = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
 const modelColors = {
   'claude-haiku-5-5': '#e2dac2',
-  'claude-sonnet-5-5': '#4fbbbc',
-  'claude-opus-5-5': '#f39120',
+  'claude-sonnet-5-6': '#4fbbbc',
+  'claude-opus-5-6': '#f39120',
   'claude-fable-5-2': '#ff7950',
   'claude-fable-5-3': '#adb5ab',
 };
