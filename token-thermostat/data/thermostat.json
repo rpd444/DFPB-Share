@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "source": {
     "name": "Artificial Analysis",
     "url": "https://artificialanalysis.ai/",
@@ -51,23 +51,23 @@
       "efforts": {
         "low": {
           "aa": 46,
-          "cost": 0.55
+          "cost": 0.56
         },
         "max": {
           "aa": 59,
-          "cost": 7.82
+          "cost": 7.89
         },
         "xhigh": {
           "aa": 57,
-          "cost": 2.8
+          "cost": 2.83
         },
         "high": {
           "aa": 54,
-          "cost": 1.4
+          "cost": 1.42
         },
         "medium": {
           "aa": 49,
-          "cost": 0.73
+          "cost": 0.74
         }
       }
     },
@@ -80,23 +80,23 @@
       "efforts": {
         "medium": {
           "aa": 59,
-          "cost": 1.58
+          "cost": 1.62
         },
         "xhigh": {
           "aa": 62,
-          "cost": 3.35
+          "cost": 3.48
         },
         "high": {
           "aa": 61,
-          "cost": 2.12
+          "cost": 2.2
         },
         "max": {
           "aa": 65,
-          "cost": 11.37
+          "cost": 11.56
         },
         "low": {
           "aa": 59,
-          "cost": 1.42
+          "cost": 1.44
         }
       }
     },
