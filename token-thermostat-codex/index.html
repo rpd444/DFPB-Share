@@ -4,7 +4,7 @@
 <title>Token Thermostat · ChatGPT &amp; Codex</title>
 <meta name="description" content="Compare GPT models and thinking levels by capability, benchmark cost and token use. Find the lowest-cost setting that meets your target.">
 <link rel="icon" href="/token-thermostat-codex/icon.svg"><link rel="preload" href="/token-thermostat-codex/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/token-thermostat-codex/style.css">
-<script defer src="/token-thermostat-codex/data.js"></script><script defer src="/token-thermostat-codex/app.js"></script><script defer src="/token-thermostat-codex/feeds.js"></script><link rel="stylesheet" href="/token-thermostat-codex/tasks.css"><script defer src="/token-thermostat-codex/catalog.js"></script><script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/range.js"></script><script defer src="/token-thermostat-codex/pilot.js"></script><script defer src="/token-thermostat-codex/tasks.js"></script><link rel="stylesheet" href="/token-thermostat-codex/dashboard.css"><link rel="stylesheet" href="/token-thermostat-codex/finish.css"><script defer src="/token-thermostat-codex/spectrum.js"></script><script defer src="/token-thermostat-codex/guide.js"></script></head>
+<script defer src="/token-thermostat-codex/data.js"></script><script defer src="/token-thermostat-codex/app.js"></script><script defer src="/token-thermostat-codex/feeds.js"></script><link rel="stylesheet" href="/token-thermostat-codex/tasks.css"><script defer src="/token-thermostat-codex/catalog.js"></script><script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/range.js"></script><script defer src="/token-thermostat-codex/dial.js"></script><script defer src="/token-thermostat-codex/pilot.js"></script><script defer src="/token-thermostat-codex/tasks.js"></script><link rel="stylesheet" href="/token-thermostat-codex/dashboard.css"><link rel="stylesheet" href="/token-thermostat-codex/finish.css"><script defer src="/token-thermostat-codex/spectrum.js"></script><script defer src="/token-thermostat-codex/guide.js"></script></head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#guide"><img src="/token-thermostat-codex/icon.svg" width="37" height="37" alt="">Token Thermostat 2.0</a>
@@ -33,7 +33,7 @@
 <template id="guideTemplate">
 <link rel="stylesheet" href="/token-thermostat-codex/guide.css">
 <link rel="stylesheet" href="/token-thermostat-codex/console.css">
-<link rel="stylesheet" href="/token-thermostat-codex/guide-finish.css">
+<link rel="stylesheet" href="/token-thermostat-codex/guide-finish.css"><link rel="stylesheet" href="/token-thermostat-codex/dial.css">
 <div class="guideBody">
 <section id="efficiency" aria-labelledby="efficiencyTitle">
 <article class="efficiencyCard">
@@ -74,10 +74,9 @@
 </div>
 <section class="consoleInstrument" aria-label="Capability and recommendation">
 <div class="consoleReadout">
-<div class="targetModule"><label for="guideTarget">Optimal capability</label>
-<div class="targetDial" id="targetDial"><span class="dialFace"><output id="targetValue" for="guideTarget"></output><small>AA points</small></span></div>
-<div id="rangeInfo" role="status"></div><input id="guideTarget" type="range" min="0" max="80" step="1" value="40" aria-describedby="targetHelp">
-<p id="targetHelp">Adjust the task minimum.</p></div>
+<div class="targetModule"><output id="targetValue" for="guideTarget" hidden></output>
+<div id="rangeInfo" role="status"></div><input id="guideTarget" aria-label="Optimal AA points" type="range" min="0" max="80" step="1" value="40" aria-describedby="targetHelp">
+<p id="targetHelp" hidden></p></div>
 <section class="consoleRecommendation" aria-live="polite"><div class="headline"><div><div id="verb"></div><h2 id="answer"></h2></div><div class="numbers" id="numbers"></div></div><p id="benefit"></p><p id="why"></p></section>
 </div>
 <div class="consoleMeter"><div class="meterHeader"><h2>Capability by model</h2><span>AA score · Low to Max</span></div>

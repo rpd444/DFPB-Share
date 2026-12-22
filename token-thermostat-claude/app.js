@@ -28,7 +28,7 @@ const libraryCategory = element('libraryCategory');
 const libraryCategories = element('libraryCategories');
 const libraryResults = element('libraryResults');
 const utility = element('utility');
-const svg = 'http://www.w3.org/2000/svg';
+
 
 let rows = snapshot;
 let sourceStatus = { aa: { state: 'snapshot', date: snapshotDate } };
@@ -132,68 +132,6 @@ function premiumText(row, best) {
   return '+' + currency.format(difference);
 }
 
-function svgNode(tag, attributes = {}) {
-  const node = document.createElementNS(svg, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  return node;
-}
-
-function dialPoint(value, radius) {
-  const angle = (135 + value * 2.7) * Math.PI / 180;
-  return { x: 180 + Math.cos(angle) * radius, y: 153 + Math.sin(angle) * radius };
-}
-
-function dialArc(start, end, radius) {
-  const a = dialPoint(start, radius);
-  const b = dialPoint(end, radius);
-  return `M ${a.x} ${a.y} A ${radius} ${radius} 0 ${end - start > 200 / 3 ? 1 : 0} 1 ${b.x} ${b.y}`;
-}
-
-const spectrum = [
-  [0, [79, 187, 188]],
-  [42, [199, 221, 202]],
-  [70, [243, 145, 32]],
-  [100, [236, 70, 36]],
-];
-
-function spectrumColor(value) {
-  const next = spectrum.findIndex(([position]) => position > value);
-  const [start, from] = spectrum[next - 1];
-  const [end, to] = spectrum[next];
-  const progress = (value - start) / (end - start);
-  return 'rgb(' + from.map((channel, i) => Math.round(channel + (to[i] - channel) * progress)).join(', ') + ')';
-}
-
-function buildDial() {
-  const track = element('dialTrack');
-  track.append(svgNode('path', { d: dialArc(0, 100, 112), fill: 'none', stroke: '#59615c', 'stroke-width': 13, 'stroke-linecap': 'round' }));
-  for (let i = 0; i < 100; i++) {
-    track.append(svgNode('path', {
-      d: dialArc(i, Math.min(i + 1.24, 100), 112),
-      fill: 'none', stroke: '#434e4e', 'stroke-width': 7,
-      'stroke-linecap': i === 0 || i === 99 ? 'round' : 'butt',
-    }));
-  }
-  const ticks = element('dialTicks');
-  for (let i = 0; i <= 100; i += 2.5) {
-    const major = i % 25 === 0;
-    const inner = dialPoint(i, 99);
-    const outer = dialPoint(i, major ? 90 : 94);
-    ticks.append(svgNode('line', {
-      x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y, class: major ? 'dial-tick major' : 'dial-tick',
-    }));
-    if (major) {
-      const point = dialPoint(i, 79);
-      const label = svgNode('text', {
-        x: point.x, y: point.y, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'dial-scale',
-      });
-      label.textContent = String(i);
-      ticks.append(label);
-    }
-  }
-  track.append(svgNode('path', { d: dialArc(0, 100, 86), fill: 'none', stroke: '#484f4b', 'stroke-width': 1 }));
-}
-
 function updateDial(value, preserveEntry) {
   const { title, units } = benchmarkNames[metric];
   setText('dialUnit', units);
@@ -205,16 +143,6 @@ function updateDial(value, preserveEntry) {
   slider.style.setProperty('--position', (value ?? 0) + '%');
   slider.classList.toggle('empty', value === null);
   if (!preserveEntry) targetInput.value = value ?? '';
-  element('dialPointer').toggleAttribute('hidden', value === null);
-  if (value === null) return;
-  const center = dialPoint(value, 112);
-  for (const id of ['pointerDot', 'pointerHalo']) {
-    element(id).setAttribute('cx', center.x);
-    element(id).setAttribute('cy', center.y);
-  }
-  const inner = dialPoint(value, 103);
-  const outer = dialPoint(value, 128);
-  element('pointerNotch').setAttribute('d', `M ${inner.x} ${inner.y} L ${outer.x} ${outer.y}`);
 }
 
 function renderRecommendation(ladder, target, emptyMessage, emptyDetail) {
@@ -558,8 +486,7 @@ function render({ preserveEntry = false } = {}) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.level) === difficulty?.level));
   }
   setText('difficultyExample', difficulty?.examples.join(' · ') || 'Adjust the optimal target on the dial or choose a level.');
-  element('rangeBand').setAttribute('d',band?dialArc(band.min,band.max,112):'');
-  ThermoV2.paint(element('rangeInfo'),band,result.best?.score,rows);
+  ThermoV2.draw(element('rangeInfo'),band,result.best,rows,(a,b)=>a.cost-b.cost);
   updateDial(value, preserveEntry);
   renderRecommendation(ladder, value, emptyMessage, emptyDetail);
   renderRanking(result, ladder, value, emptyDetail);
@@ -923,7 +850,7 @@ targetInput.addEventListener('blur', () => {
   updateDial(activeTarget(), false);
 });
 element('refresh').addEventListener('click', () => { void reload('refresh'); });
-buildDial();
+
 render();
 syncView();
 updateSourceStatus();

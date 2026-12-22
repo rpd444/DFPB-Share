@@ -10,9 +10,10 @@
   <link rel="stylesheet" href="/token-thermostat-claude/curve.css">
   <link rel="stylesheet" href="/token-thermostat-claude/matrix.css">
   <script defer src="/token-thermostat-codex/catalog.js"></script>
-  <script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/range.js"></script>
+  <script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/range.js"></script><script defer src="/token-thermostat-codex/dial.js"></script>
   <script defer src="/token-thermostat-codex/spectrum.js"></script>
   <script type="module" src="/token-thermostat-claude/app.js"></script>
+<link rel="stylesheet" href="/token-thermostat-codex/dial.css">
 </head>
 <body>
   <div class="shell">
@@ -76,25 +77,15 @@
             </div>
           </div>
 
-          <div class="dial">
-            <svg id="dial" class="dial-face" viewBox="0 0 360 246" aria-hidden="true">
-              <g id="dialTrack"></g>
-              <path id="rangeBand" fill="none" stroke="#61e4d4" stroke-width="11" stroke-linecap="round"/><g id="dialTicks"></g>
-              <g id="dialPointer" hidden>
-                <path id="pointerNotch" class="pointer-notch"></path>
-                <circle id="pointerHalo" class="pointer-halo" r="9"></circle>
-                <circle id="pointerDot" class="pointer-dot" r="4.5"></circle>
-              </g>
-            </svg>
-            <div class="dial-entry">
-              <label class="sr-only" id="targetLabel" for="target">Minimum Artificial Analysis points</label>
+          <div id="rangeInfo" role="status"></div>
+          <div class="manualAA">
+            <label class="sr-only" id="targetLabel" for="target">Optimal Artificial Analysis points</label>
               <input id="target" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="–" aria-describedby="targetError" value="30">
               <div class="dial-unit" id="dialUnit">AA points</div>
               <p class="target-error" id="targetError" hidden>Enter a value from 0 to 100.</p>
-            </div>
           </div>
-          <div id="rangeInfo" role="status"></div><div class="target-slider">
-            <input id="targetRange" type="range" min="0" max="100" step=".1" value="30" aria-label="Adjust minimum Artificial Analysis points">
+          <div class="target-slider">
+            <input id="targetRange" type="range" min="0" max="100" step=".1" value="30" aria-label="Adjust optimal Artificial Analysis points">
           </div>
           <p class="metric-control">Artificial Analysis Intelligence Index</p>
         </div>

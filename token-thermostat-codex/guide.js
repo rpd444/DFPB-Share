@@ -108,14 +108,7 @@
       p = calculate(t, scenario, choices),
       b = p.best;
     currentPlan = p;
-    ThermoV2.paint($('rangeInfo'),band,b?.score,choices);
-    const dial=$('targetDial'), angle=x=>x*270/80;
-    dial.style.background='conic-gradient(from 225deg,#65777b 0deg '+angle(band.min)+'deg,#42cbbb '+angle(band.min)+'deg '+angle(band.max)+'deg,#65777b '+angle(band.max)+'deg 270deg,transparent 270deg)';
-    dial.style.position='relative';
-    let notch=dial.querySelector('.optNotch');
-    if(!notch){notch=document.createElement('i');notch.className='optNotch';dial.append(notch)}
-    notch.style.cssText='position:absolute;top:-2%;left:calc(50% - 2px);width:4px;height:52%;transform-origin:bottom center;pointer-events:none;z-index:3;background:linear-gradient(#ff904e 0 30%,transparent 30%);transform:rotate('+(angle(minimum)-135)+'deg)';
-
+    ThermoV2.draw($('rangeInfo'),band,b,p.options,p.sort);
     const selected = choices.find((row) => row.id === $('current').value) || b;
     focusModel = selected?.i ?? models.length - 1;
     inspectId = selected?.id || (models.length - 1) + '-max';
@@ -391,7 +384,6 @@
     target.disabled = Boolean($('guideObjective').value.trim());
     put('targetValue', min);
     put('targetHelp', target.disabled ? 'Target set by your task description.' : 'Adjust the optimal target.');
-    $('targetDial').style.setProperty?.('--dial-progress', (min / 80) * 270 + 'deg');
     put('meterLegend', 'Reference line · ' + min + ' point optimum. Select a bar to compare settings.');
     globalThis.ThermostatSpectrum.render($('meterBanks'), {
       groups: shortNames.map((name, index) => ({

@@ -1,0 +1,28 @@
+#rangeInfo {
+  --dialTop:#474d48; --dialBase:#171a18; --dialEdge:#101410; --dialRim:#adb5ab;
+  --dialInk:#faf0db; --dialMuted:#c3c9bc; --dialBadge:#c3dfcd; --badgeInk:#20362a;
+  --minAA:#69bbff; --optAA:#67efa0; --maxAA:#ff7976;
+  width:100%; max-width:390px; margin:0 auto; text-align:center;
+  font-variant-numeric:tabular-nums; line-height:1.25;
+}
+#rangeInfo svg { display:block; width:100%; height:auto; font-family:inherit; letter-spacing:normal; }
+#rangeInfo small { display:block; font-size:12px; margin:3px 0 8px; }
+.targetModule #rangeInfo {
+  --dialTop:#fff; --dialBase:#dbe5ef; --dialEdge:#acbdca; --dialRim:#fff;
+  --dialInk:#152c3e; --dialMuted:#40576b; --dialBadge:#c0e9f6; --badgeInk:#123d54;
+  --minAA:#1162ad; --optAA:#007642; --maxAA:#bd303b;
+}
+:host(.dark) .targetModule #rangeInfo {
+  --dialTop:#39444f; --dialBase:#1b222b; --dialEdge:#121920; --dialRim:#8babbc;
+  --dialInk:#f3fbff; --dialMuted:#b4cfdb; --dialBadge:#93e7f0; --badgeInk:#11323e;
+  --minAA:#74c4ff; --optAA:#66f0ac; --maxAA:#ff8188;
+}
+.consoleReadout:has(#rangeInfo) { grid-template-columns:minmax(310px, 1fr) minmax(0,1.25fr); }
+.consoleReadout .targetModule { padding:12px; order:0; }
+.target-panel .manualAA { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; align-items:center; }
+.manualAA #target { width:6ch; font-size:17px; letter-spacing:0; padding:4px; margin:0; border:1px solid #77817b; background:var(--deep); }
+.manualAA .target-error { position:static; width:100%; }
+@media(max-width:760px){
+  .consoleReadout:has(#rangeInfo), .instrument:has(#rangeInfo) { grid-template-columns:minmax(0,1fr); }
+  .consoleReadout .targetModule { border-right:0; border-bottom:1px solid var(--border); }
+}
