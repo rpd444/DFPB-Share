@@ -2,7 +2,7 @@ export function rank(rows, target, metric = 'score') {
   const qualified = [];
   const below = [];
   const missing = [];
-  const validMetric = metric === 'score' || metric === 'bl';
+  const validMetric = metric === 'score';
   const validTarget = Number.isFinite(target) && target >= 0;
 
   for (const row of rows) {

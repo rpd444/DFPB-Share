@@ -23,7 +23,7 @@ function icon(k,size=18){return '<svg aria-hidden="true" viewBox="0 0 24 24" wid
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const efforts={none:'None',low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max',persistent:'Persistent'};
 const keys=Object.keys(efforts), symbols=['moon','globe','sun','astra','spark'];
-const metricNames={score:'AA Intelligence',bl:'BenchLeader',legal:'AA Legal',engineering:'AA Engineering',strategyAndOps:'AA Strategy & Operations',financeAndAccounting:'AA Finance & Accounting'};
+const metricNames={score:'AA Intelligence',legal:'AA Legal',engineering:'AA Engineering',strategyAndOps:'AA Strategy & Operations',financeAndAccounting:'AA Finance & Accounting'};
 const all=models.flatMap((m,i)=>Object.entries(m.rows).map(([e,d])=>({...d,i,e,id:i+'-'+e,name:m.name.split(' ').reverse().join(' ').replace('GPT-','')})));
 let mode='cost', index='score', expanded=false, current=by('1-max'), other=by('2-medium'), page='matrix';
 function by(id){return all.find(r=>r.id===id)}
@@ -66,7 +66,7 @@ function drawTable(){
    const sel=r===current, best=r===rec, alt=replacement(r);
    const f=max===min?0:Math.log(r[mode]/min)/Math.log(max/min), color=Math.min(8,Math.floor(f**1.45*9));
    const status=sel?'Selected':best?'Recommended':alt?'Switch available':'Efficient';
-   const desc=label(r)+', score '+dec(score(r))+(index==='bl'&&r.ci!=null?' ± '+r.ci:'')+', '+unit(r,true)+' per task. '+status+(alt?'. Try '+label(alt):'');
+   const desc=label(r)+', score '+dec(score(r))+', '+unit(r,true)+' per task. '+status+(alt?'. Try '+label(alt):'');
    const shortEffort=alt?({medium:'Med',xhigh:'X-high'}[alt.e]||efforts[alt.e]):'';
    const dest=alt?'<button class="dest" data-go="'+alt.id+'" data-from="'+r.id+'" aria-label="Go from '+label(r)+' to '+label(alt)+'" title="Select '+label(alt)+' in the matrix"><span class="use">Use </span><span>'+alt.name+'</span><span class="dot"> · </span><span>'+shortEffort+'</span></button>':'';
    h+='<td><div class="box c'+color+(sel?' selected':best?' best':'')+(alt?' move':'')+'">'+
@@ -85,7 +85,7 @@ function drawTable(){
  document.querySelector('.bigKey').textContent=dec(score(sample));
  $('reading').parentElement.querySelector('b').textContent=unit(sample);
  $('reading').textContent=out?'Output tokens':'Cost per task';
- $('help').textContent=metricNames[index]+(!['score','bl'].includes(index)?' (Dec 14 snapshot)':'')+' scores • Higher is better. '+(index==='bl'?(all.some(x=>x.liveBL)&&all.some(x=>x.bl!=null&&!x.liveBL)?'Some results use the Dec 15 snapshot. Compare to see each source. ':'Effort coverage varies. '):'')+(out?'Output tokens are from Dec 14 and include reasoning and answers.':'Costs are benchmark averages in USD, separate from subscription charges.')+(index!=='score'?' Resource use is from the overall AA benchmark.':'');
+ $('help').textContent=metricNames[index]+(index!=='score'?' (Dec 14 snapshot)':'')+' scores • Higher is better. '+(out?'Output tokens are from Dec 14 and include reasoning and answers.':'Costs are benchmark averages in USD, separate from subscription charges.')+(index!=='score'?' Resource use is from the overall AA benchmark.':'');
 }
 function tokenGauge(tokens) {
  const limit = Math.max(100000, Math.ceil(tokens/50000)*50000);
@@ -280,11 +280,10 @@ function pairCard(r,which){
  const choices=all.filter(k=>k.i===r.i&&Number.isFinite(score(k))).sort((a,b)=>keys.indexOf(a.e)-keys.indexOf(b.e));
  let opts=(data,selected)=>data.map(([v,n])=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+n+'</option>').join('');
  return '<article class="panel compareCard"><h2>'+symbol(r.i)+which+'</h2><div class="inputs"><select aria-label="'+which+' model">'+opts(models.map((m,i)=>[i,m.name]).filter(([i])=>all.some(x=>x.i===i&&Number.isFinite(score(x)))),r.i)+'</select><select aria-label="'+which+' effort">'+opts(choices.map(k=>[k.id,efforts[k.e]]),r.id)+'</select></div>'+
- [[metricNames[index]+' score',dec(score(r))+(index==='bl'&&r.ci!=null?' ± '+r.ci:'')],['Cost per task','$'+r.cost.toFixed(4)],['Output tokens',count(r.out)],['Reasoning tokens',count(r.thinking)],['API output / 1M',cash(models[r.i].rates[2])],['Score source',index==='bl'?(r.liveBL?'BenchLeader API':'BL snapshot'):(r.liveAA?.includes(index)?'AA API':'AA snapshot')]].map(([n,v])=>'<div class="stat"><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</article>';
+ [[metricNames[index]+' score',dec(score(r))],['Cost per task','$'+r.cost.toFixed(4)],['Output tokens',count(r.out)],['Reasoning tokens',count(r.thinking)],['API output / 1M',cash(models[r.i].rates[2])],['Score source',r.liveAA?.includes(index)?'AA API':'AA snapshot']].map(([n,v])=>'<div class="stat"><span>'+n+'</span><b>'+v+'</b></div>').join('')+'</article>';
 }
 function drawPair(){
  $('pair').innerHTML=pairCard(current,'Current')+pairCard(other,'Alternative');
- if(index==='bl'&&current.ci!=null&&other.ci!=null&&current!==other&&Math.abs(score(current)-score(other))<=current.ci+other.ci)$('pair').insertAdjacentHTML('beforeend','<p class="overlap">The reported score ranges overlap. Treat the score difference as uncertain.</p>');
  document.querySelectorAll('.compareCard').forEach((card,i)=>{
  const [m,e]=card.querySelectorAll('select');
  function set(r){if(['none','persistent'].includes(r.e))expanded=true;if(i)other=r;else current=r;drawPair()}

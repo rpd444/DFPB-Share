@@ -8,7 +8,6 @@ const element = (id) => document.getElementById(id);
 const setText = (id, text) => { element(id).textContent = text; };
 const benchmarkNames = {
   score: { title: 'Artificial Analysis', units: 'AA points', heading: 'AA pts' },
-  bl: { title: 'BenchLeader', units: 'BenchLeader points', heading: 'BL pts' },
 };
 const efforts = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
 const stateLabels = { live: 'Live', saved: 'Saved', snapshot: 'Snapshot', partial: 'Partial' };
@@ -32,11 +31,10 @@ const utility = element('utility');
 const svg = 'http://www.w3.org/2000/svg';
 
 let rows = snapshot;
-let sourceStatus = { aa: { state: 'snapshot', date: snapshotDate }, bl: { state: 'snapshot', date: snapshotDate } };
-let metric = 'score';
+let sourceStatus = { aa: { state: 'snapshot', date: snapshotDate } };
+const metric = 'score';
 let difficulty = levels.find(({ level }) => level === 3);
 let aaTarget = difficulty.target;
-let blTarget = null;
 let aaOrigin = 'Difficulty preset';
 let appliedDescription = '';
 let suggestions = [];
@@ -115,7 +113,7 @@ for (const level of levels) {
 }
 
 function activeTarget() {
-  return metric === 'score' ? aaTarget : blTarget;
+  return aaTarget;
 }
 
 function formatEffort(row) {
@@ -334,7 +332,6 @@ function renderMatrix() {
   const best = target === null ? null : rank(rows, target, metric).best;
   const units = benchmarkNames[metric].units;
   const data = buildMatrix(rows, metric, target, best?.id, usage, matrixMode);
-  element('matrixMetric').value = metric;
   if (document.activeElement !== matrixTarget) matrixTarget.value = target ?? '';
   for (const button of document.querySelectorAll('[data-matrix-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.matrixMode === matrixMode));
@@ -401,10 +398,6 @@ document.querySelectorAll('[data-matrix-mode]').forEach(btn => btn.addEventListe
   matrixMode = btn.dataset.matrixMode;
   renderMatrix();
 }));
-element('matrixMetric').addEventListener('change', event => {
-  const radio = [...document.querySelectorAll('input[name="metric"]')].find(input => input.value === event.target.value);
-  if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
-});
 matrixTarget.addEventListener('change', () => {
   if (matrixTarget.validity.valid && !matrixTarget.validity.badInput) {
     applyManual(matrixTarget.value === '' ? null : matrixTarget.valueAsNumber, false);
@@ -561,7 +554,6 @@ function render({ preserveEntry = false } = {}) {
   const [emptyMessage, emptyDetail] = value === null && result.best
     ? ['No target selected', 'Choose a target or explore the full capability ladder below.']
     : emptyResult(result);
-  element('taskControls').hidden = metric === 'bl';
   for (const button of difficultyLevels.children) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.level) === difficulty?.level));
   }
@@ -580,15 +572,11 @@ function showValidity(invalid) {
 }
 
 function applyManual(value, preserveEntry) {
-  if (metric === 'score') {
-    aaTarget = value;
-    difficulty = null;
-    aaOrigin = 'Manual target';
-    appliedDescription = '';
-    setEstimateFeedback('');
-  } else {
-    blTarget = value;
-  }
+  aaTarget = value;
+  difficulty = null;
+  aaOrigin = 'Manual target';
+  appliedDescription = '';
+  setEstimateFeedback('');
   showValidity(false);
   render({ preserveEntry });
 }
@@ -596,7 +584,7 @@ function applyManual(value, preserveEntry) {
 function updateTargetOrigin() {
   const pending = appliedDescription && appliedDescription !== taskDescription.value.trim();
   setText('targetOrigin', activeTarget() === null ? 'No target' :
-    metric === 'bl' ? 'Manual target' : pending ? 'Previous task estimate' : aaOrigin);
+    pending ? 'Previous task estimate' : aaOrigin);
   element('clearTarget').hidden = activeTarget() === null;
 }
 
@@ -810,7 +798,7 @@ function moveWithin(event, buttons, activate = false) {
 function updateSourceStatus() {
   const status = element('sourceStatus');
   status.replaceChildren();
-  for (const [key, label] of [['aa', 'Artificial Analysis'], ['bl', 'BenchLeader']]) {
+  for (const [key, label] of [['aa', 'Artificial Analysis']]) {
     const source = sourceStatus[key];
     const state = stateLabels[source?.state];
     const date = new Date(source?.date + 'T00:00:00Z');
@@ -830,7 +818,7 @@ async function reload(action) {
   try {
     const loaded = await loadBenchmarks(action);
     rows = loaded.rows;
-    sourceStatus = { aa: loaded.aa, bl: loaded.bl };
+    sourceStatus = { aa: loaded.aa };
     render({ preserveEntry: document.activeElement === targetInput });
     updateSourceStatus();
   } finally {
@@ -839,11 +827,6 @@ async function reload(action) {
   }
 }
 
-document.querySelectorAll('input[name="metric"]').forEach((input) => input.addEventListener('change', () => {
-  metric = input.value;
-  showValidity(false);
-  render();
-}));
 
 taskDescription.addEventListener('input', () => {
   setEstimateFeedback('');

@@ -1,29 +1,28 @@
 // Captured December 22, 2026 (UTC) from Artificial Analysis Intelligence Index
-// v5.1 free API (score, USD per benchmark task, exact model UUID) and
-// BenchLeader v1.9 public per-effort model tables (https://www.benchleader.com).
+// v5.1 free API (score, USD per benchmark task, exact model UUID).
 export const snapshotDate = '2026-12-22';
 
 export const snapshot = Object.freeze([
-  { id: 'claude-haiku-5-5@low', name: 'Haiku 5.5', effort: 'low', score: 17, cost: 0.18, bl: 52.6 },
-  { id: 'claude-haiku-5-5@medium', name: 'Haiku 5.5', effort: 'medium', score: 22, cost: 0.46, bl: 55 },
-  { id: 'claude-haiku-5-5@high', name: 'Haiku 5.5', effort: 'high', score: 26, cost: 0.84, bl: 59.7 },
-  { id: 'claude-haiku-5-5@xhigh', name: 'Haiku 5.5', effort: 'xhigh', score: 31, cost: 1.33, bl: 61.7 },
-  { id: 'claude-haiku-5-5@max', name: 'Haiku 5.5', effort: 'max', score: 34, cost: 2.28, bl: 63 },
-  { id: 'claude-sonnet-5-6@low', name: 'Sonnet 5.6', effort: 'low', score: 46, cost: 0.56, bl: 76.5 },
-  { id: 'claude-sonnet-5-6@medium', name: 'Sonnet 5.6', effort: 'medium', score: 49, cost: 0.74, bl: 79.5 },
-  { id: 'claude-sonnet-5-6@high', name: 'Sonnet 5.6', effort: 'high', score: 54, cost: 1.42, bl: 83 },
-  { id: 'claude-sonnet-5-6@xhigh', name: 'Sonnet 5.6', effort: 'xhigh', score: 57, cost: 2.83, bl: 84.6 },
-  { id: 'claude-sonnet-5-6@max', name: 'Sonnet 5.6', effort: 'max', score: 59, cost: 7.89, bl: 80.6 },
-  { id: 'claude-opus-5-6@low', name: 'Opus 5.6', effort: 'low', score: 59, cost: 1.44, bl: 86.3 },
-  { id: 'claude-opus-5-6@medium', name: 'Opus 5.6', effort: 'medium', score: 59, cost: 1.62, bl: 86.7 },
-  { id: 'claude-opus-5-6@high', name: 'Opus 5.6', effort: 'high', score: 61, cost: 2.2, bl: 86.8 },
-  { id: 'claude-opus-5-6@xhigh', name: 'Opus 5.6', effort: 'xhigh', score: 62, cost: 3.48, bl: 87.6 },
-  { id: 'claude-opus-5-6@max', name: 'Opus 5.6', effort: 'max', score: 65, cost: 11.56, bl: 86 },
-  { id: 'claude-fable-5-2@low', name: 'Fable 5.2', effort: 'low', score: 51, cost: 3.74, bl: 76.8 },
-  { id: 'claude-fable-5-2@medium', name: 'Fable 5.2', effort: 'medium', score: 54, cost: 4.61, bl: 79.3 },
-  { id: 'claude-fable-5-2@high', name: 'Fable 5.2', effort: 'high', score: 58, cost: 11, bl: 78.7 },
-  { id: 'claude-fable-5-2@xhigh', name: 'Fable 5.2', effort: 'xhigh', score: 59, cost: 18.26, bl: 84.6 },
-  { id: 'claude-fable-5-2@max', name: 'Fable 5.2', effort: 'max', score: 62, cost: 32.63, bl: 77.3 },
+  { id: 'claude-haiku-5-5@low', name: 'Haiku 5.5', effort: 'low', score: 17, cost: 0.18 },
+  { id: 'claude-haiku-5-5@medium', name: 'Haiku 5.5', effort: 'medium', score: 22, cost: 0.46 },
+  { id: 'claude-haiku-5-5@high', name: 'Haiku 5.5', effort: 'high', score: 26, cost: 0.84 },
+  { id: 'claude-haiku-5-5@xhigh', name: 'Haiku 5.5', effort: 'xhigh', score: 31, cost: 1.33 },
+  { id: 'claude-haiku-5-5@max', name: 'Haiku 5.5', effort: 'max', score: 34, cost: 2.28 },
+  { id: 'claude-sonnet-5-6@low', name: 'Sonnet 5.6', effort: 'low', score: 46, cost: 0.56 },
+  { id: 'claude-sonnet-5-6@medium', name: 'Sonnet 5.6', effort: 'medium', score: 49, cost: 0.74 },
+  { id: 'claude-sonnet-5-6@high', name: 'Sonnet 5.6', effort: 'high', score: 54, cost: 1.42 },
+  { id: 'claude-sonnet-5-6@xhigh', name: 'Sonnet 5.6', effort: 'xhigh', score: 57, cost: 2.83 },
+  { id: 'claude-sonnet-5-6@max', name: 'Sonnet 5.6', effort: 'max', score: 59, cost: 7.89 },
+  { id: 'claude-opus-5-6@low', name: 'Opus 5.6', effort: 'low', score: 59, cost: 1.44 },
+  { id: 'claude-opus-5-6@medium', name: 'Opus 5.6', effort: 'medium', score: 59, cost: 1.62 },
+  { id: 'claude-opus-5-6@high', name: 'Opus 5.6', effort: 'high', score: 61, cost: 2.2 },
+  { id: 'claude-opus-5-6@xhigh', name: 'Opus 5.6', effort: 'xhigh', score: 62, cost: 3.48 },
+  { id: 'claude-opus-5-6@max', name: 'Opus 5.6', effort: 'max', score: 65, cost: 11.56 },
+  { id: 'claude-fable-5-2@low', name: 'Fable 5.2', effort: 'low', score: 51, cost: 3.74 },
+  { id: 'claude-fable-5-2@medium', name: 'Fable 5.2', effort: 'medium', score: 54, cost: 4.61 },
+  { id: 'claude-fable-5-2@high', name: 'Fable 5.2', effort: 'high', score: 58, cost: 11 },
+  { id: 'claude-fable-5-2@xhigh', name: 'Fable 5.2', effort: 'xhigh', score: 59, cost: 18.26 },
+  { id: 'claude-fable-5-2@max', name: 'Fable 5.2', effort: 'max', score: 62, cost: 32.63 },
 ].map(Object.freeze));
 
 const ttl = 12 * 60 * 60 * 1000;
@@ -39,13 +38,9 @@ function normalizeFeed(source, data) {
   const rows = {};
   for (const { id } of snapshot) {
     const row = Object.hasOwn(data.rows, id) ? data.rows[id] : null;
-    if (source === 'aa') {
-      if (Number.isFinite(row?.score) && row.score >= 0 &&
-        Number.isFinite(row.cost) && row.cost > 0) {
-        rows[id] = { score: row.score, cost: row.cost };
-      }
-    } else if (Number.isFinite(row?.bl) && row.bl >= 0) {
-      rows[id] = { bl: row.bl };
+    if (Number.isFinite(row?.score) && row.score >= 0 &&
+      Number.isFinite(row.cost) && row.cost > 0) {
+      rows[id] = { score: row.score, cost: row.cost };
     }
   }
   const count = Object.keys(rows).length;
@@ -109,11 +104,10 @@ async function loadFeed(source, action) {
 
 export async function loadBenchmarks(action = 'check') {
   const requestedAction = action === 'refresh' ? 'refresh' : 'check';
-  const [aa, bl] = await Promise.all([loadFeed('aa', requestedAction), loadFeed('bl', requestedAction)]);
+  const aa = await loadFeed('aa', requestedAction);
   const rows = snapshot.map(row => ({
     ...row,
     ...aa.data?.rows[row.id],
-    ...bl.data?.rows[row.id],
   }));
-  return { rows, aa: aa.status, bl: bl.status };
+  return { rows, aa: aa.status };
 }

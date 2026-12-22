@@ -9,7 +9,7 @@ const modelColors = {
   'claude-fable-5-3': '#adb5ab',
 };
 const unavailableModel = { id: 'claude-fable-5-3', name: 'Fable 5.3' };
-const metricLabels = { score: 'AA Intelligence', bl: 'BenchLeader' };
+const metricLabels = { score: 'AA Intelligence' };
 const views = new WeakMap();
 const compareCost = (a, b) => a.cost - b.cost;
 const validTarget = target => Number.isFinite(target) && target >= 0;

@@ -95,13 +95,7 @@
           <div class="target-slider">
             <input id="targetRange" type="range" min="0" max="100" step=".1" value="30" aria-label="Adjust minimum Artificial Analysis points">
           </div>
-          <fieldset class="metric-control">
-            <legend class="sr-only">Capability index</legend>
-            <div class="segmented">
-              <label><input type="radio" name="metric" value="score" checked><span>Artificial Analysis</span></label>
-              <label><input type="radio" name="metric" value="bl"><span>BenchLeader</span></label>
-            </div>
-          </fieldset>
+          <p class="metric-control">Artificial Analysis Intelligence Index</p>
         </div>
 
         <div class="recommendation-panel">
@@ -179,7 +173,6 @@
             <p>Compare capability and resource use across model and effort settings.</p>
           </div>
           <div class="matrix-controls">
-            <label>Benchmark<select id="matrixMetric"><option value="score">Artificial Analysis</option><option value="bl">BenchLeader</option></select></label>
             <label>Minimum points<input id="matrixTarget" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="No target"></label>
             <div class="matrix-mode segmented" role="group" aria-label="Resource measure">
               <button type="button" data-matrix-mode="cost" aria-pressed="true">Cost / task</button>

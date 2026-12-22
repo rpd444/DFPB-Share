@@ -16,9 +16,7 @@ const models = [
     "financeAndAccounting": 33.9,
     "strategyAndOps": 43.2,
     "legal": 32.2,
-    "engineering": 33.3,
-    "bl": 61.2,
-    "ci": 1.8
+    "engineering": 33.3
    },
    "xhigh": {
     "score": 23.5,
@@ -28,9 +26,7 @@ const models = [
     "financeAndAccounting": 30.6,
     "strategyAndOps": 39.4,
     "legal": 28.4,
-    "engineering": 29,
-    "bl": 59.4,
-    "ci": 3
+    "engineering": 29
    },
    "high": {
     "score": 21.5,
@@ -40,9 +36,7 @@ const models = [
     "financeAndAccounting": 29.3,
     "strategyAndOps": 37.8,
     "legal": 26.7,
-    "engineering": 27.3,
-    "bl": 58,
-    "ci": 3
+    "engineering": 27.3
    },
    "medium": {
     "score": 18.5,
@@ -52,9 +46,7 @@ const models = [
     "financeAndAccounting": 26.3,
     "strategyAndOps": 33.8,
     "legal": 24.5,
-    "engineering": 24.9,
-    "bl": 56.7,
-    "ci": 3.1
+    "engineering": 24.9
    },
    "low": {
     "score": 9.7,
@@ -64,9 +56,7 @@ const models = [
     "financeAndAccounting": 17.2,
     "strategyAndOps": 16.8,
     "legal": 16.3,
-    "engineering": 18.7,
-    "bl": 52,
-    "ci": 4.2
+    "engineering": 18.7
    },
    "none": {
     "score": 9.4,
@@ -76,9 +66,7 @@ const models = [
     "financeAndAccounting": 19,
     "strategyAndOps": 17,
     "legal": 16.6,
-    "engineering": 16.6,
-    "bl": 43.7,
-    "ci": 3.8
+    "engineering": 16.6
    }
   }
  },
@@ -99,9 +87,7 @@ const models = [
     "financeAndAccounting": 49,
     "strategyAndOps": 50,
     "legal": 46.4,
-    "engineering": 54.8,
-    "bl": 71.4,
-    "ci": 3.1
+    "engineering": 54.8
    },
    "xhigh": {
     "score": 45.3,
@@ -111,9 +97,7 @@ const models = [
     "financeAndAccounting": 47.6,
     "strategyAndOps": 48.7,
     "legal": 43.8,
-    "engineering": 49.4,
-    "bl": 68.4,
-    "ci": 6.1
+    "engineering": 49.4
    },
    "high": {
     "score": 42.5,
@@ -123,9 +107,7 @@ const models = [
     "financeAndAccounting": 44.2,
     "strategyAndOps": 47.4,
     "legal": 42.5,
-    "engineering": 46.5,
-    "bl": 70.4,
-    "ci": 3.6
+    "engineering": 46.5
    },
    "medium": {
     "score": 38.1,
@@ -135,9 +117,7 @@ const models = [
     "financeAndAccounting": 42.5,
     "strategyAndOps": 45.4,
     "legal": 40.5,
-    "engineering": 42.6,
-    "bl": 69.4,
-    "ci": 3.6
+    "engineering": 42.6
    },
    "low": {
     "score": 29.4,
@@ -178,9 +158,7 @@ const models = [
     "financeAndAccounting": 57.2,
     "strategyAndOps": 59.4,
     "legal": 55,
-    "engineering": 61.2,
-    "bl": 75.6,
-    "ci": 3.7
+    "engineering": 61.2
    },
    "xhigh": {
     "score": 55.6,
@@ -190,9 +168,7 @@ const models = [
     "financeAndAccounting": 55.5,
     "strategyAndOps": 57.9,
     "legal": 52.8,
-    "engineering": 59.8,
-    "bl": 76.4,
-    "ci": 6.7
+    "engineering": 59.8
    },
    "high": {
     "score": 54.8,
@@ -202,9 +178,7 @@ const models = [
     "financeAndAccounting": 54.8,
     "strategyAndOps": 58,
     "legal": 51.4,
-    "engineering": 58.7,
-    "bl": 76.7,
-    "ci": 3.1
+    "engineering": 58.7
    },
    "medium": {
     "score": 52.4,
@@ -214,9 +188,7 @@ const models = [
     "financeAndAccounting": 51.6,
     "strategyAndOps": 56.3,
     "legal": 48.8,
-    "engineering": 56,
-    "bl": 76.9,
-    "ci": 3.1
+    "engineering": 56
    },
    "low": {
     "score": 40.6,
@@ -226,9 +198,7 @@ const models = [
     "financeAndAccounting": 42.3,
     "strategyAndOps": 48.4,
     "legal": 40.2,
-    "engineering": 44.4,
-    "bl": 68.3,
-    "ci": 2.7
+    "engineering": 44.4
    }
   }
  },
@@ -249,9 +219,7 @@ const models = [
     "financeAndAccounting": 60.9,
     "strategyAndOps": 63.3,
     "legal": 58.7,
-    "engineering": 66.7,
-    "bl": 78,
-    "ci": 4
+    "engineering": 66.7
    },
    "xhigh": {
     "score": 61.8,
@@ -261,9 +229,7 @@ const models = [
     "financeAndAccounting": 60.2,
     "strategyAndOps": 62,
     "legal": 56.9,
-    "engineering": 65.3,
-    "bl": 79.7,
-    "ci": 7.4
+    "engineering": 65.3
    },
    "high": {
     "score": 60.3,
@@ -273,9 +239,7 @@ const models = [
     "financeAndAccounting": 59,
     "strategyAndOps": 61.6,
     "legal": 56.1,
-    "engineering": 63.7,
-    "bl": 79.3,
-    "ci": 3.5
+    "engineering": 63.7
    },
    "medium": {
     "score": 57,
@@ -285,9 +249,7 @@ const models = [
     "financeAndAccounting": 54.5,
     "strategyAndOps": 57.3,
     "legal": 52.7,
-    "engineering": 59.9,
-    "bl": 80.6,
-    "ci": 3.8
+    "engineering": 59.9
    },
    "low": {
     "score": 45.7,
@@ -297,9 +259,7 @@ const models = [
     "financeAndAccounting": 45.1,
     "strategyAndOps": 48.6,
     "legal": 45.6,
-    "engineering": 50.5,
-    "bl": 73.9,
-    "ci": 1.8
+    "engineering": 50.5
    }
   }
  },
@@ -330,9 +290,7 @@ const models = [
     "financeAndAccounting": 60.7,
     "strategyAndOps": 63.4,
     "legal": 58.1,
-    "engineering": 68.3,
-    "bl": 83.4,
-    "ci": 5.3
+    "engineering": 68.3
    },
    "xhigh": {
     "score": 62.2,

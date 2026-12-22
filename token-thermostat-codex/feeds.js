@@ -1,35 +1,24 @@
-const feeds={aa:null,bl:null};
+const feeds={aa:null};
 const original=new Map(all.map(r=>[r.id,{...r}]));
 const dateLabel=ts=>new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function drawFeed(id,answer){
- const data=answer.data, aa=id==='aa';
+ const data=answer.data;
  const msg=$(id+'Status');
  if(data?.rows){
    feeds[id]=data;
    for(const r of all){
     const d=data.rows[models[r.i].id+'@'+r.e], originalRow=original.get(r.id);
-    if(aa){
      r.liveAA=Object.keys(d||{});
      for(const f of ['score','cost','legal','financeAndAccounting','strategyAndOps','engineering'])r[f]=d?.[f]??originalRow[f]
-    }else{
-     r.bl=d?.bl??(data.limited?originalRow.bl:undefined);r.ci=d?d.ci:(data.limited?originalRow.ci:undefined);r.liveBL=!!d
-    }
-   }
-   if(!aa&&index==='bl'&&(!eligible(current)||!eligible(other))){
-     const visible=pool();
-     if(visible.length<2){index='score';$('measure').value=index}
-     else {if(!eligible(current))current=visible[0];other=alternative(current)||current}
    }
    if(page!=='sources')refresh(false);
  }
  const prefix=answer.connected?'Connected. ':'';
- const desc=data?Object.keys(data.rows).length+' matched settings · Index v'+data.version+' · '+(aa?'Retrieved ':'Source date '+data.date+' · Retrieved ')+dateLabel(data.updated)+'.':'Using the built-in snapshot.';
+ const desc=data?Object.keys(data.rows).length+' matched settings · Index v'+data.version+' · '+'Retrieved '+dateLabel(data.updated)+'.':'Using the built-in snapshot.';
  msg.textContent=(data?.limited?'Top 100 feed. Other scored settings use the original snapshot. ':'')+(answer.error?answer.error+' ':'')+prefix+desc+(answer.cached&&answer.connected?' Using saved results.':'');
- if(aa){
-   $('aaOriginal').hidden=!answer.snapshot;
-   $('aaRefresh').hidden=!!answer.snapshot;
- }
- $('dataStamp').textContent=(feeds.aa?'AA checked '+dateLabel(feeds.aa.updated):'AA snapshot · Dec 14, 2026')+'  /  '+(feeds.bl?'BenchLeader · '+feeds.bl.date:'BenchLeader snapshot · Dec 15 UTC');
+ $('aaOriginal').hidden=!answer.snapshot;
+ $('aaRefresh').hidden=false;
+ $('dataStamp').textContent=(feeds.aa?'AA checked '+dateLabel(feeds.aa.updated):'AA snapshot · Dec 14, 2026');
 }
 async function connectFeed(id,action='check'){
  const controls=[$(id+'Refresh')];
@@ -60,7 +49,7 @@ async function connectFeed(id,action='check'){
  }catch{$(id+'Status').textContent='Connection unavailable. The displayed data is unchanged.'}
  finally{controls.forEach(b=>b.disabled=!!b.dataset.blocked)}
 }
-for(const id of ['aa','bl']){
+for(const id of ['aa']){
  $(id+'Refresh').onclick=()=>connectFeed(id,'refresh');
  connectFeed(id)
 }

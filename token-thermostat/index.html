@@ -136,10 +136,7 @@
   <section class="controls" aria-label="Chart controls">
     <div class="control-group">
       <span class="control-label">Capability score from</span>
-      <div class="segmented" role="group" aria-label="Capability source">
-        <button class="seg-btn active" data-source="aa" type="button">Artificial Analysis</button>
-        <button class="seg-btn" data-source="bl" type="button">BenchLeader</button>
-      </div>
+      <span>Artificial Analysis</span>
     </div>
     <div class="control-group">
       <span class="control-label">Cell shows</span>
@@ -221,14 +218,14 @@
 
 <script>
 (function(){
-  var DATA, CELLS = [], state = { source:'aa', color:'cost', pick:null, detail:null };
+  var DATA, CELLS = [], state = { color:'cost', pick:null, detail:null };
   var EFFORT_LABELS = { low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' };
   var FAMILY_ORDER = { haiku:0, sonnet:1, opus:2, fable:3 };
 
   function byId(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function fmtCost(c){ return '$' + (c < 1 ? c.toFixed(2) : c.toFixed(2)); }
-  function fmtCap(c){ return state.source === 'aa' ? String(Math.round(c)) : c.toFixed(1); }
+  function fmtCap(c){ return String(Math.round(c)); }
   function label(c){ return c.model.name + ' ' + EFFORT_LABELS[c.effort]; }
 
   // Build the flat list of cells for the chosen capability source.
@@ -240,8 +237,7 @@
         var cap = null, cost = null;
         if (cell){
           cost = cell.cost;
-          cap = state.source === 'aa' ? cell.aa
-            : (DATA.benchleader && DATA.benchleader.scores[m.id + '@' + e] != null ? DATA.benchleader.scores[m.id + '@' + e] : null);
+          cap = cell.aa;
         }
         CELLS.push({ model:m, effort:e, cap:cap, cost:cost, ok: cap != null && cost != null });
       });
@@ -327,7 +323,7 @@
     var vals = ok.map(metric), minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals), span = (maxV-minV)||1;
     var stops = currentRamp();
 
-    byId('gridDek').textContent = 'Each cell shows capability (' + (state.source==='aa' ? 'Artificial Analysis Intelligence Index' : 'BenchLeader Index') +
+    byId('gridDek').textContent = 'Each cell shows capability (' + 'Artificial Analysis Intelligence Index' +
       ', higher is stronger) and the dollars one task costs at that setting. ' + (byCost ? 'Redder means pricier.' : 'Redder means stronger.');
 
     var g = byId('heatgrid'); g.innerHTML = '';
@@ -470,13 +466,12 @@
   }
 
   function renderFooter(){
-    var aa = DATA.source, bl = DATA.benchleader;
-    byId('stamp').innerHTML = (DATA.pulledAt ? 'Live pull ' + esc(new Date(DATA.pulledAt).toLocaleString([], { dateStyle:'medium', timeStyle:'short' })) : 'Daily data ' + esc(DATA.updated)) + ' &middot; capability and cost from <a href="' + aa.url + '">Artificial Analysis</a>' +
-      (bl ? ' &middot; BenchLeader scores as of ' + esc(bl.asOf) : '');
+    var aa = DATA.source;
+    byId('stamp').innerHTML = (DATA.pulledAt ? 'Live pull ' + esc(new Date(DATA.pulledAt).toLocaleString([], { dateStyle:'medium', timeStyle:'short' })) : 'Daily data ' + esc(DATA.updated)) + ' &middot; capability and cost from <a href="' + aa.url + '">Artificial Analysis</a>';
     byId('disclaimer').innerHTML =
       'Capability (Artificial Analysis) is its Intelligence Index' + (aa.indexVersion ? ' v' + esc(aa.indexVersion) : '') + '. Cost per task is the dollars Artificial Analysis measured to run its index, divided by its tasks, at that model and effort, so it already includes how many thinking tokens each setting burns. ' +
-      'Data: <a href="' + aa.url + '">Artificial Analysis</a>' + (bl ? ' and <a href="' + bl.url + '">BenchLeader</a> (CC BY 4.0)' : '') + '. ' +
-      'The model list and Artificial Analysis figures refresh every morning, or any time you press Refresh (shared pull, renewed at most every 2 hours). The BenchLeader column is a snapshot dated ' + (bl ? esc(bl.asOf) : 'n/a') + ' and is refreshed by hand. These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
+      'Data: <a href="' + aa.url + '">Artificial Analysis</a>' + '. ' +
+      'The model list and Artificial Analysis figures refresh every morning, or any time you press Refresh (shared pull, renewed at most every 2 hours). These are benchmark averages, not a forecast of your own tasks; a setting that wins here can still be wrong for a particular job.';
   }
 
   function recompute(){ state.detail = null; buildCells(); setupSliders(); renderPickers(); renderCompare(); renderInsights(); }
@@ -502,11 +497,6 @@
 
   function wire(){
     byId('refreshBtn').addEventListener('click', refreshNow);
-    document.querySelectorAll('[data-source]').forEach(function(b){ b.addEventListener('click', function(){
-      document.querySelectorAll('[data-source]').forEach(function(x){ x.classList.remove('active'); });
-      b.classList.add('active'); state.source = b.getAttribute('data-source');
-      byId('needCap').value = ''; recompute();
-    }); });
     document.querySelectorAll('[data-color]').forEach(function(b){ b.addEventListener('click', function(){
       document.querySelectorAll('[data-color]').forEach(function(x){ x.classList.remove('active'); });
       b.classList.add('active'); state.color = b.getAttribute('data-color'); renderGrid();
@@ -521,7 +511,6 @@
     .then(function(d){
       d.models.sort(function(a,b){ return FAMILY_ORDER[a.family]-FAMILY_ORDER[b.family]; });
       DATA = d;
-      if (!d.benchleader) document.querySelector('[data-source="bl"]').hidden = true;
       populateSelects(); wire(); renderFooter(); recompute();
     })
     .catch(function(e){ byId('stamp').textContent = 'Could not load data/thermostat.json (' + e.message + '). Open this page from a web server, not as a local file.'; });
