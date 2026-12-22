@@ -10,12 +10,14 @@
 .targetModule #rangeInfo {
   --dialTop:#fff; --dialBase:#dbe5ef; --dialEdge:#acbdca; --dialRim:#fff;
   --dialInk:#152c3e; --dialMuted:#40576b; --dialBadge:#c0e9f6; --badgeInk:#123d54;
-  --minAA:#1162ad; --optAA:#007642; --maxAA:#bd303b;
+  --minAA:#376789; --optAA:#007b79; --maxAA:#495b63;
+  --aaScale0:#457b9d; --aaScale1:#65a9bd; --aaScale2:#007b79; --aaScale3:#72aeb5; --aaScale4:#879da4;
 }
 :host(.dark) .targetModule #rangeInfo {
   --dialTop:#39444f; --dialBase:#1b222b; --dialEdge:#121920; --dialRim:#8babbc;
   --dialInk:#f3fbff; --dialMuted:#b4cfdb; --dialBadge:#93e7f0; --badgeInk:#11323e;
-  --minAA:#74c4ff; --optAA:#66f0ac; --maxAA:#ff8188;
+  --minAA:#98c1d9; --optAA:var(--efficient,#69d9c8); --maxAA:var(--m3,#f1faee);
+  --aaScale0:var(--m1,#457b9d); --aaScale1:#74afc1; --aaScale2:var(--efficient,#69d9c8); --aaScale3:var(--m2,#a8dadc); --aaScale4:var(--m3,#f1faee);
 }
 .consoleReadout:has(#rangeInfo) { grid-template-columns:minmax(310px, 1fr) minmax(0,1.25fr); }
 .consoleReadout .targetModule { padding:12px; order:0; }
@@ -36,11 +38,13 @@
 }
 .efficiency-compare[hidden] {display:none}
 .consoleRecommendation .efficiency-compare {
-  --trade-min:#1162ad; --trade-opt:#007642; --trade-max:#bd303b;
+  --trade-min:#376789; --trade-opt:#007b79; --trade-max:#495b63;
+  --trade-fill-min:#457b9d; --trade-fill-opt:#007b79; --trade-fill-max:#879da4;
   --trade-rule:#bfccd5; --trade-muted:#40576b; --trade-track:#152c3e14;
 }
 :host(.dark) .consoleRecommendation .efficiency-compare {
-  --trade-min:#74c4ff; --trade-opt:#66f0ac; --trade-max:#ff8188;
+  --trade-min:#98c1d9; --trade-opt:var(--efficient,#69d9c8); --trade-max:var(--m3,#f1faee);
+  --trade-fill-min:var(--m1,#457b9d); --trade-fill-opt:var(--efficient,#69d9c8); --trade-fill-max:var(--m3,#f1faee);
   --trade-rule:#516573; --trade-muted:#b4cfdb; --trade-track:#ffffff16;
 }
 .tradeoff-heading,.tradeoff-top,.tradeoff-data {display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
@@ -69,4 +73,12 @@
   .instrument:has(.efficiency-compare) .recommendation-panel {order:0;border-bottom:0;border-top:1px solid #59615c}
   .efficiency-compare {margin-top:16px;padding-top:12px}
   .tradeoff-rows {gap:10px}
+}
+
+/* ChatGPT/Codex: reuse the spectrum's steel, aqua and pearl finish. */
+.consoleRecommendation .tradeoff-row {--trade-fill:var(--trade-fill-min)}
+.consoleRecommendation .tradeoff-row.tradeoff-opt {--trade-fill:var(--trade-fill-opt)}
+.consoleRecommendation .tradeoff-row.tradeoff-max {--trade-fill:var(--trade-fill-max)}
+.consoleRecommendation .tradeoff-track>span {
+  background:linear-gradient(90deg,color-mix(in srgb,var(--trade-fill) 65%,var(--face)),var(--trade-fill) 56%,color-mix(in srgb,var(--trade-fill) 85%,#e0fbff));
 }

@@ -37,7 +37,12 @@
   for(let i=-29;i<=29;i++){
     const pos = Math.min(4,Math.max(0,2+i/8)), j = Math.min(3,Math.floor(pos));
     const rgb = stops[j].map((v,k)=>Math.round(v+(stops[j+1][k]-v)*(pos-j)));
-    scale += mark(i*angle/16,91,7,4.6,'rgb('+rgb.join(',')+')',Math.min(1,(30-Math.abs(i))/14));
+    const mix = Math.round((pos-j)*10000)/100;
+    const from='var(--aaScale'+j+',rgb('+stops[j].join(',')+'))';
+    const to='var(--aaScale'+(j+1)+',rgb('+stops[j+1].join(',')+'))';
+    const paint='color-mix(in srgb,'+from+' '+(100-mix)+'%,'+to+')';
+    scale += mark(i*angle/16,91,7,4.6,'rgb('+rgb.join(',')+')',Math.min(1,(30-Math.abs(i))/14))
+      .replace('/>',' style="stroke:'+paint+'"/>');
   }
   let ticks = '';
   for(let i=-35;i<=35;i++){
