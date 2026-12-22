@@ -107,6 +107,7 @@
       scenario = { ...scenarioDefaults, objective, tolerance: 0, delta: minimum - base },
       p = calculate(t, scenario, choices),
       b = p.best;
+    p.band = band;
     currentPlan = p;
     ThermoV2.draw($('rangeInfo'),band,b,p.options,p.sort);
     const bounds=ThermoV2.tradeoff($('efficiencyCompare'),band,b,p.options,p.sort);
@@ -121,7 +122,7 @@
       'guideEstimate',
       'Level ' + complexityLevel + ' · ' + levelNames[complexityLevel - 1] + '. ' + estimateNote,
     );
-    put('minLine', 'Optimal target  ' + p.min);
+    put('minLine', 'Min '+band.min+' · Max '+band.max+(band.open?'+':'')+' · Optimal '+band.opt);
     put(
       'verb',
       !b
@@ -525,6 +526,15 @@
     }
   }
 
+function rangeLayer(band, left, right, y, colors) {
+  if (!band || right <= left) return '';
+  const top = y(band.max), bottom = y(band.min);
+  const edge = (v, color, dash) => '<path d="M'+left+' '+v+'H'+right+'" style="stroke:'+color+';stroke-width:1.4;stroke-dasharray:'+dash+';fill:none"/>';
+  return '<g class="aa-range" pointer-events="none"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" style="fill:'+colors[1]+';fill-opacity:.09;stroke:none"/>'+edge(bottom,colors[0],'3 4')+edge(top,colors[2],'9 4')+'</g>';
+}
+function rangeCaption(b) {
+  return 'Min '+b.min+' · Optimal '+b.opt+' · Max '+b.max+(b.open?'+':'')+' AA';
+}
   function simpleGraph() {
     const p = currentPlan,
       k = $('goal').value,
@@ -542,7 +552,7 @@
       B = h - (small ? 44 : 69),
       dx = (R - L) / Math.max(1, front.length - 1),
       compact = dx < 59;
-    const y = (v) => B - ((B - T) * v) / Math.max(70, p.min + 2, ...front.map((r) => r.score + 2)),
+    const y = (v) => B - ((B - T) * v) / Math.max(70, p.band.max + 2, ...front.map((r) => r.score + 2)),
       x = (i) => L + i * dx,
       ix = front.findIndex((r) => r.id === b?.id),
       gx = x(ix),
@@ -561,6 +571,7 @@
     let g =
       '<defs><linearGradient id="curveSpectrum"><stop stop-color="var(--curve-start)"/><stop offset=".55" stop-color="var(--stroke)"/><stop offset="1" stop-color="var(--curve-end)"/></linearGradient>' +
       '<linearGradient id="shade" x2="0%" y2="100%"><stop stop-color="var(--stroke)" stop-opacity=".17"/><stop offset="1" stop-color="var(--stroke)" stop-opacity="0"/></linearGradient></defs>';
+    g += rangeLayer(p.band,L,R,y,['var(--curve-start,#457b9d)','var(--task)','var(--curve-end,#617986)']);
     for (let j = 0; j <= 60; j += 20) {
       g += line(L, y(j), R, y(j), 'var(--gridline)', 1, j ? 'stroke-dasharray="1 5"' : '');
       if (Math.abs(y(j) - gy) > 15) g += text(L - 9, y(j) + 4, j, 'end');
@@ -672,6 +683,7 @@
         Math.min(20, dx / 2 + 1) +
         '" fill="transparent"/></g>';
     });
+    svg.setAttribute('aria-label',rangeCaption(p.band));
     svg.innerHTML = g;
     put(
       'axis',
@@ -722,7 +734,7 @@
       b = p.best;
     const floor = Math.min(0.005, ...choices.map((r) => r.cost)),
       ceiling = Math.max(8, ...choices.map((r) => r.cost * 1.04));
-    const maxScore = Math.max(70, p.min + 3, ...choices.map((r) => r.score + 3));
+    const maxScore = Math.max(70, p.band.max + 3, ...choices.map((r) => r.score + 3));
     const x = (v) => L + (R - L) * (cost ? Math.log(v / floor) / Math.log(ceiling / floor) : v / 80000),
       y = (v) => B - ((B - T) * v) / maxScore;
     const xy = (r) => [x(r[k]), y(r.score)],
@@ -792,6 +804,7 @@
     }
     let g = '',
       gy = y(p.min);
+    g += rangeLayer(p.band,L,R,y,['var(--curve-start,#457b9d)','var(--task)','var(--curve-end,#617986)']);
     for (const j of [0, 20, 40, 60]) {
       g += line(L, y(j), R, y(j), 'var(--gridline)', 1, j ? 'stroke-dasharray="1 5"' : '');
       if (Math.abs(y(j) - gy) > 15) g += text(L - 9, y(j) + 4, j, '', 'end');
@@ -1042,6 +1055,7 @@
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.setAttribute('width', '100%');
     svg.setAttribute('height', h);
+    svg.setAttribute('aria-label',rangeCaption(p.band));
     svg.innerHTML = g;
     put(
       'axis',

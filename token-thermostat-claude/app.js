@@ -499,7 +499,7 @@ function render({ preserveEntry = false } = {}) {
   renderRanking(result, ladder, value, emptyDetail);
   renderSpectrum(value, result.best);
   renderMatrix();
-  renderCurve(utility, rows, value, metric, togglePin, pins);
+  renderCurve(utility, rows, value, metric, togglePin, pins, band);
 }
 
 function showValidity(invalid) {

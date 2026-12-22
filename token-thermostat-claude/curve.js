@@ -1,3 +1,12 @@
+function rangeLayer(band, left, right, y, colors) {
+  if (!band || right <= left) return '';
+  const top = y(band.max), bottom = y(band.min);
+  const edge = (v, color, dash) => '<path d="M'+left+' '+v+'H'+right+'" style="stroke:'+color+';stroke-width:1.4;stroke-dasharray:'+dash+';fill:none"/>';
+  return '<g class="aa-range" pointer-events="none"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" style="fill:'+colors[1]+';fill-opacity:.09;stroke:none"/>'+edge(bottom,colors[0],'3 4')+edge(top,colors[2],'9 4')+'</g>';
+}
+function rangeCaption(b) {
+  return 'Min '+b.min+' · Optimal '+b.opt+' · Max '+b.max+(b.open?'+':'')+' AA';
+}
 import { rank } from './rank.js';
 
 const effortLabels = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
@@ -100,6 +109,7 @@ function plot(view) {
 
   const plottedValues = expanded || !validTarget(target) ? points.map(row => row.points) : points.map(row => Math.min(row.points, target));
   if (validTarget(target)) plottedValues.push(target);
+  if (view.band) plottedValues.push(view.band.min,view.band.max);
   const low = Math.max(0, Math.floor((Math.min(...plottedValues) - 3) / 5) * 5);
   const high = Math.max(low + 10, Math.ceil((Math.max(...plottedValues) + 3) / 5) * 5);
   const y = value => bottom - (bottom - top) * ((value - low) / (high - low));
@@ -107,7 +117,7 @@ function plot(view) {
 
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('height', height);
-  svg.setAttribute('aria-label', `${metricLabels[metric]} points by cost per task${expanded ? ', with raw model scores' : ''}`);
+  svg.setAttribute('aria-label', `${metricLabels[metric]} points by cost per task${view.band ? ", "+rangeCaption(view.band) : ""}${expanded ? ', with raw model scores' : ''}`);
   const scale = [low, (high + low) / 2, high];
   const guides = scale.map(n => `<path class="utility-gridline" d="M${left} ${y(n)}H${right}"/>${text(left - 7, y(n) + 4, fmt(n), 'end')}`).join('');
   const prices = budgetTicks(points, compact ? 3 : 7);
@@ -170,7 +180,7 @@ function plot(view) {
   const efficient = steps(points, Infinity).map((step, i) => `${i ? 'L' : 'M'}${x(step.cost)} ${y(step.points)}`).join('');
   const utility = expanded ? `<path class="utility-step utility-efficient" d="${efficient}"/>`
     : `<path class="utility-area" d="${shade}"/><path class="utility-step" d="${path}"/>`;
-  svg.innerHTML = `${guides}${priceTicks}${text((left + right) / 2, height - 4, 'USD / task · log scale', 'middle')}
+  svg.innerHTML = `${rangeLayer(view.band,left,right,y,['#69bbff','#67efa0','#ff7976'])}${guides}${priceTicks}${text((left + right) / 2, height - 4, 'USD / task · log scale', 'middle')}
     ${targetLine}${goldLine}${traces}${utility}${leaders}${plateauMark}${dots}${tags}`;
   for (const dot of svg.querySelectorAll('[data-id]')) {
     dot.onpointerenter = () => paintSelection(view, dot.dataset.id);
@@ -310,7 +320,7 @@ function updateLegend(view) {
     : validTarget(view.target) ? 'Useful score, capped at target' : 'Best available score';
 }
 
-export function renderCurve(container, rows, target, metric = 'score', compare, pins) {
+export function renderCurve(container, rows, target, metric = 'score', compare, pins, band = null) {
   if (!container) return;
   const view = views.get(container) ?? createView(container);
   views.set(container, view);
@@ -324,7 +334,7 @@ export function renderCurve(container, rows, target, metric = 'score', compare, 
   }
   const alternative = points.reduce((bestSoFar, row) => !bestSoFar || row.points > bestSoFar.points ? row : bestSoFar, null);
   const selected = rows.find(row => row.id === view.pinned) ?? best ?? alternative ?? rows[0];
-  Object.assign(view, { compare, pins, rows, target, metric, best: capped ? best : null, points, models, selected: selected?.id,
+  Object.assign(view, { band: capped ? band : null, compare, pins, rows, target, metric, best: capped ? best : null, points, models, selected: selected?.id,
     model: selected && modelId(selected), frontier: steps(points, capped ? target : Infinity) });
   const summary = !points.length ? 'No settings have both a score and a cost for this benchmark.'
     : !capped ? 'Set a minimum score to see where additional spending stops adding useful points.'
@@ -334,7 +344,7 @@ export function renderCurve(container, rows, target, metric = 'score', compare, 
   view.el('summary').hidden = !summary;
   view.el('plot').hidden = !points.length;
   view.el('target-key').hidden = !capped;
-  view.el('target-key').textContent = capped ? `${formatTarget.format(target)}-point target` : '';
+  view.el('target-key').textContent = view.band ? rangeCaption(view.band) : capped ? `${formatTarget.format(target)}-point target` : '';
   updateLegend(view);
   view.el('toggle').disabled = !models.size;
   showLevels(view);
