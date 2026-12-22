@@ -101,15 +101,21 @@
   function render() {
     const t = catalog[+$('job').value - 1] || generalTask,
       objective = $('goal').value,
-      minimum =
-        manualTarget === null || $('guideObjective').value.trim()
-          ? minimumScores[complexityLevel - 1]
-          : manualTarget,
+      band = ThermoV2.profile($('guideObjective').value.trim() || (manualTarget===null && manualTask ? t.name : ''),complexityLevel,manualTarget!==null&&!$('guideObjective').value.trim()?manualTarget:null),
+      minimum = band.opt,
       base = taskTarget(t, scenarioDefaults).suggested,
-      scenario = { ...scenarioDefaults, objective, delta: minimum + scenarioDefaults.tolerance - base },
+      scenario = { ...scenarioDefaults, objective, tolerance: 0, delta: minimum - base },
       p = calculate(t, scenario, choices),
       b = p.best;
     currentPlan = p;
+    ThermoV2.paint($('rangeInfo'),band,b?.score,choices);
+    const dial=$('targetDial'), angle=x=>x*270/80;
+    dial.style.background='conic-gradient(from 225deg,#65777b 0deg '+angle(band.min)+'deg,#42cbbb '+angle(band.min)+'deg '+angle(band.max)+'deg,#65777b '+angle(band.max)+'deg 270deg,transparent 270deg)';
+    dial.style.position='relative';
+    let notch=dial.querySelector('.optNotch');
+    if(!notch){notch=document.createElement('i');notch.className='optNotch';dial.append(notch)}
+    notch.style.cssText='position:absolute;top:-2%;left:calc(50% - 2px);width:4px;height:52%;transform-origin:bottom center;pointer-events:none;z-index:3;background:linear-gradient(#ff904e 0 30%,transparent 30%);transform:rotate('+(angle(minimum)-135)+'deg)';
+
     const selected = choices.find((row) => row.id === $('current').value) || b;
     focusModel = selected?.i ?? models.length - 1;
     inspectId = selected?.id || (models.length - 1) + '-max';
@@ -120,7 +126,7 @@
       'guideEstimate',
       'Level ' + complexityLevel + ' · ' + levelNames[complexityLevel - 1] + '. ' + estimateNote,
     );
-    put('minLine', 'Task minimum  ' + p.min);
+    put('minLine', 'Optimal target  ' + p.min);
     put(
       'verb',
       !b
@@ -135,7 +141,7 @@
       'method',
       'The estimated target for this activity is ' +
         p.target +
-        ' ± 2. A score of ' +
+        '. A score of ' +
         p.min +
         ' or higher on the Artificial Analysis Intelligence index qualifies. The score is a general benchmark. Your task may need more or less.',
     );
@@ -384,9 +390,9 @@
     target.value = min;
     target.disabled = Boolean($('guideObjective').value.trim());
     put('targetValue', min);
-    put('targetHelp', target.disabled ? 'Target set by your task description.' : 'Adjust the task minimum.');
+    put('targetHelp', target.disabled ? 'Target set by your task description.' : 'Adjust the optimal target.');
     $('targetDial').style.setProperty?.('--dial-progress', (min / 80) * 270 + 'deg');
-    put('meterLegend', 'Reference line · ' + min + ' point minimum. Select a bar to compare settings.');
+    put('meterLegend', 'Reference line · ' + min + ' point optimum. Select a bar to compare settings.');
     globalThis.ThermostatSpectrum.render($('meterBanks'), {
       groups: shortNames.map((name, index) => ({
         name, rows: choices.filter(row => row.i === index).map(row => ({
@@ -1155,7 +1161,7 @@
     clearTimeout(assessmentTimer);
     if (automatic) {
       put('guideEstimate', 'Estimating complexity…');
-      assessmentTimer = setTimeout(updateDescription, 250);
+      assessmentTimer = setTimeout(updateDescription, 120);
     } else updateDescription();
   }
 
@@ -1190,6 +1196,7 @@
     button.onclick = () => {
       if (descriptionField.value.trim()) return;
       manualTarget = null;
+      manualTask=''; $('job').value='';
       complexityLevel = manualLevel = index + 1;
       estimateNote = 'Selected manually.';
       render();

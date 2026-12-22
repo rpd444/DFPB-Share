@@ -42,12 +42,20 @@ function choose(id,preset=scenarioDefaults,keep=false){
 // Carry the guide's activity and priority into the advanced planner.
 window.planFromGuide=(id,target,objective)=>{
  const base=taskTarget(catalog[id-1],scenarioDefaults).suggested;
- s={...scenarioDefaults,delta:target-base,objective};
+ s={...scenarioDefaults,delta:target-ThermoV2.profile(catalog[id-1].name).opt,tolerance:0,objective};
  choose(id,s)
 };
 $('whichTask').onchange=e=>choose(+e.target.value);
 $('quickTask').onchange=e=>{if(e.target.value)choose(+e.target.value);else{pinned=false;markPlan()}};
 document.querySelector('.describeLink').onclick=()=>{showPane('plan');setTimeout(()=>$('request').focus(),80)};
+let estimateTimer;
+function previewRange(){
+ const q=$('request').value.trim();
+ const band=ThermoV2.profile(q||task.name);
+ ThermoV2.paint($('taskRange'),band,band.opt);
+ return band;
+}
+$('request').addEventListener('input',()=>{clearTimeout(estimateTimer);estimateTimer=setTimeout(previewRange,120)});
 $('ask').onsubmit=e=>{
  e.preventDefault();const str=$('request').value.trim(),matches=matchTasks(str),inferred=inferScenario(str);
  $('suggestions').hidden=false;
@@ -58,7 +66,7 @@ $('ask').onsubmit=e=>{
 
  return '<button class="match" data-match="'+t.id+'">'+esc(t.name)+'</button>'
  }).join(''));
- const pick=id=>{choose(id,inferred,true);document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.match===id))};
+ const pick=id=>{const band=previewRange();inferred.tolerance=0;inferred.delta=0;inferred.complexity=1;inferred.volume=1;choose(id,inferred,true);document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.match===id))};
  $('suggestions').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(+b.dataset.match));pick(matches[0].t.id)
 };
 function sync(){
@@ -68,7 +76,7 @@ function sync(){
 }
 for(const k of ['complexity','stakes','volume'])$(k).onchange=()=>{s[k]=$(k).selectedIndex;s.delta=0;render();loadTrial(true)};
 $('objective').onchange=()=>{s.objective=$('objective').value;render()};
-$('threshold').oninput=()=>{s.delta=+$('threshold').value-plan.suggested;render()};
+$('threshold').oninput=()=>{s.delta+=+$('threshold').value-plan.target;render()};
 $('tolerance').oninput=()=>{s.tolerance=+$('tolerance').value;render()};
 $('resetTask').onclick=()=>{s.delta=0;s.tolerance=2;render()};
 for(const [id,k] of [['budget','dollars'],['tokenBudget','tokens']])$(id).oninput=()=>{if($(id).validity.valid){s[k]=+$(id).value;render()}};
@@ -113,7 +121,11 @@ function chart(){
 }
 function tiers(){return [plan.best,plan.step,plan.strongest].map((r,i,a)=>r&&a.indexOf(r)===i?r:null)}
 function render(){
- plan=calculate(task,s,all,logs);const p=plan,b=p.best,u=p.upgrade;
+ const band=previewRange();
+ const adjusted=taskTarget(task,s);
+ const goal=Math.min(80,Math.max(1,band.opt+adjusted.change[0]+adjusted.change[2]+s.delta));
+ const active={...s,delta:goal-adjusted.suggested};
+ plan=calculate(task,active,all,logs);const p=plan,b=p.best,u=p.upgrade;
  txt('workName',task.name);txt('workGoal',task.detail);txt('taskStatus',s.delta?'Custom target':'Estimated target');
  txt('goal',p.target);txt('allowance','±'+s.tolerance);txt('thresholdNote','AA Intelligence · Pass at '+p.min+' or above');
  for(const [k,v] of [['threshold',p.target],['tolerance',s.tolerance]]){$(k).value=v;$(k).style.setProperty('--pos',100*(v- +$(k).min)/($(k).max-$(k).min)+'%')}
@@ -168,7 +180,7 @@ function details(){
  const hist=logs[trialKey(task,s)]||{};
  el('trialRows',Object.keys(hist).filter(id=>by(id)).map(id=>'<button class="match" data-log="'+id+'">'+label(by(id))+' · '+Number(hist[id].ok)+'/'+Number(hist[id].n)+' accepted</button>').join(''));
  const signed=x=>x<0?'− '+(-x):'+ '+x;
- el('why','<p>Each task has eight editorial ratings from 0 to 4. The initial estimate is 10 plus twice the sum of the ratings. These are starting assumptions. No benchmark establishes the intelligence needed for this particular job.</p><div class="factors">'+taskFactors.map((f,i)=>'<span>'+f+' <b>'+task.ratings[i]+'/4</b></span>').join('')+'</div><p>Base '+p.base+' '+signed(p.change[0])+' complexity '+signed(p.change[1])+' consequences '+signed(p.change[2])+' review volume = '+p.suggested+' suggested. You selected '+p.target+' ± '+s.tolerance+'. A score of '+p.min+' qualifies. Scores above the band can win if they use fewer resources.</p><p>Each step in complexity changes the target by 8, consequences by 4 and volume by 2. Targets stay between 1 and 85. Tolerance is a preference, separate from statistical uncertainty. Small score gaps can reflect rounding or noise.</p><h3>How settings compete</h3><p>We compare the five common thinking levels on one scale, Artificial Analysis Intelligence. A qualifying setting wins by lowest cost, fewest output tokens or the geometric mean of those two values. Balanced gives equal weight to percentage changes in cost and tokens. The chart scales this measure relative to its lowest value. Ties favor higher scores.</p><p>“Step up” looks for a stronger setting near the top of the band or three points higher, whichever comes first. If none reaches that, it uses the most efficient stronger option. “Maximum” is the highest qualifying score. Repeated choices appear once.</p><h3>What the budget means</h3><p>Benchmark averages cover varied tests. Longer inputs, tools and retries can change usage. These estimates do not set a spending cap in ChatGPT or Codex. Check that the model has the tools and file access your task requires.</p><p>With recorded results, we estimate the cost of one accepted result as (mean attempt cost + failure rate × correction cost) ÷ first-pass acceptance rate. Output tokens are divided by the same acceptance rate. Include any extra AI correction tokens in your average per attempt. This assumes independent retries with unchanged odds. A zero-pass setting is excluded. Unrecorded settings receive no retry penalty, so require recorded results for a fair comparison of tested options. The pilot is separate.</p><a href="#sources">View rates and data sources →</a>');
+ el('why','<p>Task ranges use the activity, action and complexity cues. Original editorial ratings below are background only. No benchmark establishes the intelligence needed for this particular job.</p><div class="factors">'+taskFactors.map((f,i)=>'<span>'+f+' <b>'+task.ratings[i]+'/4</b></span>').join('')+'</div><p>Base '+p.base+' '+signed(p.change[0])+' complexity '+signed(p.change[1])+' consequences '+signed(p.change[2])+' review volume = '+p.suggested+' suggested. You selected '+p.target+' ± '+s.tolerance+'. A score of '+p.min+' qualifies. Scores above the band can win if they use fewer resources.</p><p>Each step in complexity changes the target by 8, consequences by 4 and volume by 2. Targets stay between 1 and 85. Tolerance is a preference, separate from statistical uncertainty. Small score gaps can reflect rounding or noise.</p><h3>How settings compete</h3><p>We compare the five common thinking levels on one scale, Artificial Analysis Intelligence. A qualifying setting wins by lowest cost, fewest output tokens or the geometric mean of those two values. Balanced gives equal weight to percentage changes in cost and tokens. The chart scales this measure relative to its lowest value. Ties favor higher scores.</p><p>“Step up” looks for a stronger setting near the top of the band or three points higher, whichever comes first. If none reaches that, it uses the most efficient stronger option. “Maximum” is the highest qualifying score. Repeated choices appear once.</p><h3>What the budget means</h3><p>Benchmark averages cover varied tests. Longer inputs, tools and retries can change usage. These estimates do not set a spending cap in ChatGPT or Codex. Check that the model has the tools and file access your task requires.</p><p>With recorded results, we estimate the cost of one accepted result as (mean attempt cost + failure rate × correction cost) ÷ first-pass acceptance rate. Output tokens are divided by the same acceptance rate. Include any extra AI correction tokens in your average per attempt. This assumes independent retries with unchanged odds. A zero-pass setting is excluded. Unrecorded settings receive no retry penalty, so require recorded results for a fair comparison of tested options. The pilot is separate.</p><a href="#sources">View rates and data sources →</a>');
  const list=p.allRows.slice().sort((a,b)=>Number(p.viable.includes(b))-Number(p.viable.includes(a))||p.sort(a,b));
  el('rankings','<p>Estimates per accepted result. Select any setting to inspect it in the benchmark matrix.</p><div class="taskScroll"><table><thead><tr><th>Model and effort</th><th>Score</th><th>Cost</th><th>Output</th><th>Accepted</th><th>Result</th></tr></thead><tbody>'+list.map(r=>{
  let status=r===p.best?'Recommended':r.p===0?'Zero passes':s.requireObserved&&r.p==null?'No trials':!p.options.includes(r)?'Over budget':r.score<p.min?'Below target':'Qualifies';
@@ -200,7 +212,7 @@ $('trialForm').onsubmit=e=>{
 $('forget').onclick=()=>{delete logs[trialKey(task,s)][$('trialSetting').value];persist();txt('trialMath','Results cleared for this setting.')};
 function library(){
  const q=$('findLibrary').value.trim().toLowerCase(),g=$('category').value;
- const rows=catalog.filter(t=>(!g||t.group===g)&&[t.name,t.detail,...t.keywords,t.group].join(' ').toLowerCase().includes(q)).map(t=>({t,p:calculate(t,scenarioDefaults,all,logs)}));
+ const rows=catalog.filter(t=>(!g||t.group===g)&&[t.name,t.detail,...t.keywords,t.group].join(' ').toLowerCase().includes(q)).map(t=>({t,p:calculate(t,{...scenarioDefaults,tolerance:0,delta:ThermoV2.profile(t.name).opt-taskTarget(t,scenarioDefaults).suggested},all,logs)}));
  const k=$('sortLibrary').value;
  if(k!=='group')rows.sort((a,b)=>k==='alpha'?a.t.name.localeCompare(b.t.name):k==='target'?a.p.target-b.p.target:(a.p.best?.ec??Infinity)-(b.p.best?.ec??Infinity));
  txt('listCount',rows.length+' of 40 tasks · Select a task to load the defaults. Moderate complexity, significant consequences, typical material, balanced, ±2 points. Estimates include any matching personal trials.');

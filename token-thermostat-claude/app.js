@@ -34,7 +34,7 @@ let rows = snapshot;
 let sourceStatus = { aa: { state: 'snapshot', date: snapshotDate } };
 const metric = 'score';
 let difficulty = levels.find(({ level }) => level === 3);
-let aaTarget = difficulty.target;
+let band=ThermoV2.profile('',3), aaTarget=band.opt, pendingTimer;
 let aaOrigin = 'Difficulty preset';
 let appliedDescription = '';
 let suggestions = [];
@@ -170,7 +170,7 @@ function buildDial() {
   for (let i = 0; i < 100; i++) {
     track.append(svgNode('path', {
       d: dialArc(i, Math.min(i + 1.24, 100), 112),
-      fill: 'none', stroke: spectrumColor(i + .5), 'stroke-width': 7,
+      fill: 'none', stroke: '#434e4e', 'stroke-width': 7,
       'stroke-linecap': i === 0 || i === 99 ? 'round' : 'butt',
     }));
   }
@@ -197,9 +197,9 @@ function buildDial() {
 function updateDial(value, preserveEntry) {
   const { title, units } = benchmarkNames[metric];
   setText('dialUnit', units);
-  setText('targetLabel', 'Minimum ' + title + ' points');
+  setText('targetLabel', 'Optimal ' + title + ' points');
   updateTargetOrigin();
-  slider.setAttribute('aria-label', 'Adjust minimum ' + title + ' points');
+  slider.setAttribute('aria-label', 'Adjust optimal ' + title + ' points');
   slider.setAttribute('aria-valuetext', value === null ? 'No target set' : digits.format(value) + ' ' + units);
   slider.value = value ?? 0;
   slider.style.setProperty('--position', (value ?? 0) + '%');
@@ -212,7 +212,7 @@ function updateDial(value, preserveEntry) {
     element(id).setAttribute('cx', center.x);
     element(id).setAttribute('cy', center.y);
   }
-  const inner = dialPoint(value, 120);
+  const inner = dialPoint(value, 103);
   const outer = dialPoint(value, 128);
   element('pointerNotch').setAttribute('d', `M ${inner.x} ${inner.y} L ${outer.x} ${outer.y}`);
 }
@@ -557,7 +557,9 @@ function render({ preserveEntry = false } = {}) {
   for (const button of difficultyLevels.children) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.level) === difficulty?.level));
   }
-  setText('difficultyExample', difficulty?.examples.join(' · ') || 'Adjust the minimum on the dial or choose a level.');
+  setText('difficultyExample', difficulty?.examples.join(' · ') || 'Adjust the optimal target on the dial or choose a level.');
+  element('rangeBand').setAttribute('d',band?dialArc(band.min,band.max,112):'');
+  ThermoV2.paint(element('rangeInfo'),band,result.best?.score,rows);
   updateDial(value, preserveEntry);
   renderRecommendation(ladder, value, emptyMessage, emptyDetail);
   renderRanking(result, ladder, value, emptyDetail);
@@ -572,6 +574,8 @@ function showValidity(invalid) {
 }
 
 function applyManual(value, preserveEntry) {
+  clearTimeout(pendingTimer);
+  band=value===null?null:ThermoV2.profile('',3,value);
   aaTarget = value;
   difficulty = null;
   aaOrigin = 'Manual target';
@@ -591,7 +595,10 @@ function updateTargetOrigin() {
 function selectDifficulty(level, origin) {
   usage.clear();
   difficulty = level;
-  aaTarget = level.target;
+  clearTimeout(pendingTimer);
+  if(origin==='Difficulty preset')taskDescription.value='';
+  band=ThermoV2.profile(taskDescription.value,level.level);
+  aaTarget=band.opt;
   aaOrigin = origin;
   appliedDescription = origin === 'Difficulty preset' ? '' : taskDescription.value.trim();
   showValidity(false);
@@ -833,7 +840,13 @@ async function reload(action) {
 taskDescription.addEventListener('input', () => {
   setEstimateFeedback('');
   updateTargetOrigin();
-  showSuggestions();
+  clearTimeout(pendingTimer);
+  pendingTimer=setTimeout(()=>{
+    const q=taskDescription.value.trim();
+    if(!q){selectDifficulty(levels[2],'Difficulty preset');hideSuggestions();return}
+    selectDifficulty(estimateTask(q),'Task estimate');
+    if(document.activeElement===taskDescription)showSuggestions();
+  },120);
 });
 taskDescription.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && highlightedSuggestion >= 0 && !taskSuggestions.hidden) {

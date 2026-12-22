@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#222a2a">
-  <title>Token Thermostat (Claude)</title>
+  <title>Token Thermostat 2.0 (Claude)</title>
   <link rel="icon" href="/token-thermostat-claude/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/token-thermostat-claude/style.css">
   <link rel="stylesheet" href="/token-thermostat-claude/curve.css">
   <link rel="stylesheet" href="/token-thermostat-claude/matrix.css">
   <script defer src="/token-thermostat-codex/catalog.js"></script>
-  <script defer src="/token-thermostat-codex/engine.js"></script>
+  <script defer src="/token-thermostat-codex/engine.js"></script><script defer src="/token-thermostat-codex/range.js"></script>
   <script defer src="/token-thermostat-codex/spectrum.js"></script>
   <script type="module" src="/token-thermostat-claude/app.js"></script>
 </head>
@@ -19,7 +19,7 @@
     <header class="masthead">
       <div class="masthead-brand">
         <img class="mark" src="/token-thermostat-claude/icon.svg" alt="" width="42" height="42">
-        <h1>Token Thermostat (Claude)</h1>
+        <h1>Token Thermostat 2.0 (Claude)</h1>
       </div>
       <nav aria-label="Thermostat views and related pages">
         <a class="thermo-view" href="#guide" id="guideLink" aria-current="page">Guide</a>
@@ -69,7 +69,7 @@
       <section class="instrument" aria-label="Capability target and model recommendation">
         <div class="target-panel">
           <div class="section-heading">
-            <h2>Minimum capability</h2>
+            <h2>Optimal capability</h2>
             <div class="target-actions">
               <span class="target-origin" id="targetOrigin">Difficulty preset</span>
               <button type="button" class="text-button" id="clearTarget">Clear target</button>
@@ -79,7 +79,7 @@
           <div class="dial">
             <svg id="dial" class="dial-face" viewBox="0 0 360 246" aria-hidden="true">
               <g id="dialTrack"></g>
-              <g id="dialTicks"></g>
+              <path id="rangeBand" fill="none" stroke="#61e4d4" stroke-width="11" stroke-linecap="round"/><g id="dialTicks"></g>
               <g id="dialPointer" hidden>
                 <path id="pointerNotch" class="pointer-notch"></path>
                 <circle id="pointerHalo" class="pointer-halo" r="9"></circle>
@@ -93,7 +93,7 @@
               <p class="target-error" id="targetError" hidden>Enter a value from 0 to 100.</p>
             </div>
           </div>
-          <div class="target-slider">
+          <div id="rangeInfo" role="status"></div><div class="target-slider">
             <input id="targetRange" type="range" min="0" max="100" step=".1" value="30" aria-label="Adjust minimum Artificial Analysis points">
           </div>
           <p class="metric-control">Artificial Analysis Intelligence Index</p>
@@ -174,7 +174,7 @@
             <p>Compare capability and resource use across model and effort settings.</p>
           </div>
           <div class="matrix-controls">
-            <label>Minimum points<input id="matrixTarget" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="No target"></label>
+            <label>Optimal points<input id="matrixTarget" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="No target"></label>
             <div class="matrix-mode segmented" role="group" aria-label="Resource measure">
               <button type="button" data-matrix-mode="cost" aria-pressed="true">Cost / task</button>
               <button type="button" data-matrix-mode="tokens" aria-pressed="false">Measured tokens</button>
