@@ -46,8 +46,7 @@
   }
   function draw(node, band, best, rows, compare) {
     if(!band){node.replaceChildren();node.removeAttribute('aria-label');return}
-    const pick = target => rows.filter(r=>Number.isFinite(r.score)&&r.score>=target&&r.cost>0).sort(compare)[0];
-    const low = pick(band.min), high = pick(band.max);
+    const {low,high}=endpoints(band,rows,compare);
     const max = number(band.max)+(band.open?'+':'');
     const opt = number(band.opt);
     const describe = r => r ? name(r)+' '+effort(r)+', '+number(r.score)+' AA' : 'No match';
@@ -75,5 +74,42 @@
       ${text(351,number(best.score)+' AA points',14,'var(--dialMuted)',0,500)}` : ''}
     </svg>${warning?'<small>'+escape(warning)+'</small>':''}`;
   }
+
+  // Comparison and dial use the same qualifying endpoint settings.
+  function endpoints(band, rows, compare) {
+    const pick = target => rows.filter(r=>Number.isFinite(r.score)&&r.score>=target&&Number.isFinite(r.cost)&&r.cost>0).sort(compare)[0];
+    return band ? {low:pick(band.min),high:pick(band.max)} : {};
+  }
+  function tradeoff(node, band, best, rows, compare) {
+    if(!node) return {};
+    if(!band){node.hidden=true;node.replaceChildren();return {}}
+    const {low,high}=endpoints(band,rows,compare);
+    const entries=[['min','Minimum',low],['opt','Optimal',best],['max','Maximum',high]];
+    const known=entries.filter(([, ,row])=>row);
+    const positive=x=>Number.isFinite(x)&&x>0;
+    const value=r=>r?r.cost:null;
+    const fmt=x=>'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:x<.01?4:2});
+    const maxValue=Math.max(1e-12,...known.map(([, ,r])=>value(r)));
+    const baseline=value(best);
+    const same=(a,b)=>a&&b&&a.id!=null&&a.id===b.id;
+    const signed=x=>(x>0?'+':x<0?'−':'')+Math.abs(x)+'%';
+    const percent=x=>Math.round((x/baseline-1)*100);
+    node.hidden=false;
+    node.innerHTML='<div class="tradeoff-heading"><strong>Efficiency comparison</strong><span>AA benchmark cost / task · vs. optimal</span></div><div class="tradeoff-rows" role="list">'+entries.map(([key,label,row])=>{
+      const amount=value(row);
+      const delta=key==='opt'?(row?'Recommended':'No match'):!row?'No match':same(row,best)?'Same setting':positive(baseline)&&positive(amount)?signed(percent(amount)):'';
+      const detail=key==='min'&&row&&row.score<band.opt?' · Below target':key==='max'&&band.open?' · Ceiling unknown':'';
+      return '<div class="tradeoff-row tradeoff-'+key+'" role="listitem"><div class="tradeoff-top"><span>'+label+'</span><span class="tradeoff-delta">'+delta+'</span></div><div class="tradeoff-data"><span>'+escape(row?name(row)+' · '+effort(row):'No qualifying setting')+'</span><b>'+ (positive(amount)?fmt(amount):'—')+'</b></div>'+
+      '<div class="tradeoff-track" aria-hidden="true"><span style="width:'+(positive(amount)?Math.min(100,amount/maxValue*100).toFixed(2):0)+'%"></span></div>'+
+      '<div class="tradeoff-note">'+(row?number(row.score)+' AA'+detail:label==='Maximum'&&band.open?'Upper limit unknown':'')+'</div></div>';
+    }).join('')+'</div>';
+    if(best&&high&&!same(best,high)&&!band.open&&positive(baseline)&&positive(value(high))){
+      const saving=Math.round((1-baseline/value(high))*100), gained=Math.round((high.score-best.score)*10)/10;
+      if(saving>0&&gained>=0) node.innerHTML+='<div class="tradeoff-summary"><strong>'+saving+'% lower cost</strong><span> vs. maximum'+(gained>0?' · +'+gained+' AA to upgrade':'')+'</span></div>';
+    }
+    return {low,high};
+  }
+
   globalThis.ThermoV2.draw = draw;
+  globalThis.ThermoV2.tradeoff = tradeoff;
 })();

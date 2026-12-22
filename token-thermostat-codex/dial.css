@@ -26,3 +26,47 @@
   .consoleReadout:has(#rangeInfo), .instrument:has(#rangeInfo) { grid-template-columns:minmax(0,1fr); }
   .consoleReadout .targetModule { border-right:0; border-bottom:1px solid var(--border); }
 }
+
+/* One compact comparison, using the same semantic colors as the dial. */
+.efficiency-compare {
+  --trade-min:#69bbff; --trade-opt:#67efa0; --trade-max:#ff7976;
+  --trade-rule:#727971; --trade-muted:#c8c8bb; --trade-track:#ffffff16;
+  min-width:0; margin:20px 0 0; padding-top:15px; border-top:1px solid var(--trade-rule);
+  font-size:.82rem; line-height:1.35; font-variant-numeric:tabular-nums;
+}
+.efficiency-compare[hidden] {display:none}
+.consoleRecommendation .efficiency-compare {
+  --trade-min:#1162ad; --trade-opt:#007642; --trade-max:#bd303b;
+  --trade-rule:#bfccd5; --trade-muted:#40576b; --trade-track:#152c3e14;
+}
+:host(.dark) .consoleRecommendation .efficiency-compare {
+  --trade-min:#74c4ff; --trade-opt:#66f0ac; --trade-max:#ff8188;
+  --trade-rule:#516573; --trade-muted:#b4cfdb; --trade-track:#ffffff16;
+}
+.tradeoff-heading,.tradeoff-top,.tradeoff-data {display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.tradeoff-heading {margin-bottom:12px}
+.tradeoff-heading strong {font-weight:650;font-size:.88rem}
+.tradeoff-heading>span,.tradeoff-note,.tradeoff-summary>span {color:var(--trade-muted);font-size:.75rem}
+.tradeoff-rows {display:grid;gap:12px}
+.tradeoff-row {--trade-color:var(--trade-min);min-width:0}
+.tradeoff-row.tradeoff-opt {--trade-color:var(--trade-opt)}
+.tradeoff-row.tradeoff-max {--trade-color:var(--trade-max)}
+.tradeoff-top {color:var(--trade-color);font-weight:650}
+.tradeoff-top>span:first-child {font-size:.72rem;text-transform:uppercase;letter-spacing:.055em}
+.tradeoff-delta {white-space:nowrap}
+.tradeoff-data {margin:3px 0 5px;font-weight:550}
+.tradeoff-data>span {min-width:0;overflow-wrap:anywhere}
+.tradeoff-data>b {font-weight:650;white-space:nowrap}
+.tradeoff-track {height:6px;border-radius:2px;background:var(--trade-track);overflow:hidden}
+.tradeoff-track>span {display:block;height:100%;background:var(--trade-color);border-radius:2px}
+.tradeoff-note {margin-top:3px}
+.tradeoff-note:empty {display:none}
+.tradeoff-summary {margin-top:13px;padding-top:10px;border-top:1px solid var(--trade-rule);display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px}
+.tradeoff-summary strong {color:var(--trade-opt);font-size:.95rem}
+.recommendation-panel .runner[hidden], .consoleRecommendation #why[hidden] {display:none}
+.recommendation-panel:has(.efficiency-compare:not([hidden])) {justify-content:flex-start}
+@media(max-width:760px){
+  .instrument:has(.efficiency-compare) .recommendation-panel {order:0;border-bottom:0;border-top:1px solid #59615c}
+  .efficiency-compare {margin-top:16px;padding-top:12px}
+  .tradeoff-rows {gap:10px}
+}

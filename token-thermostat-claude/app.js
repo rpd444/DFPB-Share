@@ -487,6 +487,8 @@ function render({ preserveEntry = false } = {}) {
   }
   setText('difficultyExample', difficulty?.examples.join(' · ') || 'Adjust the optimal target on the dial or choose a level.');
   ThermoV2.draw(element('rangeInfo'),band,result.best,rows,(a,b)=>a.cost-b.cost);
+  const bounds=ThermoV2.tradeoff(element('efficiencyCompare'),band,value===null?null:result.best,rows,(a,b)=>a.cost-b.cost);
+  element('runner').hidden=Boolean(ladder[1]&&bounds.high&&ladder[1].id===bounds.high.id);
   updateDial(value, preserveEntry);
   renderRecommendation(ladder, value, emptyMessage, emptyDetail);
   renderRanking(result, ladder, value, emptyDetail);

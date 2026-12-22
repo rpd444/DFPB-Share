@@ -109,6 +109,8 @@
       b = p.best;
     currentPlan = p;
     ThermoV2.draw($('rangeInfo'),band,b,p.options,p.sort);
+    const bounds=ThermoV2.tradeoff($('efficiencyCompare'),band,b,p.options,p.sort);
+    $('why').hidden=false;
     const selected = choices.find((row) => row.id === $('current').value) || b;
     focusModel = selected?.i ?? models.length - 1;
     inspectId = selected?.id || (models.length - 1) + '-max';
@@ -160,6 +162,7 @@
     }
     renderReadouts(b);
     const next = p.upgrade;
+    $('why').hidden=Boolean(next&&bounds.high&&next.id===bounds.high.id);
     const stepDiff = next ? +(next.score - b.score).toFixed(1) : 0;
     put(
       'why',
