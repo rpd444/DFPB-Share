@@ -814,6 +814,7 @@ function updateSourceStatus() {
 async function reload(action) {
   const refresh = element('refresh');
   refresh.disabled = true;
+  refresh.setAttribute('aria-busy', 'true');
   setText('refreshLabel', action === 'refresh' ? 'Refreshing…' : 'Checking…');
   try {
     const loaded = await loadBenchmarks(action);
@@ -823,7 +824,8 @@ async function reload(action) {
     updateSourceStatus();
   } finally {
     refresh.disabled = false;
-    setText('refreshLabel', 'Refresh data');
+    refresh.setAttribute('aria-busy', 'false');
+    setText('refreshLabel', 'Refresh');
   }
 }
 

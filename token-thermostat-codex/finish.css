@@ -38,3 +38,13 @@ body[data-view=guide] .bar { max-width:1160px; }
   --matrix-selected:#286f82;
 }
 :root:not(.light) #gridStart .pinTag.pt2 { background:#70d9bc; }
+
+/* Shared top-level refresh control and documented ChatGPT picker. */
+.refreshTop { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; border:1px solid var(--muted); border-radius:9px; padding:7px 10px; font-size:.8rem; color:var(--text); }
+.refreshTop:hover { border-color:var(--turquoise); }
+.refreshTop:disabled { opacity:.55; cursor:wait; }
+.refreshAnnouncement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.pickerRoster { display:flex; gap:8px 16px; flex-wrap:wrap; align-items:center; padding:11px 4px; font-size:.79rem; color:var(--muted); }
+.pickerRoster strong { color:var(--text); }
+.pickerRoster a { margin-left:auto; }
+@media(max-width:700px) { .refreshTop { padding:6px 8px; } .pickerRoster a { margin-left:0; } .pickerRoster { padding:9px 2px; } }

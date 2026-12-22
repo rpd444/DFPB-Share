@@ -111,8 +111,8 @@
       b = p.best;
     currentPlan = p;
     const selected = choices.find((row) => row.id === $('current').value) || b;
-    focusModel = selected?.i ?? 4;
-    inspectId = selected?.id || '4-max';
+    focusModel = selected?.i ?? models.length - 1;
+    inspectId = selected?.id || (models.length - 1) + '-max';
     root
       .querySelectorAll('.seg button')
       .forEach((x, i) => x.setAttribute('aria-pressed', i + 1 === complexityLevel));
@@ -831,7 +831,7 @@
       })
       .join('');
     g += leaders;
-    const ranking = [0, 1, 2, 3, 4].filter((i) => i !== f).concat(f);
+    const ranking = models.map((_, i) => i).filter((i) => i !== f).concat(f);
     for (const i of ranking)
       g += path(
         trace(arr[i]),

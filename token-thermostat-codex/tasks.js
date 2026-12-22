@@ -3,9 +3,24 @@
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=n=>count(Math.round(n)),money=n=>isFinite(n)?cash(n):'Unavailable',usage=r=>money(r.ec)+' · '+fmt(r.et)+' tokens',rankName=['Start here','Step up','Maximum'];
 let task=catalog[4],s={...scenarioDefaults},pane='plan',pinned=false,logs={},plan;
-const key='thermostat.trials.v1';
+const key='thermostat.trials.v2';
 let saved=true;
-try{logs=JSON.parse(localStorage.getItem(key))||{}}catch{saved=false}
+try{
+ const existing=localStorage.getItem(key);
+ if(existing)logs=JSON.parse(existing)||{};
+ else{
+  const prior=JSON.parse(localStorage.getItem('thermostat.trials.v1'))||{};
+  for(const [scenario,entries] of Object.entries(prior)){
+   logs[scenario]={};
+   for(const [id,value] of Object.entries(entries)){
+    if(/^[012]-/.test(id))logs[scenario][id]=value;
+    else if(/^4-(low|medium|high|xhigh|max)$/.test(id))logs[scenario][id.replace(/^4-/,'3-')]=value;
+   }
+  }
+  // Preserve v1 as a historical backup, especially legacy Astra trials.
+  localStorage.setItem(key,JSON.stringify(logs));
+ }
+}catch{saved=false}
 const el=(id,html)=>$(id).innerHTML=html,txt=(id,x)=>$(id).textContent=x;
 const picker=groups.map(g=>'<optgroup label="'+esc(g)+'">'+catalog.filter(t=>t.group===g).map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</optgroup>').join('');
 $('tryLetter').onclick=()=>{s={...scenarioDefaults};choose(5,{...scenarioDefaults,complexity:2})};

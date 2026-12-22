@@ -1,55 +1,55 @@
-const feeds={aa:null};
-const original=new Map(all.map(r=>[r.id,{...r}]));
+const cacheKey='rw.thermostat.benchmark.v2.aa';
+const stamp='AA v'+aaSnapshotVersion+' · Dec 21, 2026 (Pacific)';
 const dateLabel=ts=>new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-function drawFeed(id,answer){
- const data=answer.data;
- const msg=$(id+'Status');
- if(data?.rows){
-   feeds[id]=data;
-   for(const r of all){
-    const d=data.rows[models[r.i].id+'@'+r.e], originalRow=original.get(r.id);
-     r.liveAA=Object.keys(d||{});
-     for(const f of ['score','cost','legal','financeAndAccounting','strategyAndOps','engineering'])r[f]=d?.[f]??originalRow[f]
-   }
-   if(page!=='sources')refresh(false);
- }
- const prefix=answer.connected?'Connected. ':'';
- const desc=data?Object.keys(data.rows).length+' matched settings · Index v'+data.version+' · '+'Retrieved '+dateLabel(data.updated)+'.':'Using the built-in snapshot.';
- msg.textContent=(data?.limited?'Top 100 feed. Other scored settings use the original snapshot. ':'')+(answer.error?answer.error+' ':'')+prefix+desc+(answer.cached&&answer.connected?' Using saved results.':'');
- $('aaOriginal').hidden=!answer.snapshot;
- $('aaRefresh').hidden=false;
- $('dataStamp').textContent=(feeds.aa?'AA checked '+dateLabel(feeds.aa.updated):'AA snapshot · Dec 14, 2026');
+const fields=['score','cost','legal','financeAndAccounting','strategyAndOps','engineering'];
+let lastGood=null,busy=false;
+function validFeed(data){
+ if(!data?.rows || !Number.isFinite(data.updated) || data.updated<=0 || !(typeof data.date==='string' && data.date>=aaSnapshotDate) || !/^5\.\d+$/.test(String(data.version)) || Number(String(data.version).split('.')[1])<Number(aaSnapshotVersion.split('.')[1]))return false;
+ return all.every(r=>{const d=data.rows[models[r.i].id+'@'+r.e];return Number.isFinite(d?.score)&&d.score>=0&&Number.isFinite(d.cost)&&d.cost>0&&fields.slice(2).every(f=>Number.isFinite(d[f])&&d[f]>=0)});
 }
-async function connectFeed(id,action='check'){
- const controls=[$(id+'Refresh')];
- controls.forEach(b=>b.disabled=true);
- $(id+'Status').textContent='Checking the provider…';
- const key='rw.thermostat.benchmark.v1.'+id;
- let cached;
- try{cached=JSON.parse(localStorage.getItem(key))}catch{}
- if(cached?.rows && Number.isFinite(cached.updated)){
-   drawFeed(id,{connected:true,data:cached,cached:true});
-   if(action==='check' && Date.now()-cached.updated>=0 && Date.now()-cached.updated<43200000){controls[0].disabled=false;return}
+function drawFeed(answer){
+ const data=validFeed(answer.data)?answer.data:null;
+ if(data){
+  lastGood=data;
+  for(const r of all){const d=data.rows[models[r.i].id+'@'+r.e];r.liveAA=fields;for(const f of fields)r[f]=d[f]}
+  if(page!=='sources')refresh(false);
  }
- const body={action};
+ const info=data?Object.keys(data.rows).length+' settings · AA v'+data.version+' · '+dateLabel(data.updated):'Using the bundled AA v'+aaSnapshotVersion+' snapshot.';
+ const status=(answer.error?answer.error+' ':'')+info+(answer.cached?' · Saved results.':'');
+ $('aaStatus').textContent=status;
+ $('refreshAnnouncement').textContent=status;
+ $('dataStamp').textContent=lastGood?'AA v'+lastGood.version+' · checked '+dateLabel(lastGood.updated):stamp;
+ $('refreshTop').title=status;
+}
+function syncButtons(){
+ for(const id of ['aaRefresh','refreshTop'])$(id).disabled=busy;
+ $('refreshTopText').textContent=busy?'Refreshing…':'Refresh';
+ $('refreshTop').setAttribute('aria-busy',String(busy));
+}
+async function connectFeed(action='check'){
+ if(busy)return;
+ busy=true;syncButtons();$('aaStatus').textContent='Checking Artificial Analysis…';$('refreshAnnouncement').textContent='Refreshing benchmark data.';
  try{
-  const r=await fetch('/api/thermostat/'+id,{method:'POST',headers:{'Content-Type':'application/json','X-Thermostat':'1'},body:JSON.stringify(body),cache:'no-store'});
-  const result=await r.json();
-  if(result.connected===undefined)throw Error();
-  if(result.data && result.connected){try{localStorage.setItem(key,JSON.stringify(result.data))}catch{}}
-  if(!result.data && cached?.rows){
-   result.data=cached;
-   result.error='Refresh unavailable. Showing the last saved benchmark.';
+  let cached;
+  try{cached=JSON.parse(localStorage.getItem(cacheKey))}catch{}
+  if(validFeed(cached)&&(!lastGood||cached.updated>=lastGood.updated)){
+   drawFeed({data:cached,cached:true});
+   if(action==='check'&&Date.now()-cached.updated>=0&&Date.now()-cached.updated<43200000)return;
   }
-  drawFeed(id,result);
+  const response=await fetch('/api/thermostat/aa',{method:'POST',headers:{'Content-Type':'application/json','X-Thermostat':'1'},body:JSON.stringify({action}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw Error('Feed unavailable');
+  const result=await response.json();
+  if(result.connected&&validFeed(result.data)&&(!lastGood||result.data.updated>=lastGood.updated)){
+   drawFeed(result);
+   try{localStorage.setItem(cacheKey,JSON.stringify(result.data))}catch{}
+  } else drawFeed({data:lastGood,cached:!!lastGood,error:result.error||'Refresh unavailable; previous benchmark retained.'});
   if(result.retryAfterMs>0){
-   controls[0].dataset.blocked='true';
-   setTimeout(()=>{delete controls[0].dataset.blocked;controls[0].disabled=false},Math.min(result.retryAfterMs,2147483647))
+   // Let users tap refresh again; the server enforces its own shared cache.
+   $('refreshTop').title+=' · Provider updates are rate-limited.';
   }
- }catch{$(id+'Status').textContent='Connection unavailable. The displayed data is unchanged.'}
- finally{controls.forEach(b=>b.disabled=!!b.dataset.blocked)}
+ }catch{drawFeed({data:lastGood,cached:!!lastGood,error:'Connection unavailable. Previous figures retained.'})}
+ finally{busy=false;syncButtons()}
 }
-for(const id of ['aa']){
- $(id+'Refresh').onclick=()=>connectFeed(id,'refresh');
- connectFeed(id)
-}
+$('aaRefresh').onclick=() => connectFeed('refresh');
+$('refreshTop').onclick=() => connectFeed('refresh');
+void connectFeed();

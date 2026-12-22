@@ -21,7 +21,7 @@ const paths={
 };
 function icon(k,size=18){return '<svg aria-hidden="true" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>'}
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
-const efforts={none:'None',low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max',persistent:'Persistent'};
+const efforts={none:'Non-reasoning',low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max'};
 const keys=Object.keys(efforts), symbols=['moon','globe','sun','astra','spark'];
 const metricNames={score:'AA Intelligence',legal:'AA Legal',engineering:'AA Engineering',strategyAndOps:'AA Strategy & Operations',financeAndAccounting:'AA Finance & Accounting'};
 const all=models.flatMap((m,i)=>Object.entries(m.rows).map(([e,d])=>({...d,i,e,id:i+'-'+e,name:m.name.split(' ').reverse().join(' ').replace('GPT-','')})));
@@ -58,7 +58,7 @@ function drawTable(){
  models.forEach((m,i)=>{const [g,n]=m.name.split(' ');h+='<th scope="col"><div>'+symbol(i)+n+'</div><small>'+g+'</small><small class="rateHint">$'+m.rates[2].toFixed(m.rates[2]<1?2:0)+' / 1M out</small></th>'});
  h+='</tr></thead><tbody>';
  for(const [n,e] of keys.entries()){
-  if((!expanded&&(n===0||n===6))||!pool().some(r=>r.e===e))continue;
+  if((!expanded&&n===0)||!pool().some(r=>r.e===e))continue;
   h+='<tr><th scope="row">'+bars(n)+'<span>'+efforts[e]+'</span></th>';
   models.forEach((m,i)=>{
    const r=by(i+'-'+e);
@@ -85,7 +85,7 @@ function drawTable(){
  document.querySelector('.bigKey').textContent=dec(score(sample));
  $('reading').parentElement.querySelector('b').textContent=unit(sample);
  $('reading').textContent=out?'Output tokens':'Cost per task';
- $('help').textContent=metricNames[index]+(index!=='score'?' (Dec 14 snapshot)':'')+' scores • Higher is better. '+(out?'Output tokens are from Dec 14 and include reasoning and answers.':'Costs are benchmark averages in USD, separate from subscription charges.')+(index!=='score'?' Resource use is from the overall AA benchmark.':'');
+ $('help').textContent=metricNames[index]+' scores • Higher is better. '+(out?'Output tokens are from Dec 14 and include reasoning and answers.':'Costs are benchmark averages in USD, separate from subscription charges.')+(index!=='score'?' Resource use is from the overall AA benchmark.':'');
 }
 function tokenGauge(tokens) {
  const limit = Math.max(100000, Math.ceil(tokens/50000)*50000);
