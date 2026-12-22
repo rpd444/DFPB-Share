@@ -1,3 +1,4 @@
+import {installPages} from './pages.js';
 import { snapshot, snapshotDate, loadBenchmarks } from './data.js';
 import { capabilityLadder, rank } from './rank.js';
 import { renderCurve } from './curve.js';
@@ -333,14 +334,18 @@ matrixTarget.addEventListener('change', () => {
 });
 
 function syncView() {
-  const matrix = location.hash === '#matrix';
-  element('guideView').hidden = matrix;
-  element('matrixView').hidden = !matrix;
-  for (const [id, active] of [['guideLink', !matrix], ['matrixLink', matrix]]) {
-    if (active) element(id).setAttribute('aria-current', 'page');
-    else element(id).removeAttribute('aria-current');
-  }
-  if (matrix) renderMatrix();
+ const route=location.hash.slice(1).split('-')[0];
+ const extra=['tasks','compare','sources'].includes(route);
+ const active=extra||route==='matrix'?route:'guide';
+ element('guideView').hidden=active!=='guide';
+ element('matrixView').hidden=active!=='matrix';
+ element('cxRoot').hidden=!extra;
+ for(const id of ['guide','matrix','tasks','compare','sources']){
+ const a=element(id+'Link');
+ if(id===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+ if(active==='matrix')renderMatrix();
+ if(extra)updatePages();
 }
 window.addEventListener('hashchange', syncView);
 
@@ -758,6 +763,7 @@ async function reload(action) {
     sourceStatus = { aa: loaded.aa };
     render({ preserveEntry: document.activeElement === targetInput });
     updateSourceStatus();
+    if(!element('cxRoot').hidden)updatePages();
   } finally {
     refresh.disabled = false;
     refresh.setAttribute('aria-busy', 'false');
@@ -853,6 +859,7 @@ targetInput.addEventListener('blur', () => {
 });
 element('refresh').addEventListener('click', () => { void reload('refresh'); });
 
+const updatePages=installPages(()=>rows,()=>reload('refresh'),()=>element('sourceStatus').textContent);
 render();
 syncView();
 updateSourceStatus();
