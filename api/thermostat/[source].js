@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   }
 
   const host = req.headers.host || '';
-  const scheme = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https';
+  const scheme = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) ? 'http' : 'https';
   const contentType = String(req.headers['content-type'] || '').split(';')[0].trim();
   if (
     req.headers.origin !== `${scheme}://${host}` ||

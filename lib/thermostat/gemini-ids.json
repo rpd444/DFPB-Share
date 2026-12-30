@@ -1,0 +1,102 @@
+{
+  "gemini-helium-minimal": [
+    "gemini-helium@minimal",
+    "gemini-helium-minimal",
+    "Gemini Helium (Minimal)"
+  ],
+  "gemini-helium-low": [
+    "gemini-helium@low",
+    "gemini-helium-low",
+    "Gemini Helium (Low)"
+  ],
+  "gemini-helium-medium": [
+    "gemini-helium@medium",
+    "gemini-helium-medium",
+    "Gemini Helium (Medium)"
+  ],
+  "gemini-helium-high": [
+    "gemini-helium@high",
+    "gemini-helium-high",
+    "Gemini Helium (High)"
+  ],
+  "gemini-helium": [
+    "gemini-helium@high",
+    "gemini-helium",
+    "Gemini Helium (High)"
+  ],
+  "gemini-helium-xhigh": [
+    "gemini-helium@xhigh",
+    "gemini-helium-xhigh",
+    "Gemini Helium (Xhigh)"
+  ],
+  "gemini-4-hydrogen-low": [
+    "gemini-4-hydrogen@low",
+    "gemini-4-hydrogen-low",
+    "Gemini 4 Hydrogen (Low)"
+  ],
+  "gemini-4-hydrogen-medium": [
+    "gemini-4-hydrogen@medium",
+    "gemini-4-hydrogen-medium",
+    "Gemini 4 Hydrogen (Medium)"
+  ],
+  "gemini-4-hydrogen-high": [
+    "gemini-4-hydrogen@high",
+    "gemini-4-hydrogen-high",
+    "Gemini 4 Hydrogen (High)"
+  ],
+  "gemini-4-hydrogen": [
+    "gemini-4-hydrogen@high",
+    "gemini-4-hydrogen",
+    "Gemini 4 Hydrogen (High)"
+  ],
+  "gemini-4-hydrogen-xhigh": [
+    "gemini-4-hydrogen@xhigh",
+    "gemini-4-hydrogen-xhigh",
+    "Gemini 4 Hydrogen (Xhigh)"
+  ],
+  "gemini-4-neon-low": [
+    "gemini-4-neon@low",
+    "gemini-4-neon-low",
+    "Gemini 4 Neon (Low)"
+  ],
+  "gemini-4-neon-medium": [
+    "gemini-4-neon@medium",
+    "gemini-4-neon-medium",
+    "Gemini 4 Neon (Medium)"
+  ],
+  "gemini-4-neon-high": [
+    "gemini-4-neon@high",
+    "gemini-4-neon-high",
+    "Gemini 4 Neon (High)"
+  ],
+  "gemini-4-neon": [
+    "gemini-4-neon@high",
+    "gemini-4-neon",
+    "Gemini 4 Neon (High)"
+  ],
+  "gemini-4-neon-xhigh": [
+    "gemini-4-neon@xhigh",
+    "gemini-4-neon-xhigh",
+    "Gemini 4 Neon (Xhigh)"
+  ],
+  "gemini-4-carbon-low": [
+    "gemini-4-carbon@low",
+    "gemini-4-carbon-low",
+    "Gemini 4 Carbon (Low)"
+  ],
+  "gemini-4-carbon-medium": [
+    "gemini-4-carbon@medium",
+    "gemini-4-carbon-medium",
+    "Gemini 4 Carbon (Medium)"
+  ],
+  "gemini-4-carbon": [
+    "gemini-4-carbon@medium",
+    "gemini-4-carbon",
+    "Gemini 4 Carbon (Medium)"
+  ],
+  "gemini-4-carbon-high": [
+    "gemini-4-carbon@high",
+    "gemini-4-carbon-high",
+    "Gemini 4 Carbon (High)"
+  ]
+}
