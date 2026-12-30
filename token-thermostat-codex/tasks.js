@@ -3,6 +3,10 @@
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=n=>count(Math.round(n)),money=n=>isFinite(n)?cash(n):'Unavailable',usage=r=>money(r.ec)+' · '+fmt(r.et)+' tokens',rankName=['Start here','Step up','Maximum'];
 let task=catalog[4],s={...scenarioDefaults},pane='plan',pinned=false,logs={},plan;
+const generalTask={ id:'', name:'Described work', detail:'Provisional estimate from your description, not a selected catalog activity.', ratings:Array(8).fill(0), check:'Verify the result against your stated objective and any material risks.' };
+const manualGenericTask={...generalTask,name:'Manual capability target',detail:'Transferred from Guide without selecting a catalog activity. No task-specific trial history applied.'};
+let estimateTimer, appliedQuery='', inferredBaseline=null, queryBand=null, manualId=5, manualScenario={...scenarioDefaults};
+const confidenceNote=band=>(band.confidence==='low'?'Low confidence; add the action and scope.':'Provisional estimate.')+' '+(band.reason||'No specific activity matched.');
 const key='thermostat.trials.v2';
 let saved=true;
 try{
@@ -24,7 +28,7 @@ try{
 const el=(id,html)=>$(id).innerHTML=html,txt=(id,x)=>$(id).textContent=x;
 const picker=groups.map(g=>'<optgroup label="'+esc(g)+'">'+catalog.filter(t=>t.group===g).map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</optgroup>').join('');
 $('tryLetter').onclick=()=>{s={...scenarioDefaults};choose(5,{...scenarioDefaults,complexity:2})};
-el('whichTask',picker);el('quickTask','<option value="">Choose from 40 tasks…</option>'+picker);
+el('whichTask','<option value="" disabled>Described work</option>'+picker);el('quickTask','<option value="">Choose from 40 tasks…</option>'+picker);
 el('category','<option value="">All categories</option>'+groups.map(g=>'<option>'+esc(g)+'</option>').join(''));
 const showPane=p=>{
  pane=p;
@@ -34,7 +38,8 @@ const showPane=p=>{
 };
 document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>showPane(b.dataset.pane));
 function choose(id,preset=scenarioDefaults,keep=false){
- task=catalog[id-1];s={...preset,objective:s.objective,dollars:s.dollars,tokens:s.tokens,requireObserved:s.requireObserved};pinned=false;
+ clearTimeout(estimateTimer);appliedQuery='';inferredBaseline=null;queryBand=null;
+ task=catalog[id-1];s={...preset,objective:s.objective,dollars:s.dollars,tokens:s.tokens,requireObserved:s.requireObserved};manualId=id;manualScenario={...s};pinned=false;
  if(!keep){$('suggestions').hidden=true;$('request').value=''}
  showPane('plan');sync();render();loadTrial(true);
  if(page!=='tasks')location.hash='tasks';else if(!keep)$('tasks').scrollIntoView({block:'start'});
@@ -45,32 +50,89 @@ window.planFromGuide=(id,target,objective)=>{
  s={...scenarioDefaults,delta:target-ThermoV2.profile(catalog[id-1].name).opt,tolerance:0,objective};
  choose(id,s)
 };
-$('whichTask').onchange=e=>choose(+e.target.value);
+$('whichTask').onchange=e=>{if(e.target.value)choose(+e.target.value)};
 $('quickTask').onchange=e=>{if(e.target.value)choose(+e.target.value);else{pinned=false;markPlan()}};
 document.querySelector('.describeLink').onclick=()=>{showPane('plan');setTimeout(()=>$('request').focus(),80)};
-let estimateTimer;
 function previewRange(){
- const q=$('request').value.trim();
- const band=ThermoV2.profile(q||task.name);
+ const band=queryBand||ThermoV2.profile(task.name);
  ThermoV2.paint($('taskRange'),band,band.opt);
  return band;
 }
-$('request').addEventListener('input',()=>{clearTimeout(estimateTimer);estimateTimer=setTimeout(previewRange,120)});
-$('ask').onsubmit=e=>{
- e.preventDefault();const str=$('request').value.trim(),matches=matchTasks(str),inferred=inferScenario(str);
+function showMatches(query) {
+ const matches=(ThermoV2.suggestTasks?.(query)||[]).slice(0,5);
+ const message=confidenceNote(queryBand)+(matches.length?' Related activities (select to estimate that activity):':' Choose a catalog activity if you want to record task-specific trials.');
+ el('suggestions','<div>'+esc(message)+'</div>'+matches.map((item,i)=>'<button type="button" class="match" data-match="'+i+'">'+esc(typeof item==='string'?item:item.name)+'</button>').join(''));
  $('suggestions').hidden=false;
- if(!matches.length){txt('suggestions','No clear match. Choose a task from the menu or try a specific action such as “write a letter.” Your selection is unchanged.');return}
- const alternatives=matches.filter(a=>a.rank>=Math.max(4,matches[0].rank-7)).slice(0,4);
- const multi=alternatives.length>1&&/\band\b|\bthen\b|[+,;]/i.test(str);
- el('suggestions','<div>'+(multi?'Plan each step separately. Select a step to see its setting and final check.':'Local keyword match. Check the selected task and assumptions.')+'</div>'+alternatives.map(({t})=>{
-
- return '<button class="match" data-match="'+t.id+'">'+esc(t.name)+'</button>'
- }).join(''));
- const pick=id=>{const band=previewRange();inferred.tolerance=0;inferred.delta=0;inferred.complexity=1;inferred.volume=1;choose(id,inferred,true);document.querySelectorAll('[data-match]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.match===id))};
- $('suggestions').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(+b.dataset.match));pick(matches[0].t.id)
+ $('suggestions').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const item=matches[+b.dataset.match]; const name=typeof item==='string'?item:item.name;
+ const manual=catalog.find(t=>t.name.toLowerCase()===name.toLowerCase());
+ if(manual)choose(manual.id);else{$('request').value=name;estimateRequest();$('request').focus()}
+ });
+}
+function estimateRequest(){
+ clearTimeout(estimateTimer);
+ const query=$('request').value.trim();
+ if(!query){s.requireObserved=manualScenario.requireObserved;choose(manualId,manualScenario);return}
+ if(!queryBand) { manualId=task.id; manualScenario={...s}; }
+ queryBand=ThermoV2.profile(query);
+ inferredBaseline=inferScenario(query);
+ appliedQuery=query;
+ const prior=s;
+ task=generalTask;
+ s={...inferredBaseline,tolerance:0,delta:0,objective:prior.objective,dollars:prior.dollars,tokens:prior.tokens,requireObserved:false};
+ pinned=false;
+ sync();render();loadTrial(true);
+ showMatches(query);
+}
+// Explicit transfer of a description from the Guide, not a catalog selection.
+window.planDescriptionFromGuide=(description,target,objective)=>{
+ clearTimeout(estimateTimer);
+ $('request').value=description;
+ s.objective=objective;
+ estimateRequest();
+ if(queryBand && Number.isFinite(target) && target!==queryBand.opt){
+   s.delta=target-queryBand.opt;
+   render();loadTrial(true);
+ }
+ showPane('plan');
+ if(page!=='tasks')location.hash='tasks';
+ else $('tasks').scrollIntoView({block:'start'});
 };
+// An expressly chosen Guide target without a task must not be mapped to a
+// catalog task or mixed with its stored trials.
+window.planManualFromGuide=(target,objective)=>{
+ clearTimeout(estimateTimer);
+ if(!queryBand){manualId=task.id;manualScenario={...s}}
+ const prior=s;
+ queryBand=ThermoV2.profile('',3,target);
+ inferredBaseline={...scenarioDefaults};
+ appliedQuery='';
+ task=manualGenericTask;
+ s={...scenarioDefaults,tolerance:0,delta:0,objective,dollars:prior.dollars,tokens:prior.tokens,requireObserved:false};
+ $('request').value='';
+ $('suggestions').hidden=true;
+ pinned=false;
+ showPane('plan');sync();render();loadTrial(true);
+ if(page!=='tasks')location.hash='tasks';
+ else $('tasks').scrollIntoView({block:'start'});
+};
+function queueRequest(event){
+ clearTimeout(estimateTimer);
+ if(event?.isComposing)return;
+ const query=$('request').value.trim();
+ if(!query){if(appliedQuery)estimateRequest();else{$('suggestions').hidden=true;render()}return}
+ // A returned-to query still needs the pending status and suggestions refreshed.
+ txt('suggestions','Updating estimate… Previous recommendation shown.');
+ $('suggestions').hidden=false;
+ txt('taskStatus','Updating estimate');
+ estimateTimer=setTimeout(estimateRequest,120);
+}
+$('request').addEventListener('input',queueRequest);
+$('request').addEventListener('compositionend',queueRequest);
+$('ask').onsubmit=e=>{e.preventDefault();if(!$('request').value.trim()&&task===manualGenericTask)return;estimateRequest()};
 function sync(){
  $('whichTask').value=task.id;
+ $('observed').disabled=!!queryBand;
  for(const k of ['complexity','stakes','volume'])$(k).selectedIndex=s[k];
  $('objective').value=s.objective;$('budget').value=s.dollars||'';$('tokenBudget').value=s.tokens||'';$('observed').checked=s.requireObserved;
 }
@@ -78,7 +140,11 @@ for(const k of ['complexity','stakes','volume'])$(k).onchange=()=>{s[k]=$(k).sel
 $('objective').onchange=()=>{s.objective=$('objective').value;render()};
 $('threshold').oninput=()=>{s.delta+=+$('threshold').value-plan.target;render()};
 $('tolerance').oninput=()=>{s.tolerance=+$('tolerance').value;render()};
-$('resetTask').onclick=()=>{s.delta=0;s.tolerance=2;render()};
+$('resetTask').onclick=()=>{
+ const baseline=inferredBaseline||scenarioDefaults;
+ for(const key of ['complexity','stakes','volume'])s[key]=baseline[key];
+ s.delta=0;s.tolerance=queryBand?0:2;sync();render();loadTrial(true)
+};
 for(const [id,k] of [['budget','dollars'],['tokenBudget','tokens']])$(id).oninput=()=>{if($(id).validity.valid){s[k]=+$(id).value;render()}};
 $('observed').onchange=()=>{s.requireObserved=$('observed').checked;render()};
 function chart(){
@@ -121,12 +187,18 @@ function chart(){
 }
 function tiers(){return [plan.best,plan.step,plan.strongest].map((r,i,a)=>r&&a.indexOf(r)===i?r:null)}
 function render(){
- const band=previewRange();
+ const band=queryBand||ThermoV2.profile(task.name);
  const adjusted=taskTarget(task,s);
- const goal=Math.min(80,Math.max(1,band.opt+adjusted.change[0]+adjusted.change[2]+s.delta));
+ const sourceBaseline=inferredBaseline?taskTarget(task,inferredBaseline):taskTarget(task,scenarioDefaults);
+ const scopeAdjustment=adjusted.change.reduce((a,b)=>a+b,0)-sourceBaseline.change.reduce((a,b)=>a+b,0);
+ // The classifier already sees the description's stakes, complexity and volume.
+ // Apply only a manual scope difference; no double-counting inferred factors.
+ const goal=Math.min(80,Math.max(1,band.opt+scopeAdjustment+s.delta));
+ ThermoV2.paint($('taskRange'),band,goal);
  const active={...s,delta:goal-adjusted.suggested};
- plan=calculate(task,active,all,logs);const p=plan,b=p.best,u=p.upgrade;
- txt('workName',task.name);txt('workGoal',task.detail);txt('taskStatus',s.delta?'Custom target':'Estimated target');
+ plan=calculate(task,active,all,queryBand?{}:logs);const p=plan,b=p.best,u=p.upgrade;
+ txt('workName',task.name);txt('workGoal',task===manualGenericTask?task.detail:queryBand?confidenceNote(band):task.detail);
+ txt('taskStatus',$('request').value.trim()!==appliedQuery?'Updating estimate':task===manualGenericTask||s.delta||scopeAdjustment?'Custom target':queryBand?'Description estimate':'Selected activity');
  txt('goal',p.target);txt('allowance','±'+s.tolerance);txt('thresholdNote','AA Intelligence · Pass at '+p.min+' or above');
  for(const [k,v] of [['threshold',p.target],['tolerance',s.tolerance]]){$(k).value=v;$(k).style.setProperty('--pos',100*(v- +$(k).min)/($(k).max-$(k).min)+'%')}
  chart();
@@ -177,10 +249,14 @@ document.addEventListener('click',e=>{
 function details(){
  const p=plan;
  txt('trialHint','For “'+task.name+'” with these three workload settings, enter totals from comparable trials. Applying replaces this setting’s previous totals. Only numbers are saved '+(saved?'in this browser.':'for this session.'));
- const hist=logs[trialKey(task,s)]||{};
+ const hist=queryBand?{}:(logs[trialKey(task,s)]||{});
  el('trialRows',Object.keys(hist).filter(id=>by(id)).map(id=>'<button class="match" data-log="'+id+'">'+label(by(id))+' · '+Number(hist[id].ok)+'/'+Number(hist[id].n)+' accepted</button>').join(''));
- const signed=x=>x<0?'− '+(-x):'+ '+x;
- el('why','<p>Task ranges use the activity, action and complexity cues. Original editorial ratings below are background only. No benchmark establishes the intelligence needed for this particular job.</p><div class="factors">'+taskFactors.map((f,i)=>'<span>'+f+' <b>'+task.ratings[i]+'/4</b></span>').join('')+'</div><p>Base '+p.base+' '+signed(p.change[0])+' complexity '+signed(p.change[1])+' consequences '+signed(p.change[2])+' review volume = '+p.suggested+' suggested. You selected '+p.target+' ± '+s.tolerance+'. A score of '+p.min+' qualifies. Scores above the band can win if they use fewer resources.</p><p>Each step in complexity changes the target by 8, consequences by 4 and volume by 2. Targets stay between 1 and 85. Tolerance is a preference, separate from statistical uncertainty. Small score gaps can reflect rounding or noise.</p><h3>How settings compete</h3><p>We compare the five common thinking levels on one scale, Artificial Analysis Intelligence. A qualifying setting wins by lowest cost, fewest output tokens or the geometric mean of those two values. Balanced gives equal weight to percentage changes in cost and tokens. The chart scales this measure relative to its lowest value. Ties favor higher scores.</p><p>“Step up” looks for a stronger setting near the top of the band or three points higher, whichever comes first. If none reaches that, it uses the most efficient stronger option. “Maximum” is the highest qualifying score. Repeated choices appear once.</p><h3>What the budget means</h3><p>Benchmark averages cover varied tests. Longer inputs, tools and retries can change usage. These estimates do not set a spending cap in ChatGPT or Codex. Check that the model has the tools and file access your task requires.</p><p>With recorded results, we estimate the cost of one accepted result as (mean attempt cost + failure rate × correction cost) ÷ first-pass acceptance rate. Output tokens are divided by the same acceptance rate. Include any extra AI correction tokens in your average per attempt. This assumes independent retries with unchanged odds. A zero-pass setting is excluded. Unrecorded settings receive no retry penalty, so require recorded results for a fair comparison of tested options. The pilot is separate.</p><a href="#sources">View rates and data sources →</a>');
+ const explanation=task===manualGenericTask
+  ? '<p>Manual Guide target '+queryBand.opt+'; no catalog ratings or personal trials are implied. Selected target '+p.target+' ± '+s.tolerance+'.</p>'
+  : queryBand
+  ? '<p>Description-based target '+queryBand.opt+' ('+esc(confidenceNote(queryBand))+'). Only user changes to the inferred scope adjust this initial estimate. No catalog ratings or personal trials are implied.</p><p>Selected target '+p.target+' ± '+s.tolerance+'. A score of '+p.min+' qualifies.</p>'
+  : '<p>Task ranges use activity, action and complexity cues. Original editorial ratings below are background only. No benchmark establishes the intelligence needed for this particular job.</p><div class="factors">'+taskFactors.map((f,i)=>'<span>'+f+' <b>'+task.ratings[i]+'/4</b></span>').join('')+'</div><p>Classifier estimate '+ThermoV2.profile(task.name).opt+'; scope controls can adjust complexity, consequences and review volume. Selected target '+p.target+' ± '+s.tolerance+'. A score of '+p.min+' qualifies.</p>';
+ el('why',explanation+'<h3>How settings compete</h3><p>We compare the five common thinking levels on one scale, Artificial Analysis Intelligence. A qualifying setting wins by lowest cost, fewest output tokens or the geometric mean of those two values. Balanced gives equal weight to percentage changes in cost and tokens. The chart scales this measure relative to its lowest value. Ties favor higher scores.</p><p>“Step up” looks for a stronger setting near the top of the band or three points higher, whichever comes first. If none reaches that, it uses the most efficient stronger option. “Maximum” is the highest qualifying score. Repeated choices appear once.</p><h3>What the budget means</h3><p>Benchmark averages cover varied tests. Longer inputs, tools and retries can change usage. These estimates do not set a spending cap in ChatGPT or Codex. Check that the model has the tools and file access your task requires.</p><p>With recorded results, we estimate the cost of one accepted result as (mean attempt cost + failure rate × correction cost) ÷ first-pass acceptance rate. Output tokens are divided by the same acceptance rate. Include any extra AI correction tokens in your average per attempt. This assumes independent retries with unchanged odds. A zero-pass setting is excluded. Unrecorded settings receive no retry penalty, so require recorded results for a fair comparison of tested options. The pilot is separate.</p><a href="#sources">View rates and data sources →</a>');
  const list=p.allRows.slice().sort((a,b)=>Number(p.viable.includes(b))-Number(p.viable.includes(a))||p.sort(a,b));
  el('rankings','<p>Estimates per accepted result. Select any setting to inspect it in the benchmark matrix.</p><div class="taskScroll"><table><thead><tr><th>Model and effort</th><th>Score</th><th>Cost</th><th>Output</th><th>Accepted</th><th>Result</th></tr></thead><tbody>'+list.map(r=>{
  let status=r===p.best?'Recommended':r.p===0?'Zero passes':s.requireObserved&&r.p==null?'No trials':!p.options.includes(r)?'Over budget':r.score<p.min?'Below target':'Qualifies';
@@ -188,6 +264,8 @@ function details(){
  }).join('')+'</tbody></table></div>')
 }
 function loadTrial(first=false){
+ $('trialForm').hidden=!!queryBand;
+ if(queryBand){txt('trialHint','Choose a catalog activity to record and compare task-specific trials.');$('trialRows').replaceChildren();return}
  if(first)$('trialSetting').value=plan.best?.id||plan.allRows[0].id;
  const t=logs[trialKey(task,s)]?.[$('trialSetting').value];$('forget').hidden=!t;
  for(const [id,v] of Object.entries({tried:t?.n??10,passed:t?.ok,trialCost:t?.usd,trialTokens:t?.tokens,correction:t?.correction}))$(id).value=v??'';
@@ -207,7 +285,7 @@ function persist(){
 $('trialSetting').onchange=()=>loadTrial();
 $('trialForm').oninput=trialMath;
 $('trialForm').onsubmit=e=>{
- e.preventDefault();const a=logs[trialKey(task,s)]??={};a[$('trialSetting').value]=trialData();persist();$('trialMath').append(' Applied to this scenario.')
+ e.preventDefault();if(queryBand)return;const a=logs[trialKey(task,s)]??={};a[$('trialSetting').value]=trialData();persist();$('trialMath').append(' Applied to this scenario.')
 };
 $('forget').onclick=()=>{delete logs[trialKey(task,s)][$('trialSetting').value];persist();txt('trialMath','Results cleared for this setting.')};
 function library(){

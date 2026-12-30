@@ -509,6 +509,8 @@ function showValidity(invalid) {
 
 function applyManual(value, preserveEntry) {
   clearTimeout(pendingTimer);
+  hideSuggestions();
+  taskDescription.value = '';
   band=value===null?null:ThermoV2.profile('',3,value);
   aaTarget = value;
   difficulty = null;
@@ -520,9 +522,9 @@ function applyManual(value, preserveEntry) {
 }
 
 function updateTargetOrigin() {
-  const pending = appliedDescription && appliedDescription !== taskDescription.value.trim();
+  const pending = taskDescription.value.trim() !== appliedDescription;
   setText('targetOrigin', activeTarget() === null ? 'No target' :
-    pending ? 'Previous task estimate' : aaOrigin);
+    pending ? 'Updating estimate · previous shown' : aaOrigin);
   element('clearTarget').hidden = activeTarget() === null;
 }
 
@@ -532,6 +534,7 @@ function selectDifficulty(level, origin) {
   clearTimeout(pendingTimer);
   if(origin==='Difficulty preset')taskDescription.value='';
   band=ThermoV2.profile(taskDescription.value,level.level);
+  if (origin === 'Task estimate') difficulty = levelsByNumber.get(band.level ?? level.level) || level;
   aaTarget=band.opt;
   aaOrigin = origin;
   appliedDescription = origin === 'Difficulty preset' ? '' : taskDescription.value.trim();
@@ -545,15 +548,15 @@ function setEstimateFeedback(message, invalid = false) {
 }
 
 function highlightSuggestion(index) {
-  highlightedSuggestion = index;
+  highlightedSuggestion = index < 0 || !taskSuggestions.children[index] ? -1 : index;
   for (const [position, option] of Array.from(taskSuggestions.children).entries()) {
-    option.setAttribute('aria-selected', String(index === position));
+    option.setAttribute('aria-selected', String(highlightedSuggestion === position));
   }
-  if (index < 0) {
+  if (highlightedSuggestion < 0) {
     taskDescription.removeAttribute('aria-activedescendant');
     return;
   }
-  const option = taskSuggestions.children[index];
+  const option = taskSuggestions.children[highlightedSuggestion];
   taskDescription.setAttribute('aria-activedescendant', option.id);
   option.scrollIntoView({ block: 'nearest' });
 }
@@ -564,16 +567,28 @@ function hideSuggestions() {
   taskDescription.setAttribute('aria-expanded', 'false');
 }
 
-function applyDescription(description) {
-  hideSuggestions();
+function assessmentFeedback(assessment) {
+  const confidence = band?.confidence ?? (/broad estimate|unknown|add details/i.test(band?.reason || '') ? 'low' : 'provisional');
+  return 'Estimated level ' + difficulty.level + ' · ' + difficulty.name + '. ' +
+    (/low|unknown/i.test(confidence) ? 'Low confidence; clarify the action, scope or stakes. ' : 'Provisional estimate. ') +
+    (band?.reason || 'No specific activity matched.');
+}
+
+function applyDescription(description, hide = true) {
+  if (hide) hideSuggestions();
+  if (!description) {
+    selectDifficulty(levels[2], 'Difficulty preset');
+    setEstimateFeedback('Description cleared; choose a level or describe a task.');
+    return;
+  }
   const assessment = estimateTask(description);
   if (!assessment) {
+    selectDifficulty(levels[2], 'Difficulty preset');
     setEstimateFeedback('Enter a task description.', true);
-    taskDescription.focus();
     return;
   }
   selectDifficulty(assessment, 'Task estimate');
-  setEstimateFeedback('Estimated level ' + assessment.level + ' · ' + assessment.name);
+  setEstimateFeedback(assessmentFeedback(assessment));
 }
 
 function applyCatalogTask(task) {
@@ -586,7 +601,7 @@ function applyCatalogTask(task) {
   }
   hideSuggestions();
   selectDifficulty(level, 'Catalog task');
-  setEstimateFeedback('Level ' + level.level + ' · ' + level.name);
+  setEstimateFeedback('Manually selected activity · Level ' + level.level + ' · ' + level.name);
 }
 
 function showSuggestions() {
@@ -772,18 +787,28 @@ async function reload(action) {
 }
 
 
-taskDescription.addEventListener('input', () => {
-  setEstimateFeedback('');
-  updateTargetOrigin();
+function queueTaskEstimate(event) {
   clearTimeout(pendingTimer);
-  pendingTimer=setTimeout(()=>{
-    const q=taskDescription.value.trim();
-    if(!q){selectDifficulty(levels[2],'Difficulty preset');hideSuggestions();return}
-    selectDifficulty(estimateTask(q),'Task estimate');
-    if(document.activeElement===taskDescription)showSuggestions();
-  },120);
-});
+  hideSuggestions();
+  if (event?.isComposing) return;
+  const query = taskDescription.value.trim();
+  if (!query) {
+    applyDescription('');
+    return;
+  }
+  // A → B → A during debounce may have hidden the previous suggestions.
+  // Refresh both feedback and suggestions for the current text.
+  setEstimateFeedback('Updating estimate… Previous recommendation shown.');
+  updateTargetOrigin();
+  pendingTimer = setTimeout(() => {
+    applyDescription(query, false);
+    if (document.activeElement === taskDescription) showSuggestions();
+  }, 120);
+}
+taskDescription.addEventListener('input', queueTaskEstimate);
+taskDescription.addEventListener('compositionend', queueTaskEstimate);
 taskDescription.addEventListener('keydown', (event) => {
+  if (event.isComposing) return;
   if (event.key === 'Enter' && highlightedSuggestion >= 0 && !taskSuggestions.hidden) {
     event.preventDefault();
     applyCatalogTask(suggestions[highlightedSuggestion]);
@@ -846,7 +871,7 @@ element('rankingView').addEventListener('click', () => {
 slider.addEventListener('input', () => applyManual(slider.valueAsNumber, false));
 targetInput.addEventListener('input', () => {
   if (targetInput.value === '' && !targetInput.validity.badInput) {
-    showValidity(false);
+    applyManual(null, true);
   } else if (targetInput.validity.valid && Number.isFinite(targetInput.valueAsNumber)) {
     applyManual(targetInput.valueAsNumber, true);
   } else {

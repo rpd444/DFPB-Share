@@ -66,9 +66,10 @@
 <div class="guideTaskInput">
 <label for="guideObjective">Describe a task</label>
 <form id="guideAssess" class="guideAssess">
-<textarea id="guideObjective" rows="2" maxlength="2000" placeholder="Example: Compare two contracts and flag conflicting deadlines"></textarea>
+<textarea id="guideObjective" aria-describedby="guideEstimate" rows="2" maxlength="2000" placeholder="Example: Compare two contracts and flag conflicting deadlines"></textarea>
 <button id="clearDescription" type="button" hidden>Clear</button>
 </form>
+<div id="guideSuggestions" class="guideSuggestions" role="group" aria-label="Related activities" hidden></div>
 <details id="guidePresets"><summary>Browse task examples</summary><label>Activity<select id="job"><option value="">General task</option></select></label></details>
 </div>
 </div>
@@ -141,7 +142,7 @@
 <span>or</span>
 <div id="taskRange" role="status"></div><form id="ask"><label for="request">Describe your work</label><div><input type="search" id="request" autocomplete="off" maxlength="1000" placeholder="Review a 40-page contract and draft a client letter"><button class="primary" type="submit">Find task</button></div></form>
 </div>
-<div class="tryRow"><span>Descriptions stay in this browser.</span><button id="tryLetter">Try a complex letter →</button></div><div id="suggestions" hidden></div>
+<div class="tryRow"><span>Descriptions stay in this browser.</span><button id="tryLetter">Try a complex letter →</button></div><div id="suggestions" role="status" hidden></div>
 <div class="scopeRow">
 <label>Complexity<select id="complexity"><option>Simple</option><option>Moderate</option><option>Complex</option></select></label>
 <label>Consequences of error<select id="stakes"><option>Low</option><option>Significant</option><option>Critical</option></select></label>

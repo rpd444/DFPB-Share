@@ -102,3 +102,10 @@
  .guideAssess { flex-direction:row; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+
+/* Optional explicit activity choices; the live description remains the default. */
+.guideSuggestions:not([hidden]) { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0; min-width:0; }
+.guideSuggestions > span { color:var(--muted); flex-basis:100%; font-size:.76rem; }
+.guideSuggestions > button { color:var(--ink); background:var(--panel); border:1px solid var(--border); border-radius:7px; padding:7px 9px; font:inherit; font-size:.8rem; max-width:100%; text-align:left; overflow-wrap:anywhere; }
+.guideSuggestions > button:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+@media (max-width:580px) { .guideSuggestions > button { min-height:38px; } }

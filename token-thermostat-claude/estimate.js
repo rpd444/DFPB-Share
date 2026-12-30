@@ -69,7 +69,7 @@ function describeAction(text) {
 }
 
 function describeIntent(raw) {
-  const text = raw.toLowerCase().replace(/[‐‑–—-]/g, ' ');
+  const text = activeRequest(raw);
   const clauses = text.split(/\s*;\s*|,\s*(?:and\s+)?|\s+(?:and(?: then)?|then)\s+/);
   return clauses.reduce((hardest, clause) => {
     let intent = describeAction(clause);
@@ -280,7 +280,7 @@ const appellateCourt = /\b(?:supreme court|appellate|appeal|amicus|certiorari)\b
 const simpleLookup = /\b(?:find|look up|locate|retriev\w*|search\w* for)\b/;
 const lowRiskLookup = /\b(?:typo|pto polic(?:y|ies)|opening hours|phone number|contact details)\b/;
 
-const splitActions = description => description.toLowerCase()
+const splitActions = description => activeRequest(description)
   .split(/\s*;\s*|,\s*(?:and\s+|then\s+)?|\s+(?:and(?: then)?|then)\s+/)
   .map(requestText).filter(Boolean);
 
@@ -289,7 +289,7 @@ function expandedIntent(description, clauses = splitActions(description)) {
   const matches = indexedMatches(description);
   for (const clause of clauses) {
     const action = describeAction(clause);
-    if (action.level === 1) continue;
+    if (action.level === 1 && !contextualIntent(clause)) continue;
 
     const clauseMatches = clauses.length === 1 ? matches : indexedMatches(clause);
     const strongMatch = clauseMatches.find(({ score }) => score >= 550)?.task;
@@ -310,12 +310,53 @@ function expandedIntent(description, clauses = splitActions(description)) {
 
 export function suggestTasks(text) {
   if (!text.trim()) return [];
-  const exact = exactActivity(text);
-  const legacy = describeIntent(text);
-  const { strongest, matches } = expandedIntent(text);
+  const literal = exactActivity(text);
+  if(literal) return [literal,...indexedMatches(text).map(({task})=>task).filter(task=>task!==literal)].slice(0,5);
+  const request=activeRequest(text);
+  if(!request) return [];
+  const exact = exactActivity(request);
+  const legacy = describeIntent(request);
+  const { strongest, matches } = expandedIntent(request);
   const legacyTask = legacy.task && exactTitles.get(normalize(legacy.task));
   const suggested = strongest?.level > (legacy.level ?? 0) ? strongest.task : legacyTask;
-  return [...new Set([exact, suggested, ...matches.map(({ task }) => task)].filter(Boolean))].slice(0, 5);
+  // For multiple positive actions, lead with the hardest requested operation;
+  // exact catalog/alias matches retain precedence within that action.
+  const clauses=activeClauses(request);
+  const hardest=clauses.length>1
+    ? clauses.map(clause=>({clause,level:estimateTask(clause)?.level||0}))
+      .sort((a,b)=>b.level-a.level)[0] : null;
+  const focus=hardest?.clause||request;
+  const context=contextualIntent(focus);
+  if(context?.reason==='Summarize existing legal material'){
+    const summaryTask=exactTitles.get(normalize('Summarize a document'));
+    return [summaryTask,...indexedMatches(focus).filter(({task,score})=>score>=300&&/^summari[sz]|^condense|^recap/i.test(task.name)).map(({task})=>task)].filter(Boolean).filter((task,i,a)=>a.indexOf(task)===i).slice(0,5);
+  }
+  if(context?.reason==='Routine correspondence'){
+    const generic=/\b(?:email|reply|response)\b/.test(focus)?exactTitles.get(normalize('Reply to a routine email')):null;
+    return [...new Set([exact,generic,...indexedMatches(focus).filter(({task,score})=>score>=300&&task.level<=3&&/email|message|note|reply|correspondence|invitation/i.test(task.name)).map(({task})=>task)].filter(Boolean))].slice(0,5);
+  }
+  if(context?.level>=4){
+    // A specific consequential intent must not be represented by an unrelated
+    // low-level lookup. If the catalog has no reliable counterpart, say so.
+    const named= context.reason==='Cross-system diagnosis and repair' && /race|concurrent/.test(focus)
+      ? exactTitles.get(normalize('Reconstruct a race across queues and database writes'))
+      : context.reason==='Technical diagnosis and repair' && /race condition|concurrency/.test(focus)
+      ? exactTitles.get(normalize('Find a race condition across concurrent requests'))
+      : context.reason==='High-consequence deadline verification'
+      ? exactTitles.get(normalize('Extract dates and deadlines'))
+      : context.reason==='Analysis and judgment' && /\bfinancial\b/.test(focus)
+      ? exactTitles.get(normalize('Analyze financial information'))
+      : context.reason==='Consequential correspondence' && /settlement/.test(focus)
+      ? exactTitles.get(normalize('Assess a high-stakes settlement proposal and its uncertainties'))
+      : null;
+    const appropriate=indexedMatches(focus).filter(({task,score})=>score>=300&&task.level>=context.level-1).map(({task})=>task);
+    return [...new Set([exact,named,...appropriate].filter(Boolean))].slice(0,5);
+  }
+  const lead=hardest ? exactActivity(hardest.clause) ||
+    (context?.reason==='Communication action; verify before sending' ? exactTitles.get(normalize('Reply to a routine email')) : null) ||
+    indexedMatches(hardest.clause).find(({task,score})=>score>=300&&task.level>=hardest.level-1)?.task ||
+    indexedMatches(hardest.clause)[0]?.task : null;
+  return [...new Set([exact,lead,suggested,...matches.map(({ task }) => task)].filter(Boolean))].slice(0, 5);
 }
 
 function exactActivity(text) {
@@ -325,19 +366,90 @@ function exactActivity(text) {
     exactTitles.get(request) ?? exactAliases.get(request);
 }
 
+
+// A small, bounded local intent pass. Distinguish the requested operation from
+// the subject of a retrieval and from work explicitly excluded by the user.
+function activeRequest(raw) {
+  return raw.toLowerCase().slice(0,2000).replace(/[’‘]/g,"'")
+    .replace(/\be[‐‑–—-]mail\b|\bemial\b|\beamil\b|\be mail\b/g,'email')
+    .replace(/\b(?:breif|brieff)\b/g,'brief').replace(/\bdraf\b/g,'draft').replace(/\b(?:anlyze|anlayze)\b/g,'analyze').replace(/\b(?:summrize|sumarize)\b/g,'summarize')
+    .replace(/\b(?:dont|don't|do not|never|no need to|no need for|no|without|not)\s+(?!only\b)(?=(?:an? |the )?(?:analy|legal |complex|research|draft|writ|review|audit|find|locat|assess|evaluat|interpret|compar|reconcil|synthes|send|deploy|filing|fil(e|es)|summari|decid|advise|negotia|payment|high stakes))[^;,.!\n]+?(?=\s+(?:but|instead|and (?:then )?(?:draft|write|prepare|analy[sz]e|assess|review|find|locate|reconcile|summarize))\b|[;,.!\n]|$)/g,' ')
+    .replace(/[‐‑–—-]/g,' ').trim();
+}
+function activeClauses(raw) {
+  return activeRequest(raw)
+    .split(/\s*[;\n.!]\s*|\s+(?:and then|then|and also|but instead|instead|and(?=\s+(?:draft|writ|prepar|analy|assess|evaluat|interpret|build|review|audit|fix|research|summar|compar|reconcil|diagnos|read between|decid|advise|pay|submit|fil[eing]|deploy|send)))\b/i)
+    .map(s=>s.trim().replace(/^,+\s*/, '')).filter(Boolean);
+}
+function contextualIntent(part) {
+  const q=part.toLowerCase();
+  const simple=/\b(?:simple|routine|quick|brief|short|straightforward|basic|one sentence|two sentence|low stakes|low risk)\b/.test(q);
+  const demanding=/\b(?:complex|complicated|difficult|intricate|high stakes|high risk|sensitive|ambiguous|conflicting|contradictory|competing|multi step|multiple sources|several sources|careful judgment|detailed|lengthy|extensive|large|long)\b/.test(q);
+  const serious=/\b(?:court filing|legal strategy|production deployment|irreversible|final approval|legally binding|settlement offer|workplace retaliation|financial exposure)\b/.test(q);
+  const judgment=/\b(?:review\w*|analy[sz]\w*|assess\w*|evaluat\w*|interpret\w*|diagnos\w*|reconcil\w*|synthesi[sz]\w*|compar\w*|advise|decid\w*|read between the lines|root cause|trade ?offs?)\b/.test(q);
+  const mail=/\b(?:emails?|inbox|mailbox|messages?|reply|response|correspondence)\b/.test(q);
+  const writing=/\b(?:draft\w*|writ\w*|respond\w*|reply|repl\w*|compos\w*)\b/.test(q);
+  const summary=/\b(?:summari[sz]\w*|condens\w*|recap\w*)\b/.test(q);
+  const lookup=/^(?:(?:please|can you|could you|help me)\s+)*(?:find\w*|search\w*|locat\w*|retriev\w*|look (?:for|up)|get|pull up)\b/.test(q);
+  const filing=/^(?:(?:please|can you|could you|help me)\s+)*(?:fil(?:e|ing)|submit\w*|prepar\w*|draft\w*|writ\w*)\b.*\b(?:court|motion|pleading|lawsuit|legal brief|appeal|tax return)\b/.test(q);
+  const consequential=/^(?:(?:please|can you|could you|help me)\s+)*(?:pay|submit\w*|transfer\w*|deploy\w*|send\w*)\b.*\b(?:tax(?:es)?|payment|money|funds|payroll|production|legal notice)\b/.test(q);
+  const deployment=/^(?:(?:please|can you|could you|help me)\s+)*deploy\w*\b/.test(q);
+  const technicalRepair=/\b(?:debug\w*|diagnos\w*|investigat\w*|inspect\w*|repair\w*|fix\w*|troubleshoot\w*|resolv\w*)\b.*\b(?:race condition|distributed race|race across (?:queues?|services?|threads?|processes?|databases?)|concurrent (?:database )?writes|deadlock|concurrency (?:failure|bug|issue)|distributed (?:failure|incident)|data loss|intermittent production)\b/.test(q);
+  const explicitSummary=/^(?:(?:please|can you|could you|help me)\s+)*(?:summari[sz]\w*|condens\w*|recap\w*)\b/.test(q);
+  if(technicalRepair){
+    const crossSystem=/\b(?:distributed race|race across (?:queues?|services?|processes?|databases?)|concurrent (?:database )?writes)\b/.test(q)&&/\b(?:queues?|databases?|services?|processes?|writes|replicas?)\b/.test(q);
+    return crossSystem?{level:5,values:[56,61,65],reason:'Cross-system diagnosis and repair'}:{level:4,values:[45,55,61],reason:'Technical diagnosis and repair'};
+  }
+  if(explicitSummary && !judgment && /\b(?:court|appellate|litigation|legal brief|appeal)\b/.test(q))
+    return {level:3,values:[30,40,46],reason:'Summarize existing legal material'};
+  const sendMail=/^(?:(?:please|can you|could you|help me)\s+)*(?:send|forward)\w*\b.*\b(?:emails?|message|reply|response)\b/.test(q);
+  if(deployment || consequential || filing && /^(?:(?:please|can you|could you)\s+)*(?:fil(?:e|ing)|submit\w*)\b/.test(q))
+    return {level:5,values:[56,61,65],reason:'High-consequence operation'};
+  if(filing && !/summary judgment|supreme court|appellate|merits brief/.test(q))
+    return {level:4,values:[45,55,61],reason:'Substantive legal or tax preparation'};
+  if(lookup && /\b(?:deadline|due date)\b.*\b(?:file|filing|appeal|court|tax return)\b/.test(q))
+    return {level:4,values:[45,55,61],reason:'High-consequence deadline verification'};
+  if(sendMail) return {level:2,values:[25,35,40],reason:'Communication action; verify before sending'};
+  if(lookup && mail && !judgment && !summary && !writing)
+    return {level:1,values:[15,20,30],reason:'Retrieval only'};
+  if(mail && writing && !/\b(?:triage system|triage workflow|automation|agent|pipeline)\b/.test(q)){
+    if(serious || /\b(?:negotiat\w*|settlement|crisis|sensitive dispute)\b/.test(q))
+      return {level:4,values:[52,59,63],reason:'Consequential correspondence'};
+    if(demanding || judgment || /\b(?:complaint|angry client|dispute)\b/.test(q))
+      return {level:4,values:[45,55,61],reason:'Analytical or sensitive correspondence'};
+    if(simple || /\b(?:acknowledg\w*|thank you|confirm\w* receipt|confirm\w* a time)\b/.test(q))
+      return {level:2,values:[25,30,35],reason:'Routine correspondence'};
+  }
+  if(mail && summary && !judgment){
+    if(demanding) return {level:4,values:[45,55,61],reason:'Complex email or thread summary'};
+    if(simple) return {level:2,values:[25,35,40],reason:'Brief email or thread summary'};
+  }
+  if(judgment && (mail || /\b(?:exposure|risk|evidence|conflict|options|proposals|sources|facts|obligations|contract|agreement|legal|strategy|financial|data)\b/.test(q))){
+    if(serious) return {level:5,values:[56,61,65],reason:'High-consequence analysis'};
+    if(demanding || mail || /\b(?:reconcil\w*|assess\w*|exposure|risk|contract|agreement|legal)\b/.test(q))
+      return {level:4,values:[45,55,61],reason:'Analysis and judgment'};
+  }
+  return null;
+}
+
 export function estimateTask(text) {
-  const description = text.trim();
-  if (!description) return null;
+  const literal = exactActivity(text);
+  if (literal) return levels[literal.level - 1];
+  const description = activeRequest(text);
+  if (!description) return text.trim() ? levels[2] : null;
   const normalized = requestText(description);
   const exact = exactActivity(description);
   if (exact) return levels[exact.level - 1];
   if (Object.hasOwn(semanticTopics, normalized)) return levels[2];
 
   const clauses = splitActions(description);
-  if (clauses.length === 1 && describeAction(clauses[0]).task === 'Find an email') return levels[0];
+  const contextual = activeClauses(description).map(contextualIntent).filter(Boolean);
+  const contextualLevel = Math.max(0,...contextual.map(c=>c.level));
+  if (clauses.length === 1 && describeAction(clauses[0]).task === 'Find an email' && contextualLevel <= 1) return levels[0];
+  if (contextual.length === 1 && activeClauses(description).length === 1 && contextualLevel <= 3 && contextualLevel >= 2) return levels[contextualLevel-1];
   const legacy = estimateLegacy(description);
   const { strongest } = expandedIntent(description, clauses);
-  if (!strongest) return legacy;
-  if (simpleLookup.test(normalized) && lowRiskLookup.test(normalized) && strongest.level === 1) return levels[0];
-  return levels[Math.max(legacy.level, strongest.level) - 1];
+  if (!strongest) return levels[Math.max(legacy.level,contextualLevel)-1];
+  if (simpleLookup.test(normalized) && lowRiskLookup.test(normalized) && strongest.level === 1 && contextualLevel <= 1) return levels[0];
+  return levels[Math.max(legacy.level, strongest.level, contextualLevel) - 1];
 }

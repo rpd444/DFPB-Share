@@ -63,34 +63,22 @@
   }
 
   function assessDescription(description) {
-    const scenario = inferScenario(description);
-    const task = matchTasks(description)[0]?.t;
-    const synthesis = /\b(?:reconcile|synthesi[sz]e|tradeoffs?|counterexamples?|root cause)\b/i.test(
-      description,
-    );
-    const commitments =
-      /\b(?:court filing|legal strategy|production deployment|high.stakes|irreversible)\b/i.test(description);
-    const conflict = /\b(?:conflicting|contradictory|multiple sources|several sources|competing)\b/i.test(
-      description,
-    );
-    let minimum = task
-      ? taskTarget(task, scenario).min
-      : taskTarget(generalTask, {
-          ...scenario,
-          delta: 32,
-        }).min;
-    if (synthesis || conflict) minimum += 4;
-    if (scenario.complexity === 2) minimum = Math.max(50, minimum);
-    if (commitments) minimum = Math.max(60, minimum);
-    if (
-      !task &&
-      /\b(?:typos?|format|alphabetize|rename|convert|copy)\b/i.test(description) &&
-      !synthesis &&
-      !conflict &&
-      !commitments
-    )
-      minimum = Math.min(minimum, 18);
-    return { task, level: nearestLevel(minimum) };
+    const band = ThermoV2.profile(description);
+    return {
+      band,
+      level: band.level ?? nearestLevel(band.opt),
+    };
+  }
+  let assessment = null;
+  let appliedDescription = '';
+  let chosenSuggestion = false;
+  let manualNote = 'Choose a level or describe the work to get an estimate.';
+  function estimateDescriptionNote(band) {
+    const confidence = band.confidence ?? (/broad estimate|unknown|add details/i.test(band.reason) ? 'low' : 'provisional');
+    const warning = /low|unknown/i.test(confidence)
+      ? 'Estimated with low confidence; clarify the action, scope or stakes. '
+      : 'Estimated provisionally; verify the scope. ';
+    return warning + (band.reason || 'No specific activity matched.') + '. Clear to choose manually.';
   }
   let currentPlan,
     expanded = false,
@@ -99,9 +87,14 @@
   for (const [i, name] of shortNames.entries()) $('focusModel').append(new Option(name, i));
 
   function render() {
-    const t = catalog[+$('job').value - 1] || generalTask,
+    const typed = $('guideObjective').value.trim();
+    // An estimate already applied to the current text is the sole typed authority.
+    // During debounce keep the previous model/chart explicitly marked as updating.
+    const t = typed ? generalTask : (catalog[+$('job').value - 1] || generalTask),
       objective = $('goal').value,
-      band = ThermoV2.profile($('guideObjective').value.trim() || (manualTarget===null && manualTask ? t.name : ''),complexityLevel,manualTarget!==null&&!$('guideObjective').value.trim()?manualTarget:null),
+      band = typed
+        ? (assessment?.band || ThermoV2.profile(typed))
+        : ThermoV2.profile(manualTarget === null && manualTask ? t.name : '', complexityLevel, manualTarget),
       minimum = band.opt,
       base = taskTarget(t, scenarioDefaults).suggested,
       scenario = { ...scenarioDefaults, objective, tolerance: 0, delta: minimum - base },
@@ -120,7 +113,8 @@
       .forEach((x, i) => x.setAttribute('aria-pressed', i + 1 === complexityLevel));
     put(
       'guideEstimate',
-      'Level ' + complexityLevel + ' · ' + levelNames[complexityLevel - 1] + '. ' + estimateNote,
+      typed && appliedDescription !== typed ? 'Updating estimate… Previous recommendation shown.' :
+        'Level ' + complexityLevel + ' · ' + levelNames[complexityLevel - 1] + '. ' + estimateNote,
     );
     put('minLine', 'Min '+band.min+' · Max '+band.max+(band.open?'+':'')+' · Optimal '+band.opt);
     put(
@@ -1139,46 +1133,91 @@ function rangeCaption(b) {
     if (descriptionField.value.trim()) return;
     manualTarget = Number($('guideTarget').value);
     complexityLevel = manualLevel = nearestLevel(manualTarget);
-    estimateNote = 'Custom capability target.';
+    estimateNote = manualNote = 'Custom capability target.';
     render();
   };
   const levelButtons = root.querySelectorAll('.seg button');
 
   function updateDescription() {
+    clearTimeout(assessmentTimer);
     const description = descriptionField.value.trim();
+    appliedDescription = description;
     if (!description) {
+      assessment = null;
       complexityLevel = manualLevel;
       $('job').value = manualTask;
-      estimateNote = 'Choose a level manually or describe the work.';
+      estimateNote = manualNote;
     } else {
-      const assessment = assessDescription(description);
-      complexityLevel = assessment.level;
-      $('job').value = assessment.task ? String(assessment.task.id) : '';
-      estimateNote = 'Estimated from your description. Clear it to choose a level manually.';
+      assessment = assessDescription(description);
+      complexityLevel = Math.max(1, Math.min(5, assessment.level));
+      $('job').value = '';
+      estimateNote = (chosenSuggestion ? 'Selected activity. ' : '') + estimateDescriptionNote(assessment.band);
     }
     render();
+    renderDescriptionSuggestions(description);
   }
 
-  function queueEstimate() {
+  function queueEstimate(event) {
+    chosenSuggestion = false;
+    $('guideSuggestions').hidden = true;
     const automatic = Boolean(descriptionField.value.trim());
     $('guideTarget').disabled = automatic;
     $('clearDescription').hidden = !automatic;
     $('guidePresets').hidden = automatic;
-    levelButtons.forEach((button) => {
-      button.disabled = automatic;
-    });
+    levelButtons.forEach((button) => { button.disabled = automatic; });
     clearTimeout(assessmentTimer);
+    if (event?.isComposing) return;
     if (automatic) {
-      put('guideEstimate', 'Estimating complexity…');
+      // Recompute even when the user returns to the previously applied text;
+      // the intervening input hid suggestions and marked the result pending.
+      put('guideEstimate', 'Updating estimate… Previous recommendation shown.');
       assessmentTimer = setTimeout(updateDescription, 120);
     } else updateDescription();
   }
 
+  function renderDescriptionSuggestions(description) {
+    const area = $('guideSuggestions');
+    area.replaceChildren();
+    const matches = !chosenSuggestion && description
+      ? (ThermoV2.suggestTasks?.(description) || []).slice(0, 5) : [];
+    area.hidden = !matches.length;
+    if (!matches.length) return;
+    const title = document.createElement('span');
+    title.textContent = 'Related activities (optional)';
+    area.append(title);
+    for (const item of matches) {
+      const name = typeof item === 'string' ? item : item.name;
+      if (!name) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.onclick = () => {
+        descriptionField.value = name;
+        chosenSuggestion = true;
+        updateDescription();
+        descriptionField.focus();
+      };
+      area.append(button);
+    }
+  }
+  descriptionField.addEventListener('keydown', event => {
+    if (event.key === 'Escape') $('guideSuggestions').hidden = true;
+    // Preserve the textarea’s ordinary multiline editing keys.
+    if (event.key === 'ArrowDown' && event.altKey && !$('guideSuggestions').hidden) {
+      event.preventDefault();
+      $('guideSuggestions').querySelector('button')?.focus();
+    }
+  });
+  $('guideSuggestions').addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    $('guideSuggestions').hidden = true;
+    descriptionField.focus();
+  });
   descriptionField.oninput = queueEstimate;
+  descriptionField.addEventListener('compositionend', queueEstimate);
   $('guideAssess').onsubmit = (event) => {
     event.preventDefault();
-    queueEstimate();
-    clearTimeout(assessmentTimer);
     updateDescription();
   };
   $('clearDescription').onclick = () => {
@@ -1192,7 +1231,7 @@ function rangeCaption(b) {
     manualTask = $('job').value;
     const task = catalog[+manualTask - 1];
     complexityLevel = manualLevel = task ? nearestLevel(taskTarget(task, scenarioDefaults).min) : 3;
-    estimateNote = task ? 'Based on ' + task.name.toLowerCase() + '.' : 'General task estimate.';
+    estimateNote = manualNote = task ? 'Manually selected activity: ' + task.name + '.' : 'General task preset.';
     render();
   };
   $('goal').onchange = render;
@@ -1207,7 +1246,7 @@ function rangeCaption(b) {
       manualTarget = null;
       manualTask=''; $('job').value='';
       complexityLevel = manualLevel = index + 1;
-      estimateNote = 'Selected manually.';
+      estimateNote = manualNote = 'Selected manually.';
       render();
     };
   });
@@ -1216,9 +1255,16 @@ function rangeCaption(b) {
   });
 
   $('openPlanner').onclick = () => {
+    const description = descriptionField.value.trim();
+    if (description) {
+      // Flush any pending estimate before the explicit Guide → Advanced transfer.
+      updateDescription();
+      window.planDescriptionFromGuide(description, currentPlan.target, $('goal').value);
+      return;
+    }
     const taskId = +$('job').value;
     if (taskId) window.planFromGuide(taskId, currentPlan.target, $('goal').value);
-    else location.hash = 'tasks';
+    else window.planManualFromGuide(currentPlan.target, $('goal').value);
   };
   let previousRoute = '';
   window.updateGuide = () => {
