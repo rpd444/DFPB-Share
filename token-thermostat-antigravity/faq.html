@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202124">
+  <title>How Token Thermostat (Gemini) works · DFPB Share</title>
+  <meta name="description" content="Methodology, Artificial Analysis v5.1 benchmark notes, Orchestrator pairing logic, and Antigravity personal vs. Workspace quota rules.">
+  <link rel="icon" href="/token-thermostat-antigravity/icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --heading: #e8eaed;
+      --blue: #8ab4f8;
+      --green: #34a853;
+      --yellow: #fdd663;
+      --ink: #f1f3f4;
+      --muted: #bdc1c6;
+      --line: #494d55;
+      --paper: #202124;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    a { color: var(--blue); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; border-radius: 2px; }
+    .skip-link {
+      position: absolute;
+      top: .75rem;
+      left: .75rem;
+      z-index: 2;
+      padding: .5rem .75rem;
+      transform: translateY(-180%);
+      color: #202124;
+      background: var(--heading);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.2rem clamp(1.15rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .back-link { font-weight: 650; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .wordmark { color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; }
+    .wordmark span { color: #4285f4; padding: 0 .25rem; }
+    .page { width: min(100% - 2.3rem, 760px); margin: 0 auto; padding: clamp(2.5rem, 7vw, 5.5rem) 0 4rem; }
+    .eyebrow { margin: 0 0 .5rem; color: var(--blue); font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 15ch; margin: 0; color: var(--heading); font-size: clamp(2.15rem, 6vw, 3.5rem); letter-spacing: -.045em; line-height: 1.08; }
+    .intro { max-width: 58ch; margin: 1rem 0 3rem; color: var(--muted); font-size: 1.08rem; }
+    section { margin-top: 2.7rem; }
+    section h2 { margin: 0 0 .65rem; color: var(--heading); font-size: 1.05rem; font-weight: 750; letter-spacing: .01em; }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { position: relative; padding: 1rem 2rem 1rem 0; color: var(--ink); font-weight: 650; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { position: absolute; top: .82rem; right: .15rem; color: var(--blue); content: "+"; font-size: 1.35rem; font-weight: 500; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 68ch; margin: -.15rem 0 1.15rem; color: var(--muted); }
+    code { padding: .1rem .3rem; border-radius: 3px; color: #102a56; background: #d2e3fc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.25rem;
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%) 1;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    footer p { margin: .55rem 0; }
+    footer > p:first-child { color: var(--heading); font-size: .8rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    footer ul { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .5rem 0 1rem; padding-left: 1.1rem; }
+    .updated { font-size: .78rem; }
+    @media (max-width: 520px) {
+      .site-header { align-items: flex-start; flex-direction: column; gap: .35rem; }
+      .page { padding-top: 2rem; }
+      .intro { margin-bottom: 2.2rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to answers</a>
+  <header class="site-header">
+    <a class="back-link" href="/token-thermostat-antigravity/" aria-label="Back to Token Thermostat (Gemini)">← <span>Token Thermostat (Gemini)</span></a>
+    <span class="wordmark">DFPB SHARE <span>/</span> TOKEN THERMOSTAT</span>
+  </header>
+
+  <main id="main" class="page">
+    <p class="eyebrow">Method, gauges &amp; quota rules</p>
+    <h1>How the Gemini comparison works</h1>
+    <p class="intro">This thermostat compares measured Gemini capability, task cost, throughput, and Antigravity Orchestrator pairings so you can pick the lowest-cost setting that clears your target.</p>
+
+    <section aria-labelledby="models-title">
+      <h2 id="models-title">Models, thinking levels &amp; Orchestrator</h2>
+      <details open>
+        <summary>Which Antigravity and Gemini models are included?</summary>
+        <p>The December 30, 2026 (UTC) snapshot covers all 16 Artificial Analysis Intelligence Index v5.1 configurations across Google’s four core Antigravity reasoning models: <strong>Gemini Helium</strong> (<code>Minimal</code> in the API, plus <code>Low</code>, <code>Medium</code>, <code>High</code>, and <code>Extra</code> / <code>xhigh</code>), <strong>Gemini 4 Hydrogen</strong> (<code>Low</code> to <code>Extra</code>), <strong>Gemini 4 Neon</strong> (<code>Low</code> to <code>Extra</code>), and <strong>Gemini 4 Carbon</strong> (<code>Low</code>, <code>Medium</code>, <code>High</code>).</p>
+        <p><strong>Gemini Argon</strong> is available on Gemini Enterprise and Gemini Platform API (on the Gemini Developer API, <code>gemini-4-argon</code> routes automatically to <code>gemini-4-carbon</code> as of December 15, 2026). Because Artificial Analysis publishes no separate v5.1 observation for Argon, the curve inspector labels it unavailable rather than inventing an estimate.</p>
+      </details>
+      <details>
+        <summary>How do Antigravity plan filters change the recommendation?</summary>
+        <p><strong>Paid AI Pro · Ultra · Team</strong> (the default) includes all 15 interactive Antigravity model-selector options across Helium, Hydrogen, Neon, and Carbon. <strong>Free · AI Plus · Starter</strong> restricts recommendations to the 8 included Helium and Hydrogen settings so free-tier and unlicensed Workspace users see immediately actionable picks. <strong>All Gemini API</strong> adds API-only <code>Gemini Helium (Minimal)</code> ($0.18 / task, 0.9 min).</p>
+      </details>
+      <details>
+        <summary>How does Antigravity Orchestrator fit into a single-model benchmark?</summary>
+        <p>Artificial Analysis measures single-model runs, so the capability ladder, rotary dial, spectrum, and matrix rank only measured single-model observations. Alongside the winning model, the <strong>Antigravity Orchestrator</strong> readout evaluates when pairing a frontier planner (<code>Gemini Neon</code> default or <code>Gemini Carbon</code>) with a fast executor (<code>Gemini Helium</code> default, falling back to <code>Gemini Hydrogen</code>) reduces token draw and turn time during multi-step implementation, builds, and tests.</p>
+      </details>
+      <details>
+        <summary>Why does Gemini Helium (Extra) beat Gemini 4 Carbon (High) on cost?</summary>
+        <p>On Artificial Analysis v5.1, <code>Gemini Helium (xhigh)</code> and <code>Gemini 4 Carbon (high)</code> both score <strong>55</strong> on the overall Intelligence Index, while Helium bills at $1.50 / $7.50 per 1M tokens ($3.80 / task, 12.6 min) versus Carbon’s $4.00 / $20.00 ($8.75 / task, 33.4 min)—a 57% lower benchmark task cost. Carbon remains valuable when you specifically want its 96% non-hallucination rate (at Medium) or its 66.7% Terminal-Bench 4.1 coding score (at High).</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="gauges-title">
+      <h2 id="gauges-title">Gauges, usage ratings &amp; status indicators</h2>
+      <details>
+        <summary>What do the four live usage gauges measure?</summary>
+        <p><strong>Capability rating</strong> displays a 270° radial arc on a 0–100 scale and shows exact point headroom over your target on the chosen benchmark (Composite Intelligence, Engineering, Legal, Strategy &amp; Ops, or Finance). <strong>Quota &amp; token burn</strong> grades relative resource intensity from <code>1/4 Light</code> to <code>4/4 Heavy</code> across the $0.18–$10.81 benchmark range. <strong>Throughput &amp; runtime</strong> displays output velocity (<code>tok/s</code>) and weighted minutes per Intelligence Index task. <strong>Plan &amp; quota status</strong> shows which Antigravity plans include the setting and its exact <code>agy --model</code> CLI identifier.</p>
+      </details>
+      <details>
+        <summary>How do I check my actual account quota and AI credits inside Antigravity?</summary>
+        <p>Benchmark task cost is a workload comparison proxy, not a live readout of your personal subscription bucket. To view live quota burn-down bars, reset timers, and AI credits:</p>
+        <p>• <strong>Antigravity App &amp; Web</strong>: Open <strong>Settings &gt; Models &amp; Usage</strong> (or <strong>Model selector &gt; View Usage</strong>). On desktop and VS Code, you can also enable the live composer ring under <strong>Settings &gt; Appearance &gt; Advanced Settings &gt; Chat Layout &gt; Context and quota indicator</strong>.<br>
+        • <strong>Antigravity CLI (<code>agy</code>)</strong>: Run <code>/usage</code> (alias <code>/quota</code>), <code>/credits</code> (personal accounts), or <code>agy usage --json</code> from your shell, or turn on live bottom-divider <strong>Usage Indicators</strong> in <code>/config</code>.<br>
+        • <strong>Google Workspace &amp; Team plans</strong>: Team Standard (~1× Pro) and Team Premium (5× Team Standard) provide per-user 5-hour and weekly Gemini quotas; organization pay-as-you-go overages and spending caps are managed by administrators in the <strong>Gemini Admin Console</strong> (<code>gemini.admin.google.com</code>), never consumer Google One links.</p>
+      </details>
+      <details>
+        <summary>How does live Artificial Analysis feed refresh work?</summary>
+        <p>On load and when you click <strong>Refresh</strong>, the page queries <code>/api/thermostat/aa-gemini</code>. When <code>AA_API_KEY</code> is configured on Vercel, the server fetches fresh Google Gemini observations from Artificial Analysis v5.x (rate-limited and cached so clicks cannot exhaust free-tier API quota) and caches them in your browser for 12 hours. Offline or local sessions without an API key automatically use the verified December 30, 2026 v5.1 snapshot.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p>Authoritative documentation &amp; benchmark sources</p>
+      <ul>
+        <li><a href="https://antigravity.google/docs/models" target="_blank" rel="noopener noreferrer">Google Antigravity — Choose a model &amp; Orchestrator</a></li>
+        <li><a href="https://antigravity.google/docs/plans" target="_blank" rel="noopener noreferrer">Google Antigravity — Personal plans, quotas &amp; AI credits</a></li>
+        <li><a href="https://antigravity.google/docs/workspace" target="_blank" rel="noopener noreferrer">Google Antigravity — Google Workspace &amp; Gemini Team plans</a></li>
+        <li><a href="https://antigravity.google/docs/pay-as-you-go" target="_blank" rel="noopener noreferrer">Google Antigravity — Pay as you go (Google AI Studio &amp; Google Cloud)</a></li>
+        <li><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Google AI Studio — Gemini Developer API pricing</a></li>
+        <li><a href="https://artificialanalysis.ai/models/creators/google" target="_blank" rel="noopener noreferrer">Artificial Analysis — Google Gemini Intelligence Index v5.1</a></li>
+      </ul>
+      <p class="updated">Snapshot reference · December 30, 2026 (UTC) · Artificial Analysis Intelligence Index v5.1</p>
+    </footer>
+  </main>
+</body>
+</html>
