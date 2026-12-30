@@ -195,7 +195,7 @@ function plot(view) {
     ? `<path class="utility-step utility-efficient" d="${efficient}"/>`
     : `<path class="utility-area" d="${shade}"/><path class="utility-step" d="${path}"/>`;
 
-  svg.innerHTML = `${rangeLayer(view.band, left, right, y, ['#749bff', '#5fd4c4', '#ff7a66'])}${guides}${priceTicks}${text((left + right) / 2, height - 4, 'USD / benchmark task · log scale', 'middle')}
+  svg.innerHTML = `${rangeLayer(view.band, left, right, y, ['#81c995', '#8ab4f8', '#f28b82'])}${guides}${priceTicks}${text((left + right) / 2, height - 4, 'USD / benchmark task · log scale', 'middle')}
     ${targetLine}${goldLine}${traces}${utilityPath}${leaders}${plateauMark}${dots}${tags}`;
 
   for (const dot of svg.querySelectorAll('[data-id]')) {

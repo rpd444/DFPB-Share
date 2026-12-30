@@ -26,7 +26,7 @@ function mark(a, y, length, width, color, opacity) {
 }
 
 let dialScale = '';
-const stops = [[95, 212, 196], [116, 155, 255], [134, 226, 176], [247, 185, 85], [255, 122, 102]];
+const stops = [[52, 168, 83], [129, 201, 149], [66, 133, 244], [251, 188, 4], [234, 67, 53]];
 for (let i = -29; i <= 29; i++) {
   const pos = Math.min(4, Math.max(0, 2 + i / 8)), j = Math.min(3, Math.floor(pos));
   const rgb = stops[j].map((v, k) => Math.round(v + (stops[j + 1][k] - v) * (pos - j)));
@@ -179,7 +179,7 @@ export function drawUsageGauges(node, best, target, scopeRows, metric = 'score',
   // Gauge A: 270-degree SVG Radial Capability Arc (0..100 scale)
   const r = 24, circ = 2 * Math.PI * r, arcLen = circ * 0.75;
   const fillLen = Math.min(1, Math.max(0, pts / 100)) * arcLen;
-  const modelColor = modelCatalog[best.modelId]?.color || '#749bff';
+  const modelColor = modelCatalog[best.modelId]?.color || '#8ab4f8';
 
   // Gauge B: 4-Segment Quota / Token Burn Rating + Log Cost Meter
   const burn = burnLabels[best.burnRating] || burnLabels[2];
@@ -212,11 +212,11 @@ export function drawUsageGauges(node, best, target, scopeRows, metric = 'score',
       </div>
       <div class="arc-readout">
         <svg class="radial-arc" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="34" r="${r}" fill="none" stroke="#283546" stroke-width="6"
+          <circle cx="32" cy="34" r="${r}" fill="none" stroke="#3c4043" stroke-width="6"
             stroke-dasharray="${arcLen.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(135 32 34)"/>
           <circle cx="32" cy="34" r="${r}" fill="none" stroke="${modelColor}" stroke-width="6"
             stroke-dasharray="${fillLen.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(135 32 34)"/>
-          <text x="32" y="38" text-anchor="middle" fill="#eef3f8" font-size="15" font-weight="750">${number(pts)}</text>
+          <text x="32" y="38" text-anchor="middle" fill="#f1f3f4" font-size="15" font-weight="750">${number(pts)}</text>
         </svg>
         <div class="arc-meta">
           <strong>${number(pts)} ${escape(unitShort)}</strong>
@@ -265,7 +265,7 @@ export function drawOrchestratorCard(node, advice) {
   node.dataset.mode = advice.mode;
   node.innerHTML = `
     <div class="orch-head">
-      <span class="orch-title">Antigravity Orchestrator status</span>
+      <span class="orch-title">Antigravity Orchestrator</span>
       <span class="orch-badge">${escape(advice.badge)}</span>
     </div>
     <p class="orch-headline">${escape(advice.headline)}</p>
@@ -311,8 +311,8 @@ export function drawSpectrum(container, { groups, efforts, target, max = 100, be
   }).join('');
 }
 
-// --- 6. 300-Degree Needle Speedometer Gauge (for Matrix & Gauges Inspection Deck) ---
-export function drawSpeedometer(value, maxLimit, title, formattedValue, caption, palette = ['#5fd4c4', '#4ea8de', '#749bff', '#f7b955', '#ff7a66']) {
+// --- 6. 300-Degree Needle Speedometer Gauge (for Matrix Inspection Deck) ---
+export function drawSpeedometer(value, maxLimit, title, formattedValue, caption, palette = ['#34a853', '#81c995', '#4285f4', '#fbbc04', '#ea4335']) {
   const limit = Math.max(maxLimit, value || 1);
   const pos = (deg, r) => [130 + Math.sin(deg * Math.PI / 180) * r, 128 - Math.cos(deg * Math.PI / 180) * r].map(n => +n.toFixed(2));
   const segArc = (a, b, c) => `<path d="M${pos(a, 104).join(' ')} A104 104 0 0 1 ${pos(b, 104).join(' ')}" stroke="${c}" stroke-width="14" fill="none"/>`;
@@ -321,11 +321,11 @@ export function drawSpeedometer(value, maxLimit, title, formattedValue, caption,
   for (let i = 0; i <= 25; i++) {
     const a = -150 + i * 12, major = i % 5 === 0;
     const p1 = pos(a, 94), p2 = pos(a, major ? 112 : 105);
-    svg += `<path d="M${p1.join(' ')} L${p2.join(' ')}" stroke="#141b24" opacity=".85" stroke-width="${major ? 1.8 : 1}"/>`;
+    svg += `<path d="M${p1.join(' ')} L${p2.join(' ')}" stroke="#16171a" opacity=".88" stroke-width="${major ? 1.8 : 1}"/>`;
     if (major) {
       const [x, y] = pos(a, 75);
       const tickVal = limit <= 15 ? '$' + (i / 25 * limit).toFixed(0) : Math.round(i / 25 * limit) + 'm';
-      svg += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10.5" fill="#9fb0c4">${escape(tickVal)}</text>`;
+      svg += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10.5" fill="#bdc1c6">${escape(tickVal)}</text>`;
     }
   }
   const clamped = Math.min(limit, Math.max(0, value || 0));
@@ -334,11 +334,11 @@ export function drawSpeedometer(value, maxLimit, title, formattedValue, caption,
     <span class="speedo-title">${escape(title)}</span>
     <svg viewBox="0 0 260 252" role="img" aria-label="${escape(title)}: ${escape(formattedValue)} (${escape(caption)})">
       ${svg}
-      <circle cx="130" cy="128" r="14" fill="#eef3f8" opacity=".2"/>
-      <path d="M125.5 128 L130 42 L134.5 128Z" fill="#eef3f8" transform="rotate(${angle} 130 128)"/>
-      <circle cx="130" cy="128" r="8.5" fill="#749bff" stroke="#eef3f8" stroke-width="2"/>
-      <text x="130" y="226" text-anchor="middle" fill="#eef3f8" font-size="21" font-weight="750">${escape(formattedValue)}</text>
-      <text x="130" y="245" text-anchor="middle" fill="#9fb0c4" font-size="11.5">${escape(caption)}</text>
+      <circle cx="130" cy="128" r="14" fill="#f1f3f4" opacity=".18"/>
+      <path d="M125.5 128 L130 42 L134.5 128Z" fill="#f1f3f4" transform="rotate(${angle} 130 128)"/>
+      <circle cx="130" cy="128" r="8.5" fill="#4285f4" stroke="#f1f3f4" stroke-width="2"/>
+      <text x="130" y="226" text-anchor="middle" fill="#f1f3f4" font-size="21" font-weight="750">${escape(formattedValue)}</text>
+      <text x="130" y="245" text-anchor="middle" fill="#bdc1c6" font-size="11.5">${escape(caption)}</text>
     </svg>
   </div>`;
 }

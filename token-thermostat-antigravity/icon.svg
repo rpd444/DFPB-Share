@@ -1,24 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
-    <linearGradient id="agRim" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3c4f69"/>
-      <stop offset="0.5" stop-color="#202c3c"/>
-      <stop offset="1" stop-color="#111822"/>
-    </linearGradient>
-    <radialGradient id="agFace" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(26 20) rotate(52) scale(40)">
-      <stop stop-color="#243347"/>
-      <stop offset="1" stop-color="#0f151e"/>
-    </radialGradient>
-    <linearGradient id="agWing" x1="18" y1="16" x2="46" y2="47" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#5fd4c4"/>
-      <stop offset="0.52" stop-color="#749bff"/>
-      <stop offset="1" stop-color="#f7b955"/>
+    <linearGradient id="gRamp" x1="10" y1="34" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4285f4"/>
+      <stop offset=".36" stop-color="#34a853"/>
+      <stop offset=".7" stop-color="#fbbc04"/>
+      <stop offset="1" stop-color="#ea4335"/>
     </linearGradient>
   </defs>
-  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#agRim)" stroke="#4c617d" stroke-width="1.5"/>
-  <circle cx="32" cy="33" r="22.5" fill="url(#agFace)" stroke="#2d3c50" stroke-width="1.5"/>
-  <path d="M16.5 41.5A18 18 0 1 1 47.5 41.5" stroke="#31435a" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M16.5 41.5A18 18 0 0 1 41 17.4" stroke="url(#agWing)" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M32 18.5C24.8 18.5 25.8 33.4 19.8 39.8C17.6 42.1 20.1 43.2 22 41.9C27.8 38 27.1 31.3 32 31.3C36.9 31.3 36.2 38 42 41.9C43.9 43.2 46.4 42.1 44.2 39.8C38.2 33.4 39.2 18.5 32 18.5Z" fill="url(#agWing)"/>
-  <circle cx="32" cy="45.5" r="2.3" fill="#eef3f8"/>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="#202124" stroke="#5f6368"/>
+  <path d="M14.1 33.9a14 14 0 1 1 19.8 0" stroke="url(#gRamp)" stroke-width="2.9" stroke-linecap="round"/>
+  <path d="m24 26 5.2-7.2M24 12v2m-12 10h2m20 0h2" stroke="#f1f3f4" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="24" cy="26" r="2.1" fill="#8ab4f8"/>
 </svg>

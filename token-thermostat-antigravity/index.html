@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#121821">
-  <title>Token Thermostat 2.0 (Antigravity &amp; Gemini)</title>
-  <meta name="description" content="Compare Google Antigravity and Gemini 4 models (Helium, Hydrogen, Neon, Carbon) across thinking levels, capability benchmarks, quota burn ratings, Orchestrator pairings, and task costs.">
+  <meta name="theme-color" content="#202124">
+  <title>Token Thermostat (Gemini)</title>
+  <meta name="description" content="Compare Google Gemini and Antigravity models (Helium, Hydrogen, Neon, Carbon) across thinking levels, capability benchmarks, quota burn ratings, Orchestrator pairings, and task costs.">
   <link rel="icon" href="/token-thermostat-antigravity/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/token-thermostat-antigravity/style.css">
   <script defer src="/token-thermostat-codex/catalog.js"></script>
@@ -18,17 +18,14 @@
     <header class="masthead">
       <div class="masthead-brand">
         <img class="mark" src="/token-thermostat-antigravity/icon.svg" alt="" width="42" height="42">
-        <div>
-          <h1>Token Thermostat 2.0 (Antigravity &amp; Gemini)</h1>
-          <span class="brand-sub">DFPB Share · Model, thinking effort &amp; Orchestrator planner</span>
-        </div>
+        <h1>Token Thermostat (Gemini)</h1>
       </div>
       <nav aria-label="Thermostat views and related pages">
         <a class="thermo-view" href="#guide" id="guideLink" aria-current="page">Guide</a>
-        <a class="thermo-view" href="#matrix" id="matrixLink">Matrix &amp; gauges</a>
+        <a class="thermo-view" href="#matrix" id="matrixLink">Matrix</a>
         <a class="thermo-view" href="#tasks" id="tasksLink">Tasks</a>
         <a class="thermo-view" href="#compare" id="compareLink">Compare</a>
-        <a class="thermo-view" href="#sources" id="sourcesLink">Quota &amp; rates</a>
+        <a class="thermo-view" href="#sources" id="sourcesLink">Rates &amp; sources</a>
         <a class="faq-link" href="/token-thermostat-antigravity/faq.html">FAQ
           <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg>
         </a>
@@ -40,43 +37,25 @@
     </header>
 
     <main>
-      <section class="status-deck" aria-label="Benchmark feed status and thermostat suite">
+      <section class="source-line" aria-label="Benchmark status and scope">
         <div class="source-status" id="sourceStatus" role="status"><span class="source-item snapshot"><span aria-hidden="true"></span>Artificial Analysis v5.1 · Snapshot · Dec 30, 2026 · 15 Gemini settings</span></div>
-        <div class="suite-links" aria-label="Other platform thermostats">
-          <span>Also on DFPB Share:</span>
-          <a href="/token-thermostat-claude/">Claude</a>
-          <a href="/token-thermostat-codex/">ChatGPT &amp; Codex</a>
-          <a href="/">All tools</a>
-        </div>
-      </section>
-
-      <section class="scope-bar" aria-label="Antigravity plan scope and benchmark measure">
-        <div class="scope-field">
-          <label for="planScope">Antigravity plan &amp; picker scope</label>
-          <select id="planScope">
-            <option value="pro" selected>Paid AI Pro · Ultra · Team · Enterprise (15)</option>
-            <option value="starter">Free · Google AI Plus · Starter Quota (8)</option>
-            <option value="api">All Gemini API incl. Helium Minimal (16)</option>
-          </select>
-        </div>
-        <div class="scope-field">
-          <label for="benchmarkMetric">Capability benchmark</label>
-          <select id="benchmarkMetric">
-            <option value="score" selected>AA Intelligence (Composite v5.1)</option>
-            <option value="engineering">AA Engineering (Coding &amp; Science)</option>
-            <option value="legal">AA Legal (Legal &amp; Documents)</option>
-            <option value="strategyAndOps">AA Strategy &amp; Operations</option>
-            <option value="financeAndAccounting">AA Finance &amp; Accounting</option>
-          </select>
-        </div>
-        <div class="scope-note-wrap">
-          <div class="picker-chips" aria-label="Antigravity model selector lineup">
-            <span class="picker-chip"><i style="background:#5fd4c4" aria-hidden="true"></i>Helium · L–Extra</span>
-            <span class="picker-chip"><i style="background:#9ec5ff" aria-hidden="true"></i>Hydrogen · L–Extra</span>
-            <span class="picker-chip"><i style="background:#749bff" aria-hidden="true"></i>Neon · L–Extra</span>
-            <span class="picker-chip"><i style="background:#f7b955" aria-hidden="true"></i>Carbon · L–H</span>
-          </div>
-          <p id="scopeNote"></p>
+        <div class="inline-filters" aria-label="Antigravity plan scope and benchmark measure">
+          <label class="inline-filter" for="planScope"><span>Plan</span>
+            <select id="planScope">
+              <option value="pro" selected>Paid AI Pro · Ultra · Team (15)</option>
+              <option value="starter">Free · AI Plus · Starter (8)</option>
+              <option value="api">All Gemini API (16)</option>
+            </select>
+          </label>
+          <label class="inline-filter" for="benchmarkMetric"><span>Index</span>
+            <select id="benchmarkMetric">
+              <option value="score" selected>AA Intelligence</option>
+              <option value="engineering">Engineering</option>
+              <option value="legal">Legal</option>
+              <option value="strategyAndOps">Strategy &amp; ops</option>
+              <option value="financeAndAccounting">Finance</option>
+            </select>
+          </label>
         </div>
       </section>
 
@@ -106,7 +85,7 @@
           </form>
         </div>
 
-        <section class="instrument" aria-label="Capability target, usage ratings, and Gemini recommendation">
+        <section class="instrument" aria-label="Capability target and model recommendation">
           <div class="target-panel">
             <div class="section-heading">
               <h2>Optimal capability</h2>
@@ -126,7 +105,7 @@
             <div class="target-slider">
               <input id="targetRange" type="range" min="0" max="100" step="0.5" value="40" aria-label="Adjust optimal Artificial Analysis points">
             </div>
-            <p class="metric-control" id="metricCaption">Artificial Analysis Intelligence Index v5.1</p>
+            <p class="metric-control" id="metricCaption">Artificial Analysis Intelligence Index</p>
           </div>
 
           <div class="recommendation-panel">
@@ -138,23 +117,19 @@
                 <span id="recommendationLabel">Lowest cost in plan scope that meets the target</span>
               </p>
               <div class="recommended-model" id="mainRecommendation" hidden>
-                <div>
-                  <h2><span id="bestName"></span><span class="effort-badge" id="bestEffort"></span></h2>
-                  <p class="recommendation-spec"><span class="spec-points" id="bestPoints"></span></p>
-                </div>
+                <h2><span id="bestName"></span><span class="effort-badge" id="bestEffort"></span></h2>
+                <p class="recommendation-spec"><span class="spec-points" id="bestPoints"></span></p>
                 <p class="hero-cost"><span id="bestCost"></span><span class="cost-unit">/ task</span></p>
               </div>
               <p class="recommendation-state" id="recommendationState">Loading benchmark data…</p>
               <p class="recommendation-detail" id="recommendationDetail" hidden></p>
             </div>
 
-            <div id="usageGauges" class="usage-gauges" aria-label="Live usage ratings and status gauges"></div>
-            <div id="orchestratorCard" class="orchestrator-card" aria-label="Antigravity Orchestrator pairing recommendation"></div>
             <div id="efficiencyCompare" class="efficiency-compare" aria-label="Efficiency comparison" hidden></div>
 
             <div class="runner" id="runner">
               <div class="runner-leading">
-                <p class="runner-label">Next capability step</p>
+                <p class="runner-label">Next step</p>
                 <p class="runner-name"><span id="runnerName">—</span><span class="runner-effort" id="runnerEffort" hidden></span></p>
                 <p class="runner-spec" id="runnerSpec"></p>
               </div>
@@ -169,7 +144,7 @@
 
         <section class="gemini-spectrum" aria-labelledby="spectrumTitle">
           <div class="spectrum-heading">
-            <h2 id="spectrumTitle">Capability spectrum by Gemini model</h2>
+            <h2 id="spectrumTitle">Capability by model</h2>
             <span id="spectrumMetric"></span>
           </div>
           <div class="spectrum-scroll" role="region" tabindex="0" aria-label="Gemini capability spectrum; scroll to compare all models">
@@ -178,11 +153,15 @@
           <p id="spectrumLegend" class="spectrum-legend"></p>
         </section>
 
-        <details class="skip-card" id="skipDetails" open>
-          <summary id="skipSummary">Settings to skip (dominated configurations)</summary>
-          <p class="skip-note">Another Gemini setting in the active plan scope achieves at least the same benchmark score at a lower cost per task.</p>
-          <div id="skipList" class="skip-list"></div>
-        </details>
+        <section class="telemetry-strip" aria-label="Usage ratings, status gauges, and Antigravity Orchestrator">
+          <div id="usageGauges" class="usage-gauges" aria-label="Live usage ratings and status gauges"></div>
+          <div id="orchestratorCard" class="orchestrator-card" aria-label="Antigravity Orchestrator pairing recommendation"></div>
+          <details class="skip-card" id="skipDetails">
+            <summary id="skipSummary">Settings to skip (dominated configurations)</summary>
+            <p class="skip-note">Another Gemini setting in the active plan scope achieves at least the same benchmark score at a lower cost per task.</p>
+            <div id="skipList" class="skip-list"></div>
+          </details>
+        </section>
 
         <section class="ranking" aria-labelledby="rankingHeading">
           <div class="ranking-header">
@@ -197,10 +176,10 @@
               <thead>
                 <tr>
                   <th scope="col" class="rank-col"><span aria-hidden="true">✓</span><span class="sr-only">Compare</span></th>
-                  <th scope="col" class="model-col">Model &amp; thinking</th>
+                  <th scope="col" class="model-col">Model <span>&amp; effort</span></th>
                   <th scope="col" class="points-col" id="pointsHead">AA pts</th>
                   <th scope="col" class="time-col">Runtime</th>
-                  <th scope="col" class="cost-col" aria-sort="ascending">Cost / task</th>
+                  <th scope="col" class="cost-col" aria-sort="ascending">Cost<span> / task</span></th>
                   <th scope="col" class="premium-col">Cost Δ</th>
                 </tr>
               </thead>
@@ -216,12 +195,12 @@
       <section class="gemini-matrix" id="matrixView" aria-labelledby="matrixHeading" hidden>
         <div class="matrix-heading">
           <div>
-            <h2 id="matrixHeading">Model matrix &amp; usage gauges</h2>
-            <p>Inspect cost and runtime speedometer gauges, domain profiles, and Pareto switch advice across every Gemini configuration.</p>
+            <h2 id="matrixHeading">Model matrix</h2>
+            <p>Compare capability, cost and runtime speedometer gauges, and Pareto switches across Gemini model and effort settings.</p>
           </div>
           <div class="matrix-controls">
             <label>Optimal points<input id="matrixTarget" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="No target"></label>
-            <div class="matrix-mode" role="group" aria-label="Resource measure">
+            <div class="matrix-mode segmented" role="group" aria-label="Resource measure">
               <button type="button" data-matrix-mode="cost" aria-pressed="true">Cost / task</button>
               <button type="button" data-matrix-mode="tokens" aria-pressed="false">Measured tokens</button>
             </div>
@@ -238,7 +217,7 @@
             <div class="matrix-key">
               <span><i class="matrix-key-recommended"></i> Recommended (cost)</span>
               <span><i class="matrix-key-below"></i> Below target</span>
-              <span><i class="matrix-key-selected"></i> Pinned to compare</span>
+              <span><i class="matrix-key-selected"></i> Selected</span>
             </div>
           </div>
           <p class="matrix-note" id="matrixNote"></p>
@@ -275,7 +254,7 @@
         </aside>
         <section class="picker-results" aria-label="Task results">
           <div class="picker-results-header">
-            <h2 id="libraryGroupHeading">All tasks</h2>
+            <h3 id="libraryGroupHeading">All tasks</h3>
             <p id="librarySummary" role="status"></p>
           </div>
           <div id="libraryResults" class="picker-results-list"></div>
